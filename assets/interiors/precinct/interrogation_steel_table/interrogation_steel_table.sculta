@@ -1,0 +1,76 @@
+# A brushed steel interview table with four welded floor flanges, a hinged restraint ring and a serialized precinct plate.
+# Dimensions in metres. Front is -Y. Finished work surface z=.760.
+def finish(m) = m | smooth(38) | intent("seated") | intent("display") | intent("reveal")
+def painted(m) = m | mat("Bottle green stove enamel",color=(.142,.232,.228),metallic=.48,roughness=.41) | finish()
+def iron(m) = m | mat("Blackened iron",color=(.098,.134,.144),metallic=.68,roughness=.44) | finish()
+def satin(m) = m | mat("Linished stainless steel",color=(.598,.654,.663),metallic=.78,roughness=.36) | finish()
+def rolled(m) = m | mat("Rolled stainless",color=(.395,.471,.49),metallic=.82,roughness=.28) | finish()
+def bright(m) = m | mat("Bright chrome",color=(.846,.867,.84),metallic=.88,roughness=.21) | finish()
+def brass(m) = m | mat("Aged brass",color=(.876,.642,.342),metallic=.79,roughness=.33) | finish()
+def plate(w,d,r,z,t,b) = extrude2d(rect2d(w,d,r=r,segs=8),z,z+t) | bevel(sharp,b,3)
+def bar(w,d,h,b) = box(w,d,h) | bevel(all,b,3)
+def lathe(p) = revolve(p,segs=32)
+def type(s,h,t) = text3d(s,height=h,depth=t,font="/usr/share/fonts/noto/NotoSans-Bold.ttf") | align("x","center",0) | align("y","center",0) | align_z0(0) | rot(90,0,0)
+
+legs = [(x,y,0) for x in [-.612,.612] for y in [-.29,.29]]
+stud_positions = [(x+u,y+v,0) for (x,y,z) in legs for u in [-.052,.052] for v in [-.047,.047]]
+edge_bolts = [(.3425*i,y,0) for i in range(-2,3) for y in [-.365,.365]] + [(-.705,0,0),(.705,0,0)]
+anchor_positions = [(x,y,0) for x in [-.092,.092] for y in [-.042,.042]]
+# Foundation. Four anchor studs with washers and hex nuts on each foot.
+_flange = plate(.154,.143,.021,0,.014,.0024) | painted() | unwrap()
+plinth = _flange | move(-.612,-.29,0)
+assert grounded(plinth)
+inst(_flange,at=[legs[1],legs[2],legs[3]],name="Flange")
+inst(plate(.084,.081,.012,.013,.008,.002) | rolled() | unwrap(),at=legs,name="weld_toes")
+inst(plate(.074,.071,.009,.017,.044,.004) | painted() | unwrap(),at=legs,name="risers")
+inst(plate(.069,.066,.008,.059,.009,.002) | rolled() | unwrap(),at=legs,name="riser_lip")
+inst(plate(.064,.061,.007,.063,.628,.001) | painted() | unwrap(),at=legs,name="posts")
+inst(cyl(.014,.003,segs=20,z0=.014) | bevel(sharp,.0008,2) | iron() | unwrap(),at=stud_positions,name="washers")
+inst(cyl(.0108,.009,segs=6,z0=.017) | bevel(all,.001,2) | rolled() | unwrap(),at=stud_positions,name="nuts")
+inst(cyl(.006,.003,segs=16,z0=.026) | bevel(sharp,.0008,2) | satin() | unwrap(),at=stud_positions,name="studs")
+# Low stretchers between each pair of end legs. Weld plates on the outer cheeks.
+inst(bar(.041,.528,.046,.004) | move(0,0,.215) | painted() | unwrap(),at=[(-.612,0,0),(.612,0,0)],name="stretchers")
+inst(bar(.052,.012,.056,.004) | move(0,0,.215) | rolled() | unwrap(),at=[(x,y,0) for x in [-.612,.612] for y in [-.256,.256]],name="stretcher_weld")
+inst(bar(.034,.516,.008,.003) | move(0,0,.239) | satin() | unwrap(),at=[(-.612,0,0),(.612,0,0)],name="kick_strip")
+# The bracket has a triangular web with a punched lightening hole.
+inst(extrude2d([(-.002,-.145),(.012,-.145),(.146,-.013),(.146,.003),(-.002,.003)],-.01,.01,holes=[circle2d(.024,at=(.043,-.043))]) | bevel(sharp,.002,2) | rot(90,0,0) | painted() | unwrap(),at=[(x,y,.65) for x in [-.58,.58] for y in [-.29,.29]],rot=[(0,0,0),(0,0,0),(0,0,180),(0,0,180)],name="brackets")
+inst(bar(1.35,.057,.067,.006) | move(0,0,.681) | painted() | unwrap(),at=[(0,-.29,0),(0,.29,0)],name="rails")
+inst(bar(.063,.545,.067,.006) | move(0,0,.681) | painted() | unwrap(),at=[(-.612,0,0),(.612,0,0)],name="returns")
+inst(bar(1.332,.007,.006,.002) | move(0,0,.66) | rolled() | unwrap(),at=[(0,-.318,0),(0,.318,0)],name="apron_seam")
+inst(lathe([(0,-.001),(.016,-.001),(.016,.001),(.014,.003),(.011,.004),(0,.004)]) | rot(90,0,0) | iron() | unwrap(),at=[(x,y,.683) for y in [-.318,.318] for x in [-.613,.613]],rot=[(0,0,0),(0,0,0),(0,0,180),(0,0,180)],name="bolt_cups")
+inst(lathe([(0,.003),(.011,.003),(.011,.005),(.009,.008),(.006,.009),(0,.0095)]) | rot(90,0,0) | satin() | unwrap(),at=[(x,y,.683) for y in [-.318,.318] for x in [-.613,.613]],rot=[(0,0,0),(0,0,0),(0,0,180),(0,0,180)],name="bolt_heads")
+# Property tag and brass clinch pins.
+tag = bar(.25,.006,.043,.002) | move(0,-.320,.686) | brass() | unwrap()
+tag_field = bar(.242,.001,.036,.0004) | move(0,-.323,.686) | iron() | unwrap()
+serial_0 = type("N",0.021,0.00065) | move(-0.071851,-0.3235,0.686) | brass() | unwrap()
+serial_1 = type("Y",0.021,0.00065) | move(-0.055692,-0.3235,0.686) | brass() | unwrap()
+serial_2 = type("P",0.021,0.00065) | move(-0.041548,-0.3235,0.686) | brass() | unwrap()
+serial_3 = type("D",0.021,0.00065) | move(-0.026292,-0.3235,0.686) | brass() | unwrap()
+serial_6 = type("/",0.021,0.00065) | move(-0.000178,-0.3235,0.686) | brass() | unwrap()
+serial_9 = type("I",0.021,0.00065) | move(0.022334,-0.3235,0.686) | brass() | unwrap()
+serial_10 = type("R",0.021,0.00065) | move(0.034356,-0.3235,0.686) | brass() | unwrap()
+serial_13 = type("0",0.021,0.00065) | move(0.06132,-0.3235,0.686011) | brass() | unwrap()
+serial_14 = type("2",0.021,0.00065) | move(0.074382,-0.3235,0.686105) | brass() | unwrap()
+inst(sphere(.003,segs=14,rings=7) | move(0,-.323,.686) | bright() | unwrap(),at=[(-.111,0,0),(.111,0,0)],name="pins")
+
+# Three distinct rolled edges catch light. Flush deck bolts have dark screwdriver slots.
+lip = plate(1.426,.746,.038,.711,.013,.004) | iron() | unwrap()
+fold = plate(1.477,.797,.041,.721,.028,.007) | rolled() | unwrap()
+hem = plate(1.478,.798,.042,.744,.006,.0023) | bright() | unwrap()
+deck = plate(1.48,.8,.043,.749,.011,.0045) | satin() | unwrap()
+edge_rule = extrude2d(rect2d(1.388,.708,r=.032),.7599,.7602,holes=[rect2d(1.385,.705,r=.0305)]) | rolled() | unwrap()
+inst(cyl(.009,.0008,segs=24,z0=.7598) | rolled() | unwrap(),at=edge_bolts,name="counterbores")
+inst(cyl(.007,.001,segs=24,z0=.7603) | bevel(sharp,.0003,2) | bright() | unwrap(),at=edge_bolts,name="flush_heads")
+inst(box(.01,.0016,.0004) | rot(0,0,31) | move(0,0,.7612) | iron() | unwrap(),at=edge_bolts,name="slots")
+# Swivel pad with four retaining bolts. Hinge pin runs through knuckles beneath the D.
+pad = plate(.232,.134,.026,.76,.007,.0025) | rolled() | unwrap()
+boss = lathe([(0,.7665),(.055,.7665),(.054,.768),(.047,.77),(.045,.771),(0,.771)]) | bright() | unwrap()
+seat = lathe([(0,.771),(.041,.771),(.041,.774),(.036,.776),(0,.776)]) | iron() | unwrap()
+inst(bar(.021,.026,.014,.004) | move(0,0,.781) | rolled() | unwrap(),at=[(-.021,0,0),(.021,0,0)],name="saddles")
+inst(cyl(.011,.021,segs=26,axis=x) | bevel(sharp,.001,2) | move(0,0,.787) | rolled() | unwrap(),at=[(-.021,0,0),(.021,0,0)],name="bearings")
+axle = cyl(.006,.089,segs=24,axis=x) | move(0,0,.787) | bright() | unwrap()
+d_ring = tube([(-.042,0,.787),(-.047,0,.788),(-.05,0,.792),(-.05,0,.813),(-.049,0,.818),(-.046,0,.823),(-.04,0,.826),(-.034,0,.827),(.034,0,.827),(.04,0,.826),(.046,0,.823),(.049,0,.818),(.05,0,.813),(.05,0,.792),(.047,0,.788),(.042,0,.787)],r=.006,segs=20) | bright() | unwrap()
+inst(lathe([(0,.767),(.009,.767),(.009,.768),(.006,.771),(0,.771)]) | bright() | unwrap(),at=anchor_positions,name="anchor_bolts")
+inst(cyl(.003,.00045,segs=6,z0=.7708) | iron() | unwrap(),at=anchor_positions,name="socket_insets")
+assert clearance(deck,pad) < .00001
+

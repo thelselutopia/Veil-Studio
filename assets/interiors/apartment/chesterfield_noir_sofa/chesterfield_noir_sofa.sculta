@@ -1,0 +1,78 @@
+# Deep-Tufted Chesterfield Noir Sofa • oxblood hide • front looks down negative Y
+smooth(56)
+def hide(p) = p | mat("oxblood",color=(0.508,0.169,0.112),roughness=0.38) | unwrap(angle=62) | intent("seated")
+def seat(p) = p | mat("saddle_leather",color=(0.551,0.193,0.124),roughness=0.41) | unwrap(angle=57) | intent("seated")
+def welt(p) = p | mat("burnished_edges",color=(0.305,0.087,0.053),roughness=0.35) | unwrap() | intent("display") | intent("seated")
+def dimple(p) = p | mat("covered_button",color=(0.254,0.067,0.043),roughness=0.28) | unwrap() | intent("seated")
+def brass(p) = p | mat("antique_tack",color=(0.926,0.687,0.352),metallic=0.78,roughness=0.25) | unwrap() | intent("seated")
+def wood(p) = p | mat("polished_walnut",color=(0.234,0.11,0.058),roughness=0.29) | unwrap() | intent("seated")
+# Hardware and leather seams sit into the padded carcass.
+def legs(p,id) = inst(p,at=[(-0.891,-0.348,0),(0.891,-0.348,0),(-0.891,0.348,0),(0.891,0.348,0)],name=id)
+def sides(p,y,id) = inst(p,at=[(0,0,0),(0,2*y,0)],rot=[(0,0,0),(0,0,180)],name=id)
+
+# Low turned bun feet with brass ferrules and a beaded walnut apron.
+_bun = revolve([(0,0),(0.043,0),(0.047,0.004),(0.047,0.012),(0.038,0.017),(0.039,0.023),(0.053,0.029),(0.062,0.039),(0.066,0.051),(0.065,0.06),(0.06,0.068),(0.047,0.075),(0.043,0.08),(0.053,0.085),(0.053,0.093),(0.05,0.097),(0.05,0.11),(0,0.11)],segs=48) | wood()
+bun = _bun | move(-0.891,-0.348,0)
+inst(_bun,at=[(0.891,-0.348,0),(-0.891,0.348,0),(0.891,0.348,0)],name="buns")
+legs(torus(0.045,0.0035,segs=36,rings=10) | move(0,0,0.01) | brass(),"ferrule")
+legs(torus(0.052,0.002,segs=36,rings=8) | move(0,0,0.09) | brass(),"neck_ring")
+assert grounded(bun)
+apron = box(1.93,0.834,0.046) | bevel(all,0.016,segs=4) | move(0,0,0.125) | wood()
+base = box(1.97,0.869,0.16) | bevel(all,0.043,segs=6) | move(0,0.002,0.211) | hide()
+def cord(w,h,y,z,r,d) = sweep(circle2d(d,segs=10),[(u,v+y,z) for (u,v) in rect2d(w,h,r=r,segs=8)],closed=true)
+skirt = cord(1.94,0.846,0.002,0.144,0.054,0.006) | welt()
+deck_welt = cord(1.953,0.857,0.002,0.269,0.044,0.005) | welt()
+inst(sphere(0.0068,segs=12,rings=8) | scale(1,0.66,1) | brass(),at=[(-0.783+0.029*i,-0.430,0.19) for i in range(55)],name="nails")
+
+# A complete padded cross section at every longitudinal station. The paired cosine
+# fields meet in narrow diagonal folds. The valleys pull in 32 mm at each button.
+def radius(i,j) = (0.091+0.01324*(sqrt(0.04+(cos(i*pi/8)-cos(j*pi/8))*(cos(i*pi/8)-cos(j*pi/8)))-0.20)+0.004*(1-cos(i*pi/8)*cos(j*pi/8)))*(1-((j-36)/4 if j>36 else 0))+0.124*((j-36)/4 if j>36 else 0)
+def pleat(i) = [(-0.091-0.01324*(sqrt(0.04+(cos(i*pi/8)-cos(j*pi/8))*(cos(i*pi/8)-cos(j*pi/8)))-0.20)-0.004*(1-cos(i*pi/8)*cos(j*pi/8)),0.393+j*0.304/24) for j in range(25)]+[(-radius(i,j)*cos((j-24)*pi/32),0.697+radius(i,j)*sin((j-24)*pi/32)) for j in range(25,41)]
+_far = [(0.024,0.8185),(0.047,0.811),(0.069,0.800),(0.088,0.785),(0.103,0.766),(0.115,0.744),(0.122,0.721),(0.124,0.697)]
+def back_form(i) = [(-0.081,0.244),(-0.104,0.31)]+pleat(i)+_far+[(0.123,0.60),(0.12,0.458),(0.112,0.264),(0.1,0.208),(0.087,0.185),(0.052,0.181)]
+def arm_form(i) = [(-0.119,0.206),(-0.115,0.306)]+pleat(i)+_far+[(0.122,0.674),(0.116,0.651),(0.102,0.63),(0.086,0.613),(0.067,0.602),(0.053,0.595),(0.046,0.578),(0.044,0.537),(0.047,0.382),(0.044,0.245),(0.038,0.198),(0.024,0.18),(-0.092,0.179)]
+back = loft([(-0.90+i*1.80/128,back_form(i)) for i in range(129)]) | rot(90,0,90) | move(0,0.33,0) | hide()
+_right = loft([(-0.427+i*0.756/48,arm_form(i)) for i in range(49)]) | rot(90,0,0) | move(0.943,-0.098,0) | hide()
+sides(_right,-0.049,"arms")
+# The end caps return down behind the back.
+inst(box(0.17,0.181,0.507) | bevel(all,0.065,segs=7) | hide(),at=[(-0.904,0.363,0.455),(0.904,0.363,0.455)],name="back_corners")
+inst(sphere(0.124,segs=36,rings=24) | hide(),at=[(-0.943,0.329,0.697),(0.943,0.329,0.697)],name="elbows")
+back_cord = tube([(-0.934,0.452,0.693),(0.934,0.452,0.693)],r=0.005,segs=10) | welt()
+
+# Buttons are sunk into alternating rows including the tangent and crown of each roll.
+def tuft_button() = sphere(0.012,segs=16,rings=10) | scale(1,0.62,1)
+_button = tuft_button() | dimple()
+inst(_button,at=[(-0.7875+(i%8)*0.225,0.233,0.49433+(i//8)*0.20267) for i in range(16)],name="row_a")
+inst(_button,at=[(-0.675+i*0.225,0.233,0.59567) for i in range(7)],name="row_b")
+inst(_button | rot(-45,0,0),at=[(-0.675+i*0.225,0.2614,0.7656) for i in range(7)],name="row_c")
+inst(_button | rot(0,0,-90),at=[(0.846-1.692*(i//6),-0.301+(i%3)*0.252,0.49433+((i//3)%2)*0.20267) for i in range(12)],name="arm_a")
+inst(_button | rot(0,0,-90),at=[(0.846-1.692*(i//2),-0.175+0.252*(i%2),0.59567) for i in range(4)],name="arm_b")
+inst(_button | rot(-45,0,0) | rot(0,0,-90),at=[(0.8744,-0.175,0.7656),(0.8744,0.077,0.7656)],name="right_c")
+inst(_button | rot(-45,0,0) | rot(0,0,90),at=[(-0.8744,-0.175,0.7656),(-0.8744,0.077,0.7656)],name="left_c")
+
+# Scrolled arm facings, padded at the front and edged with domed brass nails.
+def arch(r) = [(0.943+r*cos((180-i*5)*pi/180),0.697+r*sin((180-i*5)*pi/180)) for i in range(52)]
+_panel = [(0.831,0.183),(0.822,0.194),(0.822,0.57)]+arch(0.126)+[(0.981,0.541),(0.981,0.198),(0.966,0.183)]
+right_face = extrude2d(_panel,0.409,0.454) | bevel(sharp,0.00055,segs=2) | rot(90,0,0) | seat()
+left_face = right_face | rot(0,0,180) | move(0,-0.863,0)
+sides(sweep(circle2d(0.004,segs=10),[(x,-0.453,z) for (x,z) in [(0.836,0.19),(0.828,0.199),(0.828,0.574)]+arch(0.119)+[(0.975,0.54),(0.975,0.199),(0.964,0.19)]],closed=true) | welt(),-0.453,"panel_bead")
+def tack() = sphere(0.008,segs=12,rings=8) | scale(1,0.68,1)
+_stud = tack() | brass()
+inst(_stud,at=[(0.844-1.688*(i//20),-0.455,0.211+(i%20)*0.0243) for i in range(40)],name="inner_nails")
+inst(_stud,at=[(0.958-1.916*(i//16),-0.455,0.211+(i%16)*0.0243) for i in range(32)],name="outer_nails")
+inst(_stud,at=[((0.867+(i%4)*0.0227)*(1-2*(i//4)),-0.455,0.211) for i in range(8)],name="heel_nails")
+# An Archimedean spiral follows the seam of the tucked-in roll.
+_spiral = [(0.943+(0.099-0.00048*i)*cos(pi-i*pi/36),-0.454,0.697+(0.099-0.00048*i)*sin(pi-i*pi/36)) for i in range(105)]
+sides(tube(_spiral,r=0.0037,segs=10) | welt(),-0.454,"scroll")
+right_scroll_end = _button | move(0.897,-0.456,0.68)
+left_scroll_end = _button | move(-0.897,-0.456,0.68)
+inst(_stud,at=[((0.943+0.101*cos(pi-(i%19)*pi/13))*(1-2*(i//19)),-0.455,0.697+0.101*sin(pi-(i%19)*pi/13)) for i in range(38)],name="studs")
+sides(tube([(0.993,-0.43,0.59),(0.993,0.322,0.59)],r=0.005,segs=10) | welt(),-0.054,"arm_welts")
+
+# Independent cushions with dished lower returns and gently crowned seat pads.
+def pad(w,d,r) = rect2d(w,d,r=r,segs=8)
+def three(p,id) = inst(p,at=[(-0.544,-0.118,0),(0,-0.118,0),(0.544,-0.118,0)],name=id)
+_pad = loft([(0.284,pad(0.444,0.576,0.061)),(0.289,pad(0.496,0.625,0.049)),(0.301,pad(0.528,0.653,0.044)),(0.318,pad(0.537,0.667,0.045)),(0.354,pad(0.542,0.678,0.051)),(0.392,pad(0.539,0.674,0.053)),(0.407,pad(0.533,0.664,0.052)),(0.418,pad(0.523,0.657,0.052)),(0.433,pad(0.493,0.628,0.061)),(0.442,pad(0.441,0.574,0.088)),(0.451,pad(0.341,0.466,0.112)),(0.454,pad(0.217,0.329,0.106))])
+three(_pad | seat(),"cushions")
+three(cord(0.526,0.658,0,0.417,0.052,0.0046) | welt(),"upper_cords")
+three(cord(0.528,0.653,0,0.301,0.044,0.0046) | welt(),"lower_cords")

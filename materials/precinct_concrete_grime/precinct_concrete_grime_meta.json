@@ -1,0 +1,17 @@
+{
+  "slug": "precinct_concrete_grime",
+  "title": "Precinct Grimy Concrete",
+  "category": "interior",
+  "summary": "Damp soot streaks run from form ties and a chipped cold joint down to a band of cart and boot scuffs.",
+  "resolution": 1024,
+  "pat_file": "materials/precinct_concrete_grime/precinct_concrete_grime.pat",
+  "sheet_png": "materials/precinct_concrete_grime/precinct_concrete_grime_sheet.png",
+  "maps": {
+    "albedo": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_albedo.png",
+    "ao": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_ao.png",
+    "height": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_height.png",
+    "metallic": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_metallic.png",
+    "normal": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_normal.png",
+    "roughness": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_roughness.png"
+  }
+}

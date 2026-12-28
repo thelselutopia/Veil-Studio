@@ -1,0 +1,108 @@
+{
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1024,
+    "supersample": 1,
+    "normal": "gl",
+    "octa_normal_y": "down",
+    "key": null,
+    "placeholder_key": null,
+    "displace_in": 0.010234,
+    "displace_out": 0.0,
+    "emissive_intensity": null,
+    "alpha": false,
+    "encoder": null,
+    "ir_hash": "a6690c7f075860054dc84916bb98715e7e824d51f69b8f32518b1c561515f6f7",
+    "name": "alley_cobblestone_wet",
+    "jobs": 12
+  },
+  "timings": {
+    "evaluate_ms": 20352.15,
+    "mips_ms": 91.82,
+    "evaluate_and_mips_ms": 20443.98,
+    "mips_upload_ms": 32.01,
+    "mips_compute_ms": 1.09,
+    "mips_readback_ms": 31.24,
+    "files_ms": 184.08,
+    "bc7enc_jobs": 0,
+    "bc7enc_busy_ms": 0.0,
+    "png_busy_ms": 463.28,
+    "total_ms": 20936.35
+  },
+  "warnings": [],
+  "material": {
+    "relief": 0.034,
+    "wrap": true,
+    "ao_radius": 0.035,
+    "height_range": [
+      0.023923851549625397,
+      0.3249223828315735
+    ],
+    "depth": 0.010233950063586236,
+    "normal": {
+      "space": "tangent",
+      "convention": "dx",
+      "encoding": "xyz"
+    },
+    "layers": [
+      {
+        "name": "oil film",
+        "index": 0,
+        "node": "n148",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 5.903,
+        "visible": 5.903,
+        "mask_mean": 5.903,
+        "over_half": 7.693,
+        "mask": "n148.mask",
+        "alpha": "n148.alpha",
+        "on_top": 5.903
+      }
+    ],
+    "base_on_top": 94.097,
+    "tile_size": 1.68
+  },
+  "files": [
+    {
+      "path": "alley_cobblestone_wet_albedo.png",
+      "bytes": 1660416,
+      "kind": "png",
+      "channel": "albedo"
+    },
+    {
+      "path": "alley_cobblestone_wet_normal.png",
+      "bytes": 2292489,
+      "kind": "png",
+      "channel": "normal"
+    },
+    {
+      "path": "alley_cobblestone_wet_roughness.png",
+      "bytes": 485145,
+      "kind": "png",
+      "channel": "roughness"
+    },
+    {
+      "path": "alley_cobblestone_wet_metallic.png",
+      "bytes": 3155,
+      "kind": "png",
+      "channel": "metallic"
+    },
+    {
+      "path": "alley_cobblestone_wet_height.png",
+      "bytes": 1856582,
+      "kind": "png",
+      "channel": "height"
+    },
+    {
+      "path": "alley_cobblestone_wet_ao.png",
+      "bytes": 657926,
+      "kind": "png",
+      "channel": "ao"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "slug": "chesterfield_noir_sofa",
+  "group": "interiors/apartment",
+  "title": "Deep-Tufted Chesterfield Noir Sofa",
+  "category": "apartment",
+  "summary": "Diamond-tufted oxblood leather wraps the curved back and rolled arms above three welted cushions, brass nailheads and turned walnut feet.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 11,
+  "vertex_count": 10255,
+  "face_count": 10398,
+  "bbox_min": [
+    -1.07,
+    -0.46,
+    0.0
+  ],
+  "bbox_max": [
+    1.07,
+    0.46,
+    0.82
+  ],
+  "dimensions_m": [
+    2.14,
+    0.92,
+    0.82
+  ],
+  "files": {
+    "sculta": "assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa.sculta",
+    "glb": "assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa.glb",
+    "blueprint_svg": "assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa_blueprint.svg",
+    "iso_png": "assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa_iso.png",
+    "quad_png": "assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa_quad.png"
+  },
+  "glb_bytes": 1807392
+}

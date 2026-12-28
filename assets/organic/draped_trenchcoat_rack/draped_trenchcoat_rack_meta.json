@@ -1,0 +1,28 @@
+{
+  "slug": "draped_trenchcoat_rack",
+  "group": "organic",
+  "title": "Draped Noir Trenchcoat Rack",
+  "category": "organic",
+  "summary": "Bentwood and brass coat stand with a belted wool detective trenchcoat hanging from its front hook in deep natural folds, and a pinched-crown fedora resting on top.",
+  "source": "blender",
+  "features": [
+    "procedural_bmesh",
+    "sculpted_cloth",
+    "vertex_color_pbr"
+  ],
+  "watertight": true,
+  "part_count": 5,
+  "vertex_count": 75946,
+  "face_count": 76354,
+  "dimensions_m": [
+    0.651,
+    0.683,
+    1.82
+  ],
+  "glb_bytes": 5353808,
+  "files": {
+    "glb": "assets/organic/draped_trenchcoat_rack/draped_trenchcoat_rack.glb",
+    "iso_png": "assets/organic/draped_trenchcoat_rack/draped_trenchcoat_rack_iso.png",
+    "quad_png": "assets/organic/draped_trenchcoat_rack/draped_trenchcoat_rack_quad.png"
+  }
+}

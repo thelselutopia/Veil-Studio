@@ -1,0 +1,45 @@
+{
+  "slug": "precinct_evidence_locker",
+  "group": "interiors/precinct",
+  "title": "Property Room \u2022 Six-Door Evidence Locker",
+  "category": "precinct",
+  "summary": "A six-compartment steel property bank with punched louvers, numbered enamel plates, recessed pulls and individual brass padlocks.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 287,
+  "vertex_count": 24708,
+  "face_count": 31630,
+  "bbox_min": [
+    -0.476,
+    -0.28445,
+    0.0
+  ],
+  "bbox_max": [
+    0.476,
+    0.2375,
+    1.9
+  ],
+  "dimensions_m": [
+    0.952,
+    0.52195,
+    1.9
+  ],
+  "files": {
+    "sculta": "assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker.sculta",
+    "glb": "assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker.glb",
+    "blueprint_svg": "assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker_blueprint.svg",
+    "iso_png": "assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker_iso.png",
+    "quad_png": "assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker_quad.png"
+  },
+  "glb_bytes": 1372260
+}

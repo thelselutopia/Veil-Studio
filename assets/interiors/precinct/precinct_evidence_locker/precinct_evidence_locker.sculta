@@ -1,0 +1,101 @@
+# A six-compartment steel property bank with punched louvers, numbered enamel plates, recessed pulls and individual brass padlocks.
+# Metres, floor z=0, door fronts -Y. Centers separated by .454 across and .558 vertically.
+def finish(m) = m | smooth(36) | intent("seated") | intent("display") | intent("reveal")
+def body(m) = m | mat("Petrol enamel",color=(.19,.32,.347),roughness=.385,metallic=.38) | finish()
+def paint(m) = m | mat("Oxide blue steel",color=(.321,.481,.503),roughness=.404,metallic=.32) | finish()
+def rim(m) = m | mat("Worn edge",color=(.433,.575,.586),roughness=.385,metallic=.48) | finish()
+def black(m) = m | mat("Hinge oil black",color=(.052,.071,.083),metallic=.44,roughness=.54) | finish()
+def cast(m) = m | mat("Phosphate steel",color=(.156,.203,.213),roughness=.382,metallic=.68) | finish()
+def steel(m) = m | mat("Nickel steel",color=(.705,.76,.768),roughness=.29,metallic=.82) | finish()
+def brass(m) = m | mat("Brushed brass",color=(.88,.591,.236),roughness=.35,metallic=.76) | finish()
+def red(m) = m | mat("Oxblood enamel",color=(.475,.084,.055),roughness=.35) | finish()
+def cream(m) = m | mat("Ivory enamel",color=(.971,.89,.686),roughness=.34) | finish()
+def bar(w,d,h,r) = box(w,d,h) | bevel(all,r,2)
+def plate(w,h,t,r) = extrude2d(rect2d(w,h,r=r,segs=5),0,t) | rot(90,0,0)
+def trim(w,h,t,d,r) = extrude2d(rect2d(w,h,r=r,segs=5),0,d,holes=[rect2d(w-2*t,h-2*t,r=r-t,segs=5)]) | bevel(sharp,.00005,2) | rot(90,0,0)
+def pin(m) = m | scale(1,.6,1)
+def type(s,h,t) = text3d(s,height=h,depth=t,font="/usr/share/fonts/noto/NotoSans-Bold.ttf") | align("x","center",0) | align("y","center",0) | align_z0(0) | rot(90,0,0)
+
+bank = [(x,0,z) for z in [1.498,.940,.382] for x in [-.227,.227]]
+hinges = [(x-.215,-.238,z+off) for (x,y,z) in bank for off in [-.158,.158]]
+labels = [(x,-.237,z+.209) for (x,y,z) in bank]
+vents = [(x,-.237,z+u+.031*i) for (x,y,z) in bank for u in [.093,-.22] for i in range(3)]
+pockets = [(x+.135,0,z-.013) for (x,y,z) in bank]
+padlocks = [(x,-.266,z-.04) for (x,y,z) in pockets]
+# Recessed toe space, continuous wrap, pressed side ribs and return at the crown.
+base = bar(.904,.421,.095,.007) | move(0,.004,.0475) | cast() | unwrap()
+assert grounded(base)
+base_seam = bar(.922,.434,.022,.004) | move(0,.004,.079) | body() | unwrap()
+shell_case = bar(.944,.449,1.795,.009) | move(0,.0095,.9855) | body() | unwrap()
+toe = bar(.946,.466,.018,.004) | move(0,.001,.096) | paint() | unwrap()
+top_roll = bar(.95,.475,.024,.006) | move(0,0,1.888) | paint() | unwrap()
+top_seam = bar(.944,.471,.009,.002) | move(0,0,1.874) | cast() | unwrap()
+inst(trim(.368,1.656,.007,.003,.031) | cast() | unwrap(),at=[(.471,.011,.981),(-.471,.011,.981)],rot=[(0,0,90),(0,0,-90)],name="side_field")
+inst(trim(.358,1.646,.009,.005,.026) | paint() | unwrap(),at=[(.471,.011,.981),(-.471,.011,.981)],rot=[(0,0,90),(0,0,-90)],name="side_ridge")
+_rib = bar(.028,.008,1.495,.0035) | body() | unwrap()
+side_rib_left = _rib | rot(0,0,-90) | move(-.471,-.087,.981)
+side_rib_right = _rib | rot(0,0,90) | move(.471,-.087,.981)
+inst(_rib,at=[(-.471,.109,.981),(.471,.109,.981)],rot=[(0,0,-90),(0,0,90)],name="Rear rib")
+# Full-height folded returns and dark reveal behind each door.
+inst(bar(.021,.033,1.767,.003) | move(0,-.217, .987) | body() | unwrap(),at=[(-.4615,0,0),(.4615,0,0)],name="jambs")
+inst(bar(.906,.024,.015,.0025) | move(0,-.22,.661) | body() | unwrap(),at=[(0,0,.558*i) for i in range(3)],name="shelves")
+center_jamb = bar(.011,.025,1.684,.003) | move(0,-.22,.94) | body() | unwrap()
+inst(plate(.443,.545,.006,.007) | move(0,-.214,0) | black() | unwrap(),at=bank,name="shadows")
+# Vent slots through the steel skin and elliptical-cornered lock wells.
+_door = rect2d(.437,.538,r=.009,segs=5)
+_well = rect2d(.095,.185,r=.016,segs=5,at=(.135,-.013))
+_slits = [rect2d(.235,.013,r=.005,segs=3,at=(0,.093+.031*i)) for i in range(3)] + [rect2d(.235,.013,r=.005,segs=3,at=(0,-.22+.031*i)) for i in range(3)]
+inst(extrude2d(_door,.219,.238,holes=[_well]+_slits) | rot(90,0,0) | paint() | unwrap(),at=bank,name="doors")
+inst(trim(.417,.518,.0036,.0028,.012) | move(0,-.237,0) | rim() | unwrap(),at=bank,name="pressed_lips")
+# Slope down from the upper edge of each punched slot.
+inst(extrude2d([(-.013,-.002),(-.010,.005),(-.005,.01),(.001,.011),(.001,.006),(-.006,.003),(-.008,-.002)],-.118,.118) | bevel(sharp,.00075,2) | rot(90,0,90) | paint() | unwrap(),at=vents,name="louvers")
+inst(bar(.232,.004,.0023,.001) | move(0,-.011,-.001) | rim() | unwrap(),at=vents,name="louver_edges")
+# Narrow swaged butt hinges at the left of every deposit door.
+inst(bar(.035,.006,.062,.002) | move(.009,0,0) | body() | unwrap(),at=hinges,name="hinge_leaves")
+inst(cyl(.005,.079,segs=12) | move(-.005,-.004,0) | steel() | unwrap(),at=hinges,name="hinge_pin")
+inst(cyl(.008,.022,segs=14) | bevel(sharp,.001,2) | move(-.005,-.004,-.024) | cast() | unwrap(),at=[(x,y,z+.024*i) for (x,y,z) in hinges for i in range(3)],name="knuckles")
+# A riveted number plate on each compartment, read left to right from the top.
+inst(plate(.146,.063,.006,.009) | steel() | unwrap(),at=labels,name="plate_frames")
+inst(plate(.136,.054,.0015,.005) | move(0,-.006,0) | black() | unwrap(),at=labels,name="plate_face")
+inst(sphere(.004,segs=12,rings=6) | pin() | move(0,-.0075,0) | steel() | unwrap(),at=[(x+u,y,z) for (x,y,z) in labels for u in [-.058,.058]],name="screws")
+tag_a_0 = type("0",0.046,0.00065) | move(-0.241306,-0.2445,1.707023) | cream() | unwrap()
+tag_a_1 = type("1",0.046,0.00065) | move(-0.212694,-0.2445,1.707) | cream() | unwrap()
+tag_b_0 = type("0",0.046,0.00065) | move(0.212694,-0.2445,1.707023) | cream() | unwrap()
+tag_b_1 = type("2",0.046,0.00065) | move(0.241306,-0.2445,1.70723) | cream() | unwrap()
+tag_c_0 = type("0",0.046,0.00065) | move(-0.241306,-0.2445,1.149023) | cream() | unwrap()
+tag_c_1 = type("3",0.046,0.00065) | move(-0.212694,-0.2445,1.149) | cream() | unwrap()
+tag_d_0 = type("0",0.046,0.00065) | move(0.212694,-0.2445,1.149023) | cream() | unwrap()
+tag_d_1 = type("4",0.046,0.00065) | move(0.241306,-0.2445,1.149) | cream() | unwrap()
+tag_e_0 = type("0",0.046,0.00065) | move(-0.241306,-0.2445,0.591023) | cream() | unwrap()
+tag_e_1 = type("5",0.046,0.00065) | move(-0.212694,-0.2445,0.59077) | cream() | unwrap()
+tag_f_0 = type("0",0.046,0.00065) | move(0.212694,-0.2445,0.591023) | cream() | unwrap()
+tag_f_1 = type("6",0.046,0.00065) | move(0.241306,-0.2445,0.590954) | cream() | unwrap()
+# Formed inset cups with lifting grip and projecting tongue.
+inst(trim(.108,.197,.009,.007,.02) | move(0,-.237,0) | steel() | unwrap(),at=pockets,name="lock_lips")
+inst(plate(.094,.184,.005,.016) | move(0,-.219,0) | cast() | unwrap(),at=pockets,name="cups")
+inst(trim(.092,.182,.006,.018,.014) | move(0,-.223,0) | body() | unwrap(),at=pockets,name="returns")
+inst(bar(.081,.035,.017,.004) | move(0,-.241,.049) | steel() | unwrap(),at=pockets,name="pulls")
+inst(bar(.081,.009,.021,.003) | move(0,-.256,.044) | cast() | unwrap(),at=pockets,name="pull_lip")
+inst(extrude2d(rect2d(.055,.026,r=.008,at=(-.248,.016)),.009,.016,holes=[circle2d(.0065,at=(-.266,.016),segs=14)]) | rot(90,0,90) | steel() | unwrap(),at=pockets,name="tongues")
+# Shackle right leg actually passes through the hasp. Chamfered brass bodies and contrasting barrels.
+inst(bar(.053,.029,.051,.005) | brass() | unwrap(),at=padlocks,name="padlock_bodies")
+inst(tube([(-.0125,0,.024),(-.0125,0,.060),(-.0116,0,.065),(-.0089,0,.069),(-.005,0,.0715),(0,0,.0725),(.005,0,.0715),(.0089,0,.069),(.0116,0,.065),(.0125,0,.060),(.0125,0,.024)],r=.0044,segs=14) | steel() | unwrap(),at=padlocks,name="shackles")
+inst(revolve([(0,0),(.011,0),(.011,.002),(.009,.003),(0,.003)],segs=20) | rot(90,0,0) | move(0,-.014,-.002) | cast() | unwrap(),at=padlocks,name="barrels")
+inst(cyl(.007,.002,segs=18,axis=y) | move(0,-.017,-.002) | brass() | unwrap(),at=padlocks,name="core")
+_key = box(.002,.0009,.009) | move(0,-.018,-.002) | black() | unwrap()
+key_slot = _key | move(-.092,-.266,1.445)
+inst(_key,at=[padlocks[i] for i in range(1,6)],name="Key")
+# Reserved header strip, flanked by two short cream pinstripes.
+header = bar(.908,.021,.084,.003) | move(0,-.225,1.827) | body() | unwrap()
+badge = plate(.535,.067,.005,.008) | move(0,-.235,1.827) | steel() | unwrap()
+badge_fill = plate(.524,.058,.002,.006) | move(0,-.24,1.827) | red() | unwrap()
+legend_0 = type("E",0.047,0.00065) | move(-0.148191,-0.242,1.827) | cream() | unwrap()
+legend_1 = type("V",0.047,0.00065) | move(-0.106596,-0.242,1.827) | cream() | unwrap()
+legend_2 = type("I",0.047,0.00065) | move(-0.069019,-0.242,1.827) | cream() | unwrap()
+legend_3 = type("D",0.047,0.00065) | move(-0.029516,-0.242,1.827) | cream() | unwrap()
+legend_4 = type("E",0.047,0.00065) | move(0.014006,-0.242,1.827) | cream() | unwrap()
+legend_5 = type("N",0.047,0.00065) | move(0.059432,-0.242,1.827) | cream() | unwrap()
+legend_6 = type("C",0.047,0.00065) | move(0.106784,-0.242,1.827) | cream() | unwrap()
+legend_7 = type("E",0.047,0.00065) | move(0.148191,-0.242,1.827) | cream() | unwrap()
+inst(sphere(.005,segs=12,rings=6) | pin() | move(0,-.242,1.827) | steel() | unwrap(),at=[(-.246,0,0),(.246,0,0)],name="badge_pins")
+inst(bar(.135,.002,.005,.0008) | move(0,-.236,1.827) | cream() | unwrap(),at=[(-.357,0,0),(.357,0,0)],name="lines")

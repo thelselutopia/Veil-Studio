@@ -1,0 +1,17 @@
+{
+  "slug": "diner_checker_tile",
+  "title": "Late-Night Diner Checker Terrazzo Tile",
+  "category": "interior",
+  "summary": "Cream and charcoal terrazzo squares carry marble flecks, darkened grout and scuffs in the floor wax.",
+  "resolution": 1024,
+  "pat_file": "materials/diner_checker_tile/diner_checker_tile.pat",
+  "sheet_png": "materials/diner_checker_tile/diner_checker_tile_sheet.png",
+  "maps": {
+    "albedo": "materials/diner_checker_tile/maps/diner_checker_tile_albedo.png",
+    "ao": "materials/diner_checker_tile/maps/diner_checker_tile_ao.png",
+    "height": "materials/diner_checker_tile/maps/diner_checker_tile_height.png",
+    "metallic": "materials/diner_checker_tile/maps/diner_checker_tile_metallic.png",
+    "normal": "materials/diner_checker_tile/maps/diner_checker_tile_normal.png",
+    "roughness": "materials/diner_checker_tile/maps/diner_checker_tile_roughness.png"
+  }
+}

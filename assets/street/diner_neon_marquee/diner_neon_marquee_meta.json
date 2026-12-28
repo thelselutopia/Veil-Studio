@@ -1,0 +1,47 @@
+{
+  "slug": "diner_neon_marquee",
+  "group": "street",
+  "title": "Art-Deco 24HR Diner Neon Marquee",
+  "category": "street",
+  "summary": "A steaming neon cup crowns a double-sided midnight enamel diner blade with rolled stainless trim, stepped lacquer fins and wall-mounted flanged brackets.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "text3d",
+    "radial",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 36,
+  "vertex_count": 13996,
+  "face_count": 16017,
+  "bbox_min": [
+    -0.16,
+    -1.85,
+    0.0
+  ],
+  "bbox_max": [
+    0.16,
+    0.0,
+    1.15
+  ],
+  "dimensions_m": [
+    0.32,
+    1.85,
+    1.15
+  ],
+  "files": {
+    "sculta": "assets/street/diner_neon_marquee/diner_neon_marquee.sculta",
+    "glb": "assets/street/diner_neon_marquee/diner_neon_marquee.glb",
+    "blueprint_svg": "assets/street/diner_neon_marquee/diner_neon_marquee_blueprint.svg",
+    "iso_png": "assets/street/diner_neon_marquee/diner_neon_marquee_iso.png",
+    "quad_png": "assets/street/diner_neon_marquee/diner_neon_marquee_quad.png"
+  },
+  "glb_bytes": 3939504
+}

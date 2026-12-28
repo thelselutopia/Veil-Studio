@@ -1,0 +1,89 @@
+{
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1024,
+    "supersample": 1,
+    "normal": "gl",
+    "octa_normal_y": "down",
+    "key": null,
+    "placeholder_key": null,
+    "displace_in": 0.00257513,
+    "displace_out": 0.0,
+    "emissive_intensity": null,
+    "alpha": false,
+    "encoder": null,
+    "ir_hash": "f133d5b16e42ef956f80cce24f7acca6f874b5ad81fd468fc6cb4d2c65558e1c",
+    "name": "diner_checker_tile",
+    "jobs": 12
+  },
+  "timings": {
+    "evaluate_ms": 345.5,
+    "mips_ms": 45.71,
+    "evaluate_and_mips_ms": 391.21,
+    "mips_upload_ms": 32.1,
+    "mips_compute_ms": 0.96,
+    "mips_readback_ms": 10.84,
+    "files_ms": 213.07,
+    "bc7enc_jobs": 0,
+    "bc7enc_busy_ms": 0.0,
+    "png_busy_ms": 528.23,
+    "total_ms": 948.5
+  },
+  "warnings": [],
+  "material": {
+    "relief": 0.00335,
+    "wrap": true,
+    "ao_radius": 0.015,
+    "height_range": [
+      -0.02956949919462204,
+      0.7391261458396912
+    ],
+    "depth": 0.0025751304108649494,
+    "normal": {
+      "space": "tangent",
+      "convention": "dx",
+      "encoding": "xyz"
+    },
+    "layers": [],
+    "tile_size": 2.0
+  },
+  "files": [
+    {
+      "path": "diner_checker_tile_albedo.png",
+      "bytes": 1499502,
+      "kind": "png",
+      "channel": "albedo"
+    },
+    {
+      "path": "diner_checker_tile_normal.png",
+      "bytes": 676988,
+      "kind": "png",
+      "channel": "normal"
+    },
+    {
+      "path": "diner_checker_tile_roughness.png",
+      "bytes": 601040,
+      "kind": "png",
+      "channel": "roughness"
+    },
+    {
+      "path": "diner_checker_tile_metallic.png",
+      "bytes": 3155,
+      "kind": "png",
+      "channel": "metallic"
+    },
+    {
+      "path": "diner_checker_tile_height.png",
+      "bytes": 1564339,
+      "kind": "png",
+      "channel": "height"
+    },
+    {
+      "path": "diner_checker_tile_ao.png",
+      "bytes": 82170,
+      "kind": "png",
+      "channel": "ao"
+    }
+  ]
+}

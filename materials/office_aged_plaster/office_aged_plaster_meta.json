@@ -1,0 +1,17 @@
+{
+  "slug": "office_aged_plaster",
+  "title": "Detective Office Aged Plaster",
+  "category": "interior",
+  "summary": "Nicotine warms the taupe skim coat, with fine settlement cracks and faint tide marks from a leaky ceiling.",
+  "resolution": 1024,
+  "pat_file": "materials/office_aged_plaster/office_aged_plaster.pat",
+  "sheet_png": "materials/office_aged_plaster/office_aged_plaster_sheet.png",
+  "maps": {
+    "albedo": "materials/office_aged_plaster/maps/office_aged_plaster_albedo.png",
+    "ao": "materials/office_aged_plaster/maps/office_aged_plaster_ao.png",
+    "height": "materials/office_aged_plaster/maps/office_aged_plaster_height.png",
+    "metallic": "materials/office_aged_plaster/maps/office_aged_plaster_metallic.png",
+    "normal": "materials/office_aged_plaster/maps/office_aged_plaster_normal.png",
+    "roughness": "materials/office_aged_plaster/maps/office_aged_plaster_roughness.png"
+  }
+}

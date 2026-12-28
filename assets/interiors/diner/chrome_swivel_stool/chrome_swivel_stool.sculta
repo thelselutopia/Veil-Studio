@@ -1,0 +1,82 @@
+# Still Open • Counter swivel. Floor or platform datum Z0. All dimensions in metres.
+def chrome(m) = m | smooth(42) | unwrap() | mat("metal_hardware",color=(.81,.888,.94),roughness=.166,metallic=.934)
+def satin(m) = m | smooth(39) | unwrap() | mat("satin nickel",color=(.592,.686,.748),roughness=.317,metallic=.825)
+def gun(m) = m | smooth(36) | unwrap() | mat("blued steel",color=(.119,.152,.179),roughness=.332,metallic=.75)
+def iron(m) = m | smooth(41) | unwrap() | mat("stove black",color=(.047,.062,.077),roughness=.39,metallic=.428)
+def rubber(m) = m | smooth(39) | unwrap() | mat("neoprene",color=(.034,.031,.038),roughness=.674)
+def brass(m) = m | smooth(39) | unwrap() | mat("spun brass",color=(.907,.573,.231),roughness=.252,metallic=.84)
+def spin(p,n=80) = revolve(p,segs=n)
+def bead(r,d,z) = torus(r,d,segs=96,rings=12) | move(0,0,z)
+def red(m) = m | smooth(49) | unwrap() | mat("oxblood vinyl",color=(.654,.031,.06),roughness=.295)
+def cord(m) = m | smooth(44) | unwrap() | mat("ivory welt",color=(1,.943,.829),roughness=.315)
+def hem(m) = m | smooth(36) | unwrap() | mat("dipped thread",color=(.907,.4,.33),roughness=.516)
+def merlot(m) = m | smooth(39) | unwrap() | mat("cherry boxing",color=(.426,.016,.038),roughness=.315)
+
+# Socketed fittings enter their bearings, tubing and upholstery by design.
+def seat(m) = m | intent("seated")
+def detail(m) = m | seat() | intent("display")
+def repeat(m,n,name) = inst(m,rot=[(0,0,i*360/n) for i in range(n)],at=[(0,0,0) for i in range(n)],name=name)
+
+# Anchors sit on the flat land beyond the heel of the bell.
+shoe = spin([(0,0),(.183,0),(.19,.003),(.19,.009),(0,.009)]) | rubber()
+assert grounded(shoe)
+bell = spin([(0,.009),(.19,.009),(.194,.01),(.196,.013),(.196,.019),(.195,.022),(.19,.025),(.168,.025),(.164,.026),(.161,.03),(.16,.035),(.155,.038),(.13,.04),(.115,.043),(.102,.047),(.088,.053),(.076,.061),(.068,.07),(.062,.081),(.059,.094),(.058,.103),(.055,.106),(.05,.107),(0,.107)],96) | chrome()
+heel = bead(.16,.0028,.034) | satin() | seat()
+_strike = spin([(0,.025),(.008,.025),(.008,.027),(0,.027)],16) | move(.178,0,0)
+repeat(_strike | gun() | detail(),8,"anchor")
+_cap = cyl(.0048,.005,segs=6,z0=.027) | bevel(top_rim,.00085,2) | move(.178,0,0) | chrome()
+repeat(_cap | detail(),8,"anchor_cap")
+assert clearance(shoe,bell) < .0001
+
+# Pressed splines are modelled in section, confined between two rolled ferrules.
+def spline(t) = (.045+.0026*cos(20*t))
+def barrel(a,b) = extrude2d([(spline(i*pi/60)*cos(i*pi/60),spline(i*pi/60)*sin(i*pi/60)) for i in range(120)],a,b)
+heel_spline = barrel(.126,.190) | satin()
+shaft = barrel(.275,.490) | satin()
+def bush(z) = spin([(0,0),(.05,0),(.054,.002),(.055,.006),(.055,.015),(.053,.018),(.048,.019),(0,.019)]) | move(0,0,z)
+foot_socket = bush(.107) | chrome()
+head_socket = bush(.490) | chrome()
+def ferrule(z) = bead(.0547,.0026,z)
+heel_trim = ferrule(.116) | brass() | seat()
+head_trim = ferrule(.499) | brass() | seat()
+
+# Two bent annuli share four tapered cast brackets and their outer stanchions.
+_tap = cyl(.015,.041,segs=24,z0=.208) | bevel(sharp,.002,3) | radial(4,r=.051)
+hub = spin([(0,.190),(.05,.190),(.053,.192),(.053,.198),(.058,.204),(.061,.207),(.061,.252),(.059,.255),(.054,.259),(.054,.272),(.051,.275),(0,.275)]) | add(_tap) | chrome()
+spacer = bead(.054,.0023,.265) | gun() | seat()
+lower_rail = bead(.197,.012,.204) | chrome()
+upper_rail = bead(.197,.012,.253) | chrome()
+def brace(z,t) = sweep(ellipse2d(.011,.009,segs=16),[(.057,0,z),(.084,0,z),(.163,0,t),(.196,0,t)],scales=[1.167,1,.84,.868],up=(0,0,1))
+repeat(brace(.216,.204) | satin() | seat(),4,"raker_lower")
+repeat(brace(.241,.253) | satin() | seat(),4,"raker_upper")
+def post(p) = spin(p,24) | move(.197,0,0)
+_bridges = post([(0,.21),(.011,.21),(.011,.217),(.008,.219),(.006,.222),(.006,.235),(.008,.238),(.011,.24),(.011,.247),(0,.247)]) | chrome()
+_fasteners = cyl(.006,.006,segs=6,z0=.263) | bevel(top_rim,.001,2) | move(.197,0,0) | gun()
+repeat(_bridges | seat(),4,"bridge")
+repeat(_fasteners | detail(),4,"stud")
+assert clearance(lower_rail,shoe) > .181
+assert clearance(upper_rail,lower_rail) > .024
+
+# Top bearing. The pan and upholstery can rotate together about the spindle.
+upper_bell = spin([(0,.509),(.051,.509),(.055,.511),(.057,.514),(.058,.523),(.061,.53),(.067,.536),(.075,.541),(.083,.544),(.093,.547),(.096,.551),(.096,.565),(0,.565)]) | chrome()
+race = spin([(0,.565),(.087,.565),(.087,.574),(0,.574)]) | iron()
+pan = spin([(0,.574),(.094,.574),(.097,.576),(.103,.584),(.115,.591),(.135,.596),(.171,.601),(.185,.606),(.192,.610),(.195,.614),(.195,.642),(0,.642)],96) | satin()
+turn_under = bead(.194,.0038,.616) | chrome() | seat()
+rolled_edge = bead(.195,.0045,.641) | chrome() | seat()
+lower_web = bead(.1945,.0018,.622) | gun() | detail()
+upper_web = bead(.1945,.0018,.634) | gun() | detail()
+_pan_rivet = cyl(.006,.006,segs=6,z0=.59) | bevel(bottom_rim,.001,2) | move(.132,0,0) | gun()
+repeat(_pan_rivet | seat(),8,"pan_rivet")
+
+# Rounded boxing, pitched thread and a very shallow crown on the pad.
+boxing = spin([(0,.642),(.187,.642),(.195,.645),(.199,.651),(.2,.657),(.201,.666),(.2025,.691),(.202,.704),(.20,.711),(.199,.712),(0,.712)],96) | merlot()
+pad = spin([(0,.712),(.199,.712),(.198,.72),(.195,.728),(.19,.735),(.183,.741),(.174,.745),(.155,.749),(.129,.753),(.094,.757),(.047,.759),(0,.76)],96) | red()
+welt_low = bead(.2,.0041,.656) | cord() | seat()
+welt_high = bead(.2,.0041,.712) | cord() | seat()
+def stitch(r,z) = tube([(r+.00012,-.003,z-.00032),(r+.00012,.003,z+.00032)],r=.00072,segs=6) | hem() | detail()
+repeat(stitch(.202,.702),128,"top_stitch")
+repeat(stitch(.201,.666),128,"bottom_stitch")
+assert clearance(boxing,rolled_edge) < .0001
+assert clearance(pad,welt_high) < .0001
+assert clearance(pan,upper_rail) > .30
+assert clearance(shaft,hub) < .0001

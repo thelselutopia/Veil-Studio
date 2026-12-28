@@ -1,0 +1,46 @@
+{
+  "slug": "bentwood_bistro_chair",
+  "group": "interiors/restaurant",
+  "title": "Steam-Bentwood Noir Cafe Chair",
+  "category": "restaurant",
+  "summary": "A dark walnut hoop and inner arch rise over an interwoven cane seat, splayed legs, brass ferrules and a steam-bent stretcher.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "radial",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 126,
+  "vertex_count": 32730,
+  "face_count": 32446,
+  "bbox_min": [
+    -0.22,
+    -0.22,
+    0.0
+  ],
+  "bbox_max": [
+    0.22,
+    0.26,
+    0.88
+  ],
+  "dimensions_m": [
+    0.44,
+    0.48,
+    0.88
+  ],
+  "files": {
+    "sculta": "assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair.sculta",
+    "glb": "assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair.glb",
+    "blueprint_svg": "assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair_blueprint.svg",
+    "iso_png": "assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair_iso.png",
+    "quad_png": "assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair_quad.png"
+  },
+  "glb_bytes": 3099772
+}

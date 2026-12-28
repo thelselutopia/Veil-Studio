@@ -1,0 +1,17 @@
+{
+  "slug": "elevated_steel_rust",
+  "title": "Brooklyn El \u2022 Weathered Girder Steel",
+  "category": "exterior",
+  "summary": "Double-riveted forest-green splice plate with blistered paint, exposed steel, rust scales and vertical trails of rainwash.",
+  "resolution": 1024,
+  "pat_file": "materials/elevated_steel_rust/elevated_steel_rust.pat",
+  "sheet_png": "materials/elevated_steel_rust/elevated_steel_rust_sheet.png",
+  "maps": {
+    "albedo": "materials/elevated_steel_rust/maps/elevated_steel_rust_albedo.png",
+    "ao": "materials/elevated_steel_rust/maps/elevated_steel_rust_ao.png",
+    "height": "materials/elevated_steel_rust/maps/elevated_steel_rust_height.png",
+    "metallic": "materials/elevated_steel_rust/maps/elevated_steel_rust_metallic.png",
+    "normal": "materials/elevated_steel_rust/maps/elevated_steel_rust_normal.png",
+    "roughness": "materials/elevated_steel_rust/maps/elevated_steel_rust_roughness.png"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "slug": "brooklyn_noir_brick",
+  "title": "Brooklyn Noir Soot-Stained Brick",
+  "category": "exterior",
+  "summary": "Coal soot runs across deep red and burnt umber brick, with chalky salt bloom tracing the recessed, rain-dark lime joints.",
+  "resolution": 1024,
+  "pat_file": "materials/brooklyn_noir_brick/brooklyn_noir_brick.pat",
+  "sheet_png": "materials/brooklyn_noir_brick/brooklyn_noir_brick_sheet.png",
+  "maps": {
+    "albedo": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_albedo.png",
+    "ao": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_ao.png",
+    "height": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_height.png",
+    "metallic": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_metallic.png",
+    "normal": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_normal.png",
+    "roughness": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_roughness.png"
+  }
+}

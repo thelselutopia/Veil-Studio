@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Veil Studio
+Comment=Compose scenes and produce media
+Exec=veil-studio --app --port 0
+Icon=veil-studio
+Terminal=false
+Categories=Graphics;3DGraphics;AudioVideo;

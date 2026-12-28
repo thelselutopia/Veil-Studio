@@ -1,0 +1,111 @@
+# Office / Ox-blood leather banker's chair. Z-up, -Y forward, metres.
+# The five wooden legs share a turned hub, with 15 mm rake on the caster forks.
+def finish(m) = m | smooth(48) | intent("seated")
+def brass(m) = m | mat("metal_hardware",color=(.925,.65,.317),metallic=.79,roughness=.295) | finish()
+def bronze(m) = m | mat("Oxidized bronze",color=(.48,.295,.139),metallic=.75,roughness=.37) | finish()
+def walnut(m) = m | mat("trim_wood",color=(.431,.216,.117),roughness=.31) | finish()
+def dark(m) = m | mat("Smoked walnut",color=(.255,.115,.072),roughness=.27) | finish()
+def rubber(m) = m | mat("Caster tread",color=(.079,.074,.069),roughness=.68) | finish()
+def leather(m) = m | mat("Oxblood calf",color=(.466,.099,.077),roughness=.365) | finish()
+def welt(m) = m | mat("Claret cord",color=(.241,.04,.034),roughness=.325) | finish()
+def turn(p) = revolve(p,segs=32)
+def five(m) = m | radial(5,r=0,axis=z) | rot(0,0,18)
+def twins(m,x) = m | move(-x,0,0) | array(2,(2*x,0,0))
+def castor(m) = m | rot(0,0,-22) | move(.3,0,.032) | five()
+def wheel(m) = m | rot(90,0,0) | move(.015,-.015,0) | array(2,(0,.03,0)) | castor()
+# Hollow rubber tyres, inset hub faces, raised brass axle caps and swivel race.
+tyres = turn([(.019,-.009),(.027,-.009),(.031,-.007),(.032,-.004),(.032,.004),(.031,.007),(.027,.009),(.019,.009),(.019,-.009)]) | rubber() | wheel() | unwrap()
+assert grounded(tyres)
+hubs = turn([(0,-.007),(.012,-.007),(.014,-.010),(.020,-.010),(.021,-.007),(.021,.007),(.02,.010),(.014,.010),(.012,.007),(0,.007)]) | bronze() | wheel() | unwrap()
+axles = turn([(0,-.027),(.006,-.027),(.009,-.025),(.009,-.022),(.005,-.021),(.005,.021),(.009,.022),(.009,.025),(.006,.027),(0,.027)]) | rot(90,0,0) | move(.015,0,0) | brass() | castor() | unwrap()
+forks = extrude2d([(-.012,.043),(-.012,.025),(.006,-.006),(.013,-.011),(.02,-.010),(.025,-.004),(.025,.006),(.010,.038),(.010,.043)],-.005,.005) | bevel(all,.002,2) | rot(90,0,0) | bronze() | castor() | unwrap()
+races = turn([(0,.037),(.014,.037),(.017,.039),(.017,.044),(.015,.046),(.014,.052),(.019,.055),(.019,.063),(0,.063)]) | brass() | castor() | unwrap()
+# The cast sabots cup the endgrain. Bent walnut is tapered at the toe.
+_leg = nurbs([(.042,0,.159),(.107,0,.16),(.158,0,.153),(.231,0,.12),(.276,0,.106),(.315,0,.106)],segs=22)
+legs = sweep(rect2d(.056,.057,r=.009,segs=4),_leg,up=(0,0,1),scale_end=.77) | walnut() | five() | unwrap()
+toe_caps = extrude2d(rect2d(.043,.049,r=.009),.082,.130) | bevel(sharp,.003,2) | move(.298,0,0) | brass() | five() | unwrap()
+toe_studs = cyl(.007,.004,axis=x,at=(.32,0,.106)) | bevel(sharp,.001,2) | bronze() | five() | unwrap()
+pinstripe = tube([(x,0,z+.028-.006*(x-.042)/.273) for (x,y,z) in _leg],r=.0028,segs=10) | brass() | five() | unwrap()
+boss = turn([(0,.106),(.031,.106),(.046,.112),(.057,.121),(.059,.13),(.058,.185),(.055,.197),(.05,.204),(.042,.209),(.042,.224),(0,.224)]) | dark() | unwrap()
+collar = turn([(0,.185),(.059,.185),(.062,.189),(.062,.194),(.058,.197),(.054,.197),(0,.195)]) | brass() | unwrap()
+toe_ring = turn([(0,.113),(.05,.113),(.058,.12),(.059,.128),(.057,.131),(0,.131)]) | bronze() | unwrap()
+ferrule = turn([(0,.209),(.042,.209),(.045,.212),(.045,.219),(.04,.225),(.034,.229),(.032,.235),(0,.235)]) | brass() | unwrap()
+lift = thread(.019,.024,.010,9) | move(0,0,.232) | brass() | unwrap(angle=6,margin=.0005)
+clutch = turn([(0,.318),(.033,.318),(.038,.321),(.038,.327),(.041,.33),(.052,.334),(.066,.337),(.073,.346),(.078,.361),(0,.361)]) | bronze() | unwrap()
+bearing = turn([(0,.354),(.082,.354),(.091,.358),(.094,.366),(.094,.374),(0,.374)]) | brass() | unwrap()
+tilt_plate = extrude2d(rect2d(.27,.19,r=.033),.37,.388) | bevel(sharp,.004,2) | dark() | unwrap()
+lever = tube([(.052,-.028,.35),(.147,-.064,.35),(.189,-.076,.355),(.236,-.076,.355)],r=.006,segs=14) | brass() | unwrap()
+lever_knob = turn([(0,0),(.008,0),(.011,.005),(.011,.011),(.018,.029),(.019,.043),(.016,.052),(.009,.056),(0,.057)]) | rot(0,90,0) | move(.227,-.076,.355) | walnut() | unwrap()
+
+# Broad saddle and turned edge. The rail carries the arm spindles.
+def saddle(w,h,r,z0,z1) = extrude2d(rect2d(w,h,r=r,segs=10),z0,z1) | bevel(sharp,.005,3) | move(0,-.015,0)
+skirt = saddle(.57,.463,.096,.385,.407) | dark() | unwrap()
+rim = saddle(.597,.478,.097,.402,.433) | walnut() | unwrap()
+stringing = extrude2d(rect2d(.592,.478,r=.097),.4015,.406) | move(0,-.016,0) | brass() | unwrap()
+# Pinched diamonds. Two oblique folds meet at each covered button.
+def sq(v) = v*v
+def pinch(t) = 1/(1+16*sq(sin(pi*t)))
+def dimple(a,b) = .008*(a+b)+.013*a*b
+def tuft(x,v) = dimple(pinch(x/.133+v/.128),pinch(x/.133-v/.128))
+def pad(x,v) = .507-.15*sq(x)-.17*sq(v)-.77*tuft(x,v)
+def span(v) = .276 if abs(v)<.151 else .202+sqrt(.075001*.075001-sq(abs(v)-.151))
+def edge(v) = .459+.025*sqrt(1.00001-sq(v/.226))
+# Sample both skin panels from the same pleat field, with eased borders.
+# Cache sections so we can sample many thousands of cells within the macro budget.
+_s_rows = [(.226*i/32,span(.226*i/32),edge(.226*i/32),.507-.17*sq(.226*i/32)-.026*sq(i/32)*sq(i/32)*sq(i/32),1-sq(i/32)*sq(i/32)*sq(i/32)) for i in range(-32,33)]
+_u = [.89-i*1.78/68 for i in range(69)]
+_seat_mesh = [(v,[(-w+.023,.425),(w-.023,.425),(w-.007,.431),(w+.002,.443),(w+.002,e-.011),(w-.005,e),(w-.017,e+.005)]+[(w*u,peak-.15*w*w*u*u-.77*f*(.008*(1/(9-8*cos(2*pi*(w*u/.133+v/.128)))+1/(9-8*cos(2*pi*(w*u/.133-v/.128))))+.013/((9-8*cos(2*pi*(w*u/.133+v/.128)))*(9-8*cos(2*pi*(w*u/.133-v/.128)))))) for u in _u]+[(-w+.017,e+.005),(-w+.005,e),(-w-.002,e-.011),(-w-.002,.443),(-w+.007,.431)]) for (v,w,e,peak,f) in _s_rows]
+seat = loft(_seat_mesh) | rot(90,0,0) | move(0,-.015,0) | leather() | unwrap()
+_seat_studs = [(.0665*i,-.015-.064*j,pad(.0665*i,.064*j)+.005) for i in range(-3,4) for j in range(-2,3) if (i+j)%2==0]
+_button = turn([(0,-.005),(.007,-.005),(.009,0),(.008,.003),(.005,.004),(0,.0045)]) | welt()
+inst(_button | unwrap(),at=_seat_studs,group="Upholstery",name="SeatButton")
+seat_cord = sweep(circle2d(.0035,segs=10),[(x,y-.015,.444) for (x,y) in rect2d(.557,.451,r=.074,segs=10)],closed=true) | welt() | unwrap()
+
+# Curved upholstered wing. Section coordinates are depth and height at each X.
+# The temple rounds into a low arch at the shoulders.
+def arch(x) = 1.009-.53*sq(x)-(.044-sqrt(.045*.045-sq(abs(x)-.211)) if abs(x)>.211 else 0)
+def skin(x,z) = .148-.94*sq(x)+.15*(z-.45)
+def upturn(x) = .014*sq(x/.255)*sq(x/.255)*sq(x/.255)*sq(x/.255)
+def back_stud(x,z) = (x,skin(x,z)+upturn(x)+.023,z)
+_b_rows = [(.255*i/40,arch(.255*i/40),skin(.255*i/40,.45),upturn(.255*i/40)) for i in range(-40,41)]
+_v = [(1-i/76,.021*sq((i-38)/38)*sq((i-38)/38)*sq((i-38)/38),1-sq((i-38)/38)*sq((i-38)/38)*sq((i-38)/38)) for i in range(77)]
+# From a thick timber seat joint, around under the toe, across the buttoned face
+# and around the rolled top into the leather return.
+_back_mesh = [(x,[(b+.039,.435),(b+.075,.435),(b+.096,.449),(b+.102,.494),(b+.091+.15*(h-.45),h-.035),(b+.087+.15*(h-.45),h-.015),(b+.077+.15*(h-.45),h-.005),(b+.058+.15*(h-.45),h),(b+.046+.15*(h-.45),h-.002),(b+.030+u*.5+.15*(h-.45),h-.009)]+[(b+u+.15*(h-.47)*v+e+f*(.009*(1/(9-8*cos(2*pi*(x/.133+(.45+(h-.47)*v-.72)/.128)))+1/(9-8*cos(2*pi*(x/.133-(.45+(h-.47)*v-.72)/.128))))+.015/((9-8*cos(2*pi*(x/.133+(.45+(h-.47)*v-.72)/.128)))*(9-8*cos(2*pi*(x/.133-(.45+(h-.47)*v-.72)/.128))))),.45+(h-.47)*v) for (v,e,f) in _v]) for (x,h,b,u) in _b_rows]
+backrest = loft(_back_mesh) | rot(90,0,90) | leather() | unwrap()
+_back_studs = [back_stud(.0665*i,.72+.064*j) for i in range(-3,4) for j in range(-3,4) if (i+j)%2==0]
+inst(_button | rot(81,0,0) | unwrap(),at=_back_studs,group="Upholstery",name="BackButton")
+# A solid arched walnut crown and side rails with an upholstered tack roll.
+_crest = [(x,b+.062+.15*(h-.45),h-.002) for (x,h,b,u) in _b_rows]
+crest = tube(_crest,r=.015,segs=18) | walnut() | unwrap()
+crest_line = tube([(x,y-.011,z+.009) for (x,y,z) in _crest],r=.0027,segs=10) | brass() | unwrap()
+_spine = [(.267,.163,.409),(.267,.143,.447),(.267,.135,.50),(.267,.14,.605),(.267,.154,.710),(.267,.179,.883),(.267,.20,.945)]
+stanchions = sweep(rect2d(.041,.073,r=.014,segs=4),_spine,up=(0,1,0)) | move(-.267,0,0) | walnut() | twins(.267) | unwrap()
+def stud_row(x) = [(x,skin(x,.49+.023*i)+upturn(x)+.006,.490+.023*i) for i in range(19)]
+def scallop(x) = (x,skin(x,arch(x)-.03)+upturn(x)+.019,arch(x)-.03)
+_tack = sphere(.0059,segs=14,rings=8) | brass()
+inst(_tack | unwrap(),at=stud_row(-.237)+stud_row(.237)+[scallop(.022*i) for i in range(-10,11)],name="TrimTack",group="Upholstery")
+inst(_tack | unwrap(),at=[(.023*i,-.253,.417) for i in range(-9,10)]+[(x,.023*j-.015,.417) for j in range(-4,5) for x in [-.297,.297]],name="RailTack",group="Upholstery")
+# S-curved arms with upturned grips and turned vase balusters.
+def arms(m) = m | twins(.293)
+def spindle(m) = m | move(0,-.154,.431) | arms()
+post = turn([(0,-.017),(.024,-.017),(.024,.009),(.027,.015),(.027,.025),(.022,.032),(.018,.038),(.018,.05),(.023,.058),(.024,.065),(.023,.073),(.019,.081),(.016,.098),(.014,.122),(.015,.145),(.018,.161),(.021,.173),(.026,.183),(.026,.195),(.023,.204),(.019,.209),(.02,.214),(.025,.218),(.025,.227),(0,.227)]) | walnut() | spindle() | unwrap()
+arm_shoes = turn([(0,0),(.026,0),(.029,.005),(.029,.012),(.026,.016),(0,.016)]) | brass() | spindle() | unwrap()
+arm_beads = torus(.021,.003,segs=28,rings=8) | move(0,0,.205) | brass() | spindle() | unwrap()
+arm_cuffs = turn([(0,.214),(.024,.214),(.027,.217),(.027,.224),(.024,.229),(0,.229)]) | brass() | spindle() | unwrap()
+_arm_path = nurbs([(0,-.222,.639),(0,-.221,.65),(0,-.207,.668),(0,-.173,.676),(0,-.079,.668),(0,.026,.67),(0,.098,.686),(0,.16,.7)],segs=32)
+armrests = sweep(rect2d(.081,.044,r=.015,segs=6),_arm_path,up=(0,0,1),scale_end=.76) | walnut() | arms() | unwrap()
+arm_pads = sweep(ellipse2d(.033,.012,segs=24),[(x,y,z+.021-.004*i/20) for (x,y,z,i) in [(0,-.17+.013*j,.673-.004*sin(pi*j/20)+.013*sq(j/20)*sq(j/20),j) for j in range(21)]],scales=[.22,.83,.99,1,.98,.95,.92,.87,.83,.75,.21]) | leather() | arms() | unwrap()
+bolts = turn([(0,0),(.016,0),(.016,.005),(.013,.007),(.011,.008),(.007,.011),(0,.012)]) | rot(0,90,0) | move(.322,.128,.696) | brass() | unwrap()
+bolt_left = bolts | rot(0,0,180) | move(0,.256,0) | unwrap()
+
+
+# Domed scroll ends and split acorn capitals follow the rake of the posts.
+grip_noses = sphere(.022,segs=24,rings=12) | scale(1.82,1,.9) | move(0,-.221,.640) | walnut() | arms() | unwrap()
+def capital(m) = m | rot(-18,0,0) | move(0,.197,.945) | twins(.267)
+head_caps = extrude2d(rect2d(.046,.077,r=.015),-.008,.008) | bevel(sharp,.002,2) | dark() | capital() | unwrap()
+head_rings = turn([(0,.006),(.020,.006),(.021,.010),(.020,.012),(.016,.014),(0,.014)]) | brass() | capital() | unwrap()
+acorns = turn([(0,.013),(.015,.013),(.013,.016),(.014,.020),(.017,.023),(.018,.029),(.017,.035),(.014,.039),(.008,.042),(.004,.046),(0,.047)]) | walnut() | capital() | unwrap()
+head_tips = turn([(0,.041),(.008,.041),(.009,.044),(.007,.047),(.004,.049),(0,.05)]) | brass() | capital() | unwrap()
+necklace = torus(.016,.0022,segs=24,rings=8) | move(0,0,.024) | brass() | capital() | unwrap()
+

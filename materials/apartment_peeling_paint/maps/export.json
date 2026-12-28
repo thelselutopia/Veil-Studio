@@ -1,0 +1,145 @@
+{
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1024,
+    "supersample": 1,
+    "normal": "gl",
+    "octa_normal_y": "down",
+    "key": null,
+    "placeholder_key": null,
+    "displace_in": 0.00653537,
+    "displace_out": 0.0,
+    "emissive_intensity": null,
+    "alpha": false,
+    "encoder": null,
+    "ir_hash": "ab36d325e686c55011367d33e395887d041d2b77ef1a1f84819ba9be61c2b9cd",
+    "name": "apartment_peeling_paint",
+    "jobs": 12
+  },
+  "timings": {
+    "evaluate_ms": 363.71,
+    "mips_ms": 45.16,
+    "evaluate_and_mips_ms": 408.87,
+    "mips_upload_ms": 31.93,
+    "mips_compute_ms": 0.87,
+    "mips_readback_ms": 10.58,
+    "files_ms": 252.46,
+    "bc7enc_jobs": 0,
+    "bc7enc_busy_ms": 0.0,
+    "png_busy_ms": 678.07,
+    "total_ms": 984.81
+  },
+  "warnings": [],
+  "material": {
+    "relief": 0.0095,
+    "wrap": true,
+    "ao_radius": 0.017,
+    "height_range": [
+      0.06121286749839783,
+      0.7491462230682373
+    ],
+    "depth": 0.0065353668779134745,
+    "normal": {
+      "space": "tangent",
+      "convention": "dx",
+      "encoding": "xyz"
+    },
+    "layers": [
+      {
+        "name": "old damp",
+        "index": 0,
+        "node": "n106",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 3.716,
+        "visible": 3.709,
+        "mask_mean": 3.716,
+        "over_half": 0.0,
+        "mask": "n106.mask",
+        "alpha": "n106.alpha",
+        "on_top": 3.709
+      },
+      {
+        "name": "filler",
+        "index": 1,
+        "node": "n112",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 0.079,
+        "visible": 0.072,
+        "mask_mean": 0.079,
+        "over_half": 0.043,
+        "mask": "n112.mask",
+        "alpha": "n112.alpha",
+        "on_top": 0.072,
+        "small": true
+      },
+      {
+        "name": "hook divots",
+        "index": 2,
+        "node": "n118",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 0.013,
+        "visible": 0.013,
+        "mask_mean": 0.013,
+        "over_half": 0.015,
+        "mask": "n118.mask",
+        "alpha": "n118.alpha",
+        "on_top": 0.013,
+        "small": true
+      }
+    ],
+    "base_on_top": 96.206,
+    "tile_size": 4.0,
+    "tile": "x"
+  },
+  "files": [
+    {
+      "path": "apartment_peeling_paint_albedo.png",
+      "bytes": 1262332,
+      "kind": "png",
+      "channel": "albedo"
+    },
+    {
+      "path": "apartment_peeling_paint_normal.png",
+      "bytes": 1670181,
+      "kind": "png",
+      "channel": "normal"
+    },
+    {
+      "path": "apartment_peeling_paint_roughness.png",
+      "bytes": 563200,
+      "kind": "png",
+      "channel": "roughness"
+    },
+    {
+      "path": "apartment_peeling_paint_metallic.png",
+      "bytes": 3155,
+      "kind": "png",
+      "channel": "metallic"
+    },
+    {
+      "path": "apartment_peeling_paint_height.png",
+      "bytes": 1726727,
+      "kind": "png",
+      "channel": "height"
+    },
+    {
+      "path": "apartment_peeling_paint_ao.png",
+      "bytes": 326481,
+      "kind": "png",
+      "channel": "ao"
+    }
+  ]
+}

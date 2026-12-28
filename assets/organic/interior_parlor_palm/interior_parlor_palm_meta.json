@@ -1,0 +1,28 @@
+{
+  "slug": "interior_parlor_palm",
+  "group": "organic",
+  "title": "Interior Noir Parlor Palm",
+  "category": "organic",
+  "summary": "Fluted dark-emerald glazed floor pot with an aged brass collar and feet, holding fifteen arching parlor palm fronds.",
+  "source": "blender",
+  "features": [
+    "procedural_bmesh",
+    "branching",
+    "pbr_nodes"
+  ],
+  "watertight": true,
+  "part_count": 5,
+  "vertex_count": 26878,
+  "face_count": 28718,
+  "dimensions_m": [
+    0.7359,
+    0.7344,
+    1.38
+  ],
+  "glb_bytes": 8106108,
+  "files": {
+    "glb": "assets/organic/interior_parlor_palm/interior_parlor_palm.glb",
+    "iso_png": "assets/organic/interior_parlor_palm/interior_parlor_palm_iso.png",
+    "quad_png": "assets/organic/interior_parlor_palm/interior_parlor_palm_quad.png"
+  }
+}

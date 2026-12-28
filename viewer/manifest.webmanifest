@@ -1,0 +1,13 @@
+{
+  "name": "Veil Studio",
+  "short_name": "Veil Studio",
+  "description": "Modular 3D soundstage and AI filmmaking studio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101215",
+  "theme_color": "#121518",
+  "icons": [
+    { "src": "./mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "slug": "alley_trash_bag_cluster",
+  "group": "organic",
+  "title": "Alley Trash Bag Cluster",
+  "category": "organic",
+  "summary": "Five glossy black garbage bags slumped together with pinched red drawstring knots, beside a crushed corrugated cardboard box soaked by the rain.",
+  "source": "blender",
+  "features": [
+    "procedural_bmesh",
+    "sculpted_folds",
+    "contact_deformation",
+    "corrugated_board",
+    "pbr_nodes"
+  ],
+  "watertight": true,
+  "part_count": 4,
+  "vertex_count": 61947,
+  "face_count": 62584,
+  "dimensions_m": [
+    1.25,
+    0.8998,
+    0.78
+  ],
+  "glb_bytes": 11876520,
+  "files": {
+    "glb": "assets/organic/alley_trash_bag_cluster/alley_trash_bag_cluster.glb",
+    "iso_png": "assets/organic/alley_trash_bag_cluster/alley_trash_bag_cluster_iso.png",
+    "quad_png": "assets/organic/alley_trash_bag_cluster/alley_trash_bag_cluster_quad.png"
+  }
+}

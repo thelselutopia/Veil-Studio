@@ -1,0 +1,16 @@
+{
+  "maps": {
+    "albedo": "materials/blue_tile/maps/blue_tile_albedo.png",
+    "ao": "materials/blue_tile/maps/blue_tile_ao.png",
+    "height": "materials/blue_tile/maps/blue_tile_height.png",
+    "metallic": "materials/blue_tile/maps/blue_tile_metallic.png",
+    "normal": "materials/blue_tile/maps/blue_tile_normal.png",
+    "roughness": "materials/blue_tile/maps/blue_tile_roughness.png"
+  },
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1,
+    "normal": "gl"
+  }
+}

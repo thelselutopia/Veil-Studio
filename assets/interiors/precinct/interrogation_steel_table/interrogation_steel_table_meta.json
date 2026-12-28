@@ -1,0 +1,45 @@
+{
+  "slug": "interrogation_steel_table",
+  "group": "interiors/precinct",
+  "title": "Interview Room 2 \u2022 Anchored Steel Table",
+  "category": "precinct",
+  "summary": "A brushed steel interview table with four welded floor flanges, a hinged restraint ring and a serialized precinct plate.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 165,
+  "vertex_count": 19996,
+  "face_count": 23858,
+  "bbox_min": [
+    -0.74,
+    -0.4,
+    0.0
+  ],
+  "bbox_max": [
+    0.74,
+    0.4,
+    0.833
+  ],
+  "dimensions_m": [
+    1.48,
+    0.8,
+    0.833
+  ],
+  "files": {
+    "sculta": "assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table.sculta",
+    "glb": "assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table.glb",
+    "blueprint_svg": "assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table_blueprint.svg",
+    "iso_png": "assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table_iso.png",
+    "quad_png": "assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table_quad.png"
+  },
+  "glb_bytes": 1498636
+}

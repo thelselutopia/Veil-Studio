@@ -1,0 +1,45 @@
+{
+  "slug": "el_station_sign_marquee",
+  "group": "street",
+  "title": "Broadway \u2022 J M Z Station Marquee",
+  "category": "street",
+  "summary": "White Broadway lettering and J, M, Z route medallions on green enamel with iron scrolls and twin gooseneck lamps.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 61,
+  "vertex_count": 9194,
+  "face_count": 11175,
+  "bbox_min": [
+    -1.335,
+    -0.901,
+    0.0
+  ],
+  "bbox_max": [
+    1.335,
+    0.0,
+    1.32962
+  ],
+  "dimensions_m": [
+    2.67,
+    0.901,
+    1.32962
+  ],
+  "files": {
+    "sculta": "assets/street/el_station_sign_marquee/el_station_sign_marquee.sculta",
+    "glb": "assets/street/el_station_sign_marquee/el_station_sign_marquee.glb",
+    "blueprint_svg": "assets/street/el_station_sign_marquee/el_station_sign_marquee_blueprint.svg",
+    "iso_png": "assets/street/el_station_sign_marquee/el_station_sign_marquee_iso.png",
+    "quad_png": "assets/street/el_station_sign_marquee/el_station_sign_marquee_quad.png"
+  },
+  "glb_bytes": 1130452
+}

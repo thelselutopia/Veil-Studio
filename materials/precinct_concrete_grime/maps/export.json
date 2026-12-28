@@ -1,0 +1,128 @@
+{
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1024,
+    "supersample": 1,
+    "normal": "gl",
+    "octa_normal_y": "down",
+    "key": null,
+    "placeholder_key": null,
+    "displace_in": 0.0162526,
+    "displace_out": 0.0,
+    "emissive_intensity": null,
+    "alpha": false,
+    "encoder": null,
+    "ir_hash": "779bc87bc2c177fb6892d1b7ade8eff8727994646f1090e82d41c584399f4aca",
+    "name": "precinct_concrete_grime",
+    "jobs": 12
+  },
+  "timings": {
+    "evaluate_ms": 561.71,
+    "mips_ms": 42.94,
+    "evaluate_and_mips_ms": 604.65,
+    "mips_upload_ms": 31.28,
+    "mips_compute_ms": 0.9,
+    "mips_readback_ms": 9.04,
+    "files_ms": 212.7,
+    "bc7enc_jobs": 0,
+    "bc7enc_busy_ms": 0.0,
+    "png_busy_ms": 583.85,
+    "total_ms": 1142.34
+  },
+  "warnings": [],
+  "material": {
+    "relief": 0.0085,
+    "wrap": true,
+    "ao_radius": 0.023,
+    "height_range": [
+      -1.6162351369857788,
+      0.29583117365837097
+    ],
+    "depth": 0.016252563640475275,
+    "normal": {
+      "space": "tangent",
+      "convention": "dx",
+      "encoding": "xyz"
+    },
+    "layers": [
+      {
+        "name": "cart scrapes",
+        "index": 0,
+        "node": "n107",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 0.244,
+        "visible": 0.243,
+        "mask_mean": 0.244,
+        "over_half": 0.006,
+        "mask": "n107.mask",
+        "alpha": "n107.alpha",
+        "on_top": 0.243,
+        "small": true
+      },
+      {
+        "name": "rubber",
+        "index": 1,
+        "node": "n113",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 0.102,
+        "visible": 0.102,
+        "mask_mean": 0.102,
+        "over_half": 0.026,
+        "mask": "n113.mask",
+        "alpha": "n113.alpha",
+        "on_top": 0.102,
+        "small": true
+      }
+    ],
+    "base_on_top": 99.655,
+    "tile_size": 4.0,
+    "tile": "x"
+  },
+  "files": [
+    {
+      "path": "precinct_concrete_grime_albedo.png",
+      "bytes": 1434187,
+      "kind": "png",
+      "channel": "albedo"
+    },
+    {
+      "path": "precinct_concrete_grime_normal.png",
+      "bytes": 1995749,
+      "kind": "png",
+      "channel": "normal"
+    },
+    {
+      "path": "precinct_concrete_grime_roughness.png",
+      "bytes": 593070,
+      "kind": "png",
+      "channel": "roughness"
+    },
+    {
+      "path": "precinct_concrete_grime_metallic.png",
+      "bytes": 3155,
+      "kind": "png",
+      "channel": "metallic"
+    },
+    {
+      "path": "precinct_concrete_grime_height.png",
+      "bytes": 1701868,
+      "kind": "png",
+      "channel": "height"
+    },
+    {
+      "path": "precinct_concrete_grime_ao.png",
+      "bytes": 472857,
+      "kind": "png",
+      "channel": "ao"
+    }
+  ]
+}

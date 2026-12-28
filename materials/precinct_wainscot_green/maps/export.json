@@ -1,0 +1,90 @@
+{
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1024,
+    "supersample": 1,
+    "normal": "gl",
+    "octa_normal_y": "down",
+    "key": null,
+    "placeholder_key": null,
+    "displace_in": 0.0114365,
+    "displace_out": 0.0,
+    "emissive_intensity": null,
+    "alpha": false,
+    "encoder": null,
+    "ir_hash": "b2c1eb11276c2be1962134667eb73f76b503e0b47f146386cd298586099a26b6",
+    "name": "precinct_wainscot_green",
+    "jobs": 12
+  },
+  "timings": {
+    "evaluate_ms": 14279.83,
+    "mips_ms": 88.16,
+    "evaluate_and_mips_ms": 14368.0,
+    "mips_upload_ms": 30.62,
+    "mips_compute_ms": 1.06,
+    "mips_readback_ms": 29.18,
+    "files_ms": 284.46,
+    "bc7enc_jobs": 0,
+    "bc7enc_busy_ms": 0.0,
+    "png_busy_ms": 743.81,
+    "total_ms": 14974.23
+  },
+  "warnings": [],
+  "material": {
+    "relief": 0.011,
+    "wrap": true,
+    "ao_radius": 0.018,
+    "height_range": [
+      -0.06617146730422974,
+      0.9735100865364075
+    ],
+    "depth": 0.011436497092247009,
+    "normal": {
+      "space": "tangent",
+      "convention": "dx",
+      "encoding": "xyz"
+    },
+    "layers": [],
+    "tile_size": 1.0668,
+    "tile": "x"
+  },
+  "files": [
+    {
+      "path": "precinct_wainscot_green_albedo.png",
+      "bytes": 868747,
+      "kind": "png",
+      "channel": "albedo"
+    },
+    {
+      "path": "precinct_wainscot_green_normal.png",
+      "bytes": 794682,
+      "kind": "png",
+      "channel": "normal"
+    },
+    {
+      "path": "precinct_wainscot_green_roughness.png",
+      "bytes": 307495,
+      "kind": "png",
+      "channel": "roughness"
+    },
+    {
+      "path": "precinct_wainscot_green_metallic.png",
+      "bytes": 3155,
+      "kind": "png",
+      "channel": "metallic"
+    },
+    {
+      "path": "precinct_wainscot_green_height.png",
+      "bytes": 1381082,
+      "kind": "png",
+      "channel": "height"
+    },
+    {
+      "path": "precinct_wainscot_green_ao.png",
+      "bytes": 118341,
+      "kind": "png",
+      "channel": "ao"
+    }
+  ]
+}

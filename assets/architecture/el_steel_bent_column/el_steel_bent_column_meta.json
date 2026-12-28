@@ -1,0 +1,45 @@
+{
+  "slug": "el_steel_bent_column",
+  "group": "architecture",
+  "title": "Brooklyn El \u2022 Riveted Steel Bent",
+  "category": "architecture",
+  "summary": "Riveted green H-column on a concrete pier with twin arched knees, striped crash plates and 4.4 m bearing seats.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 255,
+  "vertex_count": 16396,
+  "face_count": 20946,
+  "bbox_min": [
+    -1.43,
+    -0.5,
+    0.0
+  ],
+  "bbox_max": [
+    1.43,
+    0.5,
+    4.4
+  ],
+  "dimensions_m": [
+    2.86,
+    1.0,
+    4.4
+  ],
+  "files": {
+    "sculta": "assets/architecture/el_steel_bent_column/el_steel_bent_column.sculta",
+    "glb": "assets/architecture/el_steel_bent_column/el_steel_bent_column.glb",
+    "blueprint_svg": "assets/architecture/el_steel_bent_column/el_steel_bent_column_blueprint.svg",
+    "iso_png": "assets/architecture/el_steel_bent_column/el_steel_bent_column_iso.png",
+    "quad_png": "assets/architecture/el_steel_bent_column/el_steel_bent_column_quad.png"
+  },
+  "glb_bytes": 731944
+}

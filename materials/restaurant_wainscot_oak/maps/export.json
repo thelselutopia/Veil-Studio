@@ -1,0 +1,90 @@
+{
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1024,
+    "supersample": 1,
+    "normal": "gl",
+    "octa_normal_y": "down",
+    "key": null,
+    "placeholder_key": null,
+    "displace_in": 0.00365503,
+    "displace_out": 0.0,
+    "emissive_intensity": null,
+    "alpha": false,
+    "encoder": null,
+    "ir_hash": "4dc92e9a68651258f793a8d8880daf5e8aade534a23a42f78b6ec701802e0aff",
+    "name": "restaurant_wainscot_oak",
+    "jobs": 12
+  },
+  "timings": {
+    "evaluate_ms": 344.44,
+    "mips_ms": 44.25,
+    "evaluate_and_mips_ms": 388.68,
+    "mips_upload_ms": 31.42,
+    "mips_compute_ms": 0.86,
+    "mips_readback_ms": 10.2,
+    "files_ms": 277.8,
+    "bc7enc_jobs": 0,
+    "bc7enc_busy_ms": 0.0,
+    "png_busy_ms": 664.26,
+    "total_ms": 992.15
+  },
+  "warnings": [],
+  "material": {
+    "relief": 0.004,
+    "wrap": true,
+    "ao_radius": 0.05,
+    "height_range": [
+      0.0,
+      0.9137567281723022
+    ],
+    "depth": 0.003655026912689209,
+    "normal": {
+      "space": "tangent",
+      "convention": "dx",
+      "encoding": "xyz"
+    },
+    "layers": [],
+    "tile_size": 2.0,
+    "tile": "x"
+  },
+  "files": [
+    {
+      "path": "restaurant_wainscot_oak_albedo.png",
+      "bytes": 970315,
+      "kind": "png",
+      "channel": "albedo"
+    },
+    {
+      "path": "restaurant_wainscot_oak_normal.png",
+      "bytes": 503886,
+      "kind": "png",
+      "channel": "normal"
+    },
+    {
+      "path": "restaurant_wainscot_oak_roughness.png",
+      "bytes": 400061,
+      "kind": "png",
+      "channel": "roughness"
+    },
+    {
+      "path": "restaurant_wainscot_oak_metallic.png",
+      "bytes": 3155,
+      "kind": "png",
+      "channel": "metallic"
+    },
+    {
+      "path": "restaurant_wainscot_oak_height.png",
+      "bytes": 1467900,
+      "kind": "png",
+      "channel": "height"
+    },
+    {
+      "path": "restaurant_wainscot_oak_ao.png",
+      "bytes": 48491,
+      "kind": "png",
+      "channel": "ao"
+    }
+  ]
+}

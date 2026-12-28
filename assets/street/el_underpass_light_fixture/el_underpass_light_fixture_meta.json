@@ -1,0 +1,44 @@
+{
+  "slug": "el_underpass_light_fixture",
+  "group": "street",
+  "title": "Caged Sodium Underpass Light",
+  "category": "street",
+  "summary": "Cast sodium luminaire with prismatic amber glass, wire guard, junction box and a bolted cantilever I-beam.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 65,
+  "vertex_count": 5986,
+  "face_count": 6680,
+  "bbox_min": [
+    -0.216,
+    -0.834,
+    0.0
+  ],
+  "bbox_max": [
+    0.216,
+    0.0,
+    0.751
+  ],
+  "dimensions_m": [
+    0.432,
+    0.834,
+    0.751
+  ],
+  "files": {
+    "sculta": "assets/street/el_underpass_light_fixture/el_underpass_light_fixture.sculta",
+    "glb": "assets/street/el_underpass_light_fixture/el_underpass_light_fixture.glb",
+    "blueprint_svg": "assets/street/el_underpass_light_fixture/el_underpass_light_fixture_blueprint.svg",
+    "iso_png": "assets/street/el_underpass_light_fixture/el_underpass_light_fixture_iso.png",
+    "quad_png": "assets/street/el_underpass_light_fixture/el_underpass_light_fixture_quad.png"
+  },
+  "glb_bytes": 669260
+}

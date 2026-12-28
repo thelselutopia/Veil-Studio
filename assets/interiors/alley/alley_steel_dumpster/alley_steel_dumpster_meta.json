@@ -1,0 +1,46 @@
+{
+  "slug": "alley_steel_dumpster",
+  "group": "interiors/alley",
+  "title": "Six-Yard Steel Dumpster",
+  "category": "alley",
+  "summary": "A six-yard green steel dumpster with rust along the welds, two ribbed black lids, open fork sleeves and four casters.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "cut",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 184,
+  "vertex_count": 14546,
+  "face_count": 18265,
+  "bbox_min": [
+    -1.1515,
+    -0.955,
+    0.0
+  ],
+  "bbox_max": [
+    1.1515,
+    0.9737,
+    2.0123
+  ],
+  "dimensions_m": [
+    2.303,
+    1.9287,
+    2.0123
+  ],
+  "files": {
+    "sculta": "assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster.sculta",
+    "glb": "assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster.glb",
+    "blueprint_svg": "assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster_blueprint.svg",
+    "iso_png": "assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster_iso.png",
+    "quad_png": "assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster_quad.png"
+  },
+  "glb_bytes": 1399184
+}

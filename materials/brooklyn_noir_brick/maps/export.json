@@ -1,0 +1,127 @@
+{
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1024,
+    "supersample": 1,
+    "normal": "gl",
+    "octa_normal_y": "down",
+    "key": null,
+    "placeholder_key": null,
+    "displace_in": 0.00576291,
+    "displace_out": 0.0,
+    "emissive_intensity": null,
+    "alpha": false,
+    "encoder": null,
+    "ir_hash": "02085a31b9883fecb431d48c5fd83fdaa48fc849ce71fe9b4f5ac5bfe08debe4",
+    "name": "brooklyn_noir_brick",
+    "jobs": 12
+  },
+  "timings": {
+    "evaluate_ms": 621.6,
+    "mips_ms": 63.04,
+    "evaluate_and_mips_ms": 684.64,
+    "mips_upload_ms": 31.85,
+    "mips_compute_ms": 1.17,
+    "mips_readback_ms": 23.1,
+    "files_ms": 235.25,
+    "bc7enc_jobs": 0,
+    "bc7enc_busy_ms": 0.0,
+    "png_busy_ms": 649.21,
+    "total_ms": 1359.22
+  },
+  "warnings": [],
+  "material": {
+    "relief": 0.014,
+    "wrap": true,
+    "ao_radius": 0.05,
+    "height_range": [
+      0.4762396514415741,
+      0.8878761529922485
+    ],
+    "depth": 0.005762911021709442,
+    "normal": {
+      "space": "tangent",
+      "convention": "dx",
+      "encoding": "xyz"
+    },
+    "layers": [
+      {
+        "name": "clinker",
+        "index": 0,
+        "node": "n119",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 1.961,
+        "visible": 1.95,
+        "mask_mean": 1.961,
+        "over_half": 0.283,
+        "mask": "n119.mask",
+        "alpha": "n119.alpha",
+        "on_top": 1.95,
+        "small": true
+      },
+      {
+        "name": "efflorescence",
+        "index": 1,
+        "node": "n125",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 0.596,
+        "visible": 0.596,
+        "mask_mean": 0.596,
+        "over_half": 0.0,
+        "mask": "n125.mask",
+        "alpha": "n125.alpha",
+        "on_top": 0.596,
+        "small": true
+      }
+    ],
+    "base_on_top": 97.455,
+    "tile_size": 2.0
+  },
+  "files": [
+    {
+      "path": "brooklyn_noir_brick_albedo.png",
+      "bytes": 1914209,
+      "kind": "png",
+      "channel": "albedo"
+    },
+    {
+      "path": "brooklyn_noir_brick_normal.png",
+      "bytes": 1919249,
+      "kind": "png",
+      "channel": "normal"
+    },
+    {
+      "path": "brooklyn_noir_brick_roughness.png",
+      "bytes": 548249,
+      "kind": "png",
+      "channel": "roughness"
+    },
+    {
+      "path": "brooklyn_noir_brick_metallic.png",
+      "bytes": 3155,
+      "kind": "png",
+      "channel": "metallic"
+    },
+    {
+      "path": "brooklyn_noir_brick_height.png",
+      "bytes": 1829817,
+      "kind": "png",
+      "channel": "height"
+    },
+    {
+      "path": "brooklyn_noir_brick_ao.png",
+      "bytes": 463835,
+      "kind": "png",
+      "channel": "ao"
+    }
+  ]
+}

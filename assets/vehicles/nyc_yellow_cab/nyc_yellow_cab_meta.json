@@ -1,0 +1,47 @@
+{
+  "slug": "nyc_yellow_cab",
+  "group": "vehicles",
+  "title": "NYC Yellow Cab \u2022 3H62",
+  "category": "vehicles",
+  "summary": "A checker-striped yellow car with a lighted TAXI roof sign, twin sealed beams, chrome bumpers and five-spoke wheels.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "radial",
+    "extrude2d",
+    "cut",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 327,
+  "vertex_count": 83518,
+  "face_count": 150883,
+  "bbox_min": [
+    -2.41,
+    -1.05,
+    0.0
+  ],
+  "bbox_max": [
+    2.41,
+    1.05,
+    1.6
+  ],
+  "dimensions_m": [
+    4.82,
+    2.1,
+    1.6
+  ],
+  "files": {
+    "sculta": "assets/vehicles/nyc_yellow_cab/nyc_yellow_cab.sculta",
+    "glb": "assets/vehicles/nyc_yellow_cab/nyc_yellow_cab.glb",
+    "blueprint_svg": "assets/vehicles/nyc_yellow_cab/nyc_yellow_cab_blueprint.svg",
+    "iso_png": "assets/vehicles/nyc_yellow_cab/nyc_yellow_cab_iso.png",
+    "quad_png": "assets/vehicles/nyc_yellow_cab/nyc_yellow_cab_quad.png"
+  },
+  "glb_bytes": 12466388
+}

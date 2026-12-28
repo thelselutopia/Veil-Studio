@@ -1,0 +1,17 @@
+{
+  "slug": "oxidized_cast_iron",
+  "title": "Oxidized NYC Cast Iron",
+  "category": "exterior",
+  "summary": "Charcoal-green enamel lifts off pitted cast iron in flakes, exposing layered iron oxide and flecks of bare metal.",
+  "resolution": 1024,
+  "pat_file": "materials/oxidized_cast_iron/oxidized_cast_iron.pat",
+  "sheet_png": "materials/oxidized_cast_iron/oxidized_cast_iron_sheet.png",
+  "maps": {
+    "albedo": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_albedo.png",
+    "ao": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_ao.png",
+    "height": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_height.png",
+    "metallic": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_metallic.png",
+    "normal": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_normal.png",
+    "roughness": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_roughness.png"
+  }
+}

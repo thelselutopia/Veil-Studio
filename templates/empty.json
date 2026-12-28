@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "id": "empty",
+  "title": "Empty 8×8m",
+  "group": "Starter Sets",
+  "order": 10,
+  "scene": {
+    "name": "empty_scene",
+    "shell": {
+      "width_m": 8,
+      "depth_m": 8,
+      "height_m": 3.2,
+      "open_front": true,
+      "outdoor": false,
+      "has_ceiling": true,
+      "extended_floor": false,
+      "walls": {
+        "back": true,
+        "left": true,
+        "right": true,
+        "front": false
+      },
+      "skybox": "mood_auto",
+      "backdrop": "none",
+      "backdrop_rot_deg": 0,
+      "backdrop_height_m": 0,
+      "backdrop_scale": 1,
+      "materials": {
+        "wall_interior": "office_aged_plaster",
+        "wall_exterior": "brooklyn_noir_brick",
+        "floor_main": "restaurant_wainscot_oak",
+        "ceiling_main": "office_aged_plaster",
+        "trim_wood": "native"
+      }
+    },
+    "lighting": {
+      "mood": "noir_night",
+      "exposure": 0.35,
+      "key_angle_deg": 240,
+      "key_elevation_deg": 38,
+      "key_color": null,
+      "key_strength": 1,
+      "fill_softness": 0.45,
+      "haze": 0,
+      "hide_actors": false
+    },
+    "camera": {
+      "pos": [
+        2.8,
+        -2.9,
+        1.58
+      ],
+      "target": [
+        -0.4,
+        1.5,
+        1.06
+      ],
+      "lens_mm": 28,
+      "motion": "static"
+    },
+    "items": [],
+    "lights": []
+  }
+}

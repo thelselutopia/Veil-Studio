@@ -1,0 +1,78 @@
+# Office / Half-open Venetian, local -Y faces the room, origin on bottom rail datum.
+# wall_4m_sash_window: yaw 180 degrees, XYZ (+/-0.800, 0.147, 0.785).
+# Jamb clips bear on +Y=0.097 in wall space. 4 mm stool and head cap reveals.
+def finish(m) = m | smooth(40) | intent("seated")
+def stock(m) = m | mat("trim_wood",color=(.459,.241,.134),roughness=.37) | finish()
+def deep(m) = m | mat("Ebony stain",color=(.243,.124,.083),roughness=.326) | finish()
+def brass(m) = m | mat("metal_hardware",color=(.949,.679,.303),metallic=.81,roughness=.30) | finish()
+def lock(m) = m | mat("Antique bronze",color=(.36,.244,.116),metallic=.69,roughness=.40) | finish()
+def fabric(m) = m | mat("Drab twill",color=(.414,.341,.247),roughness=.89) | finish() | intent("display")
+def thread_line(m) = m | mat("Flax",color=(.926,.773,.516),roughness=.73) | finish() | intent("display")
+def enamel(m) = m | mat("Bone enamel",color=(.848,.791,.644),metallic=.17,roughness=.36) | finish() | intent("sheet")
+def edge(m) = m | mat("Rolled edge",color=(.612,.548,.422),metallic=.31,roughness=.41) | finish() | intent("display")
+def width(p,w) = extrude2d(p,-w/2,w/2) | rot(90,0,90)
+def twins(m,x) = m | move(-x,0,0) | array(2,(2*x,0,0))
+def turn(p) = revolve(p,segs=28)
+def eased(w,d,h,r) = box(w,d,h) | bevel(all,r,2)
+# Head box, ogee cornice and lower bead. The mounting clips clear the quarter rounds.
+pelmet = width([(-.034,1.879),(.033,1.879),(.033,1.947),(-.040,1.947),(-.040,1.937),(-.034,1.93),(-.029,1.927),(-.029,1.907),(-.032,1.904),(-.034,1.898)],1.219) | bevel(all,.0014,2) | stock() | unwrap()
+crown = width([(-.039,1.935),(-.044,1.939),(-.047,1.944),(-.047,1.948),(-.045,1.95),(.037,1.95),(.037,1.942),(.028,1.94)],1.24) | bevel(all,.0007,2) | deep() | unwrap()
+flax_line = eased(1.226,.005,.004,.001) | move(0,-.039,1.936) | brass() | intent("display") | unwrap()
+step = width([(-.029,1.902),(-.035,1.902),(-.04,1.898),(-.041,1.891),(-.04,1.887),(-.036,1.885),(-.032,1.885)],1.224) | deep() | unwrap()
+groove = cyl(.0026,1.21,segs=16,axis=x,at=(0,-.029,1.912)) | brass() | intent("display") | unwrap()
+def mount(m) = twins(m,.611)
+end_caps = eased(.017,.075,.061,.003) | move(0,.001,1.91) | lock() | mount() | unwrap()
+brackets = width([(.026,1.888),(.046,1.888),(.050,1.891),(.050,1.930),(.045,1.932),(.044,1.896),(.038,1.895),(.026,1.895)],.015) | bevel(all,.0007,2) | brass() | mount() | unwrap()
+clamp_knobs = turn([(0,0),(.006,0),(.006,.003),(.005,.005),(.003,.006),(0,.006)]) | rot(90,0,0) | move(0,-.036,1.918) | brass() | mount() | unwrap()
+slots = eased(.007,.001,.001,.0003) | rot(0,-28,0) | move(0,-.042,1.918) | deep() | mount() | unwrap()
+# Solid bottom bar, eased corners and satin end sleeves.
+rail = width([(-.025,0),(.025,0),(.029,.004),(.029,.022),(.026,.029),(.021,.032),(-.021,.032),(-.026,.029),(-.029,.022),(-.029,.004)],1.186) | bevel(all,.001,2) | stock() | unwrap()
+assert grounded(rail)
+keeper = cyl(.0027,1.18,axis=x,at=(0,-.029,.012)) | brass() | intent("display") | unwrap()
+sleeves = eased(.017,.060,.036,.004) | move(0,0,.018) | brass() | twins(.596) | unwrap()
+# 42 roll-formed slats on a 44 mm pitch. The camber is 2.1 mm at the heel.
+_n = 42
+_pitch = .044
+_a = 30
+def rack(m) = m | rot(_a,0,0) | move(0,0,.057) | array(_n,(0,0,_pitch))
+_curve = [(.028*i/9,.0021*((i/9)*(i/9)-1)) for i in range(-9,10)]
+_flange = [(-.028*i/9,.0021*((i/9)*(i/9)-1)-.0015) for i in range(-9,10)]
+slats = width(_curve+_flange,1.176) | enamel() | rack() | unwrap()
+front_hems = cyl(.0013,1.175,segs=10,axis=x,at=(0,-.028,-.0007)) | edge() | rack() | unwrap()
+rear_hems = cyl(.0013,1.175,segs=10,axis=x,at=(0,.028,-.0007)) | edge() | rack() | unwrap()
+assert clearance(slats,rail) > .005
+assert clearance(slats,pelmet) > .0005
+# Double woven ladders. Each fabric rung follows the underside of its slat.
+def tapes(m) = m | twins(.417)
+def both(m) = m | move(0,-.026,.955) | array(2,(0,.052,0)) | tapes()
+straps = eased(.028,.0023,1.86,.0005) | fabric() | both() | unwrap()
+selvedge = eased(.0018,.0008,1.86,.0002) | move(0,-.0012,.955) | twins(.011) | move(0,-.026,0) | thread_line() | tapes() | unwrap()
+rungs = width([(-.031,-.0011),(-.013,-.003),(.002,-.0034),(.015,-.0028),(.0295,-.0013),(.0295,-.0026),(.015,-.0041),(.002,-.0047),(-.013,-.0043),(-.031,-.0024)],.019) | fabric() | rack() | tapes() | unwrap()
+tape_shoes = eased(.039,.062,.035,.003) | move(0,0,.018) | lock() | tapes() | unwrap()
+studs = turn([(0,0),(.007,0),(.007,.002),(.005,.004),(0,.005)]) | rot(90,0,0) | move(0,-.030,.018) | brass() | tapes() | unwrap()
+clamps = eased(.039,.060,.011,.002) | move(0,0,1.88) | brass() | tapes() | unwrap()
+
+# Brass tilt control with turned wood grip at the free end.
+_eye = turn([(0,0),(.006,0),(.006,.007),(.009,.009),(.009,.014),(.007,.017),(0,.017)]) | rot(90,0,0) | brass()
+tilt_socket = _eye | move(-.533,-.032,1.893) | unwrap()
+clevis = torus(.008,.0023,segs=22,rings=8) | rot(90,0,0) | move(-.533,-.046,1.88) | brass() | unwrap()
+def tilt(m) = m | rot(0,-7,0) | move(-.533,-.046,1.874)
+wand = cyl(.0043,.687,z0=-.686) | brass() | tilt() | intent("display") | unwrap()
+knob = turn([(0,-.785),(.004,-.785),(.010,-.781),(.012,-.775),(.012,-.766),(.009,-.76),(.008,-.749),(.010,-.71),(.011,-.697),(.009,-.687),(.007,-.683),(0,-.683)]) | stock() | tilt() | unwrap()
+neck = turn([(0,-.69),(.009,-.69),(.009,-.684),(.006,-.682),(.006,-.675),(0,-.675)]) | brass() | tilt() | unwrap()
+wand_ring = torus(.011,.0016,segs=24,rings=8) | move(0,0,-.766) | brass() | tilt() | unwrap()
+# Lift lock with separate fluted pulls, offset so they hang at unequal heights.
+cord_lock = eased(.071,.021,.020,.005) | move(.536,-.039,1.894) | lock() | unwrap()
+outlets = turn([(0,0),(.006,0),(.007,.002),(.007,.005),(.005,.008),(0,.008)]) | move(.518,-.043,1.877) | brass() | array(2,(.036,0,0)) | unwrap()
+# The strands wind about a shared core. Periodic crossing gives the braid a shadow.
+def rope(x,z,h) = tube([(x+.00073*cos(i*pi/3),-.043+.00073*sin(i*pi/3),z+h*i/246) for i in range(247)],r=.00122,segs=7)
+def lay(x,z,h) = tube([(x-.00073*cos(i*pi/3),-.043-.00073*sin(i*pi/3),z+h*i/246) for i in range(247)],r=.00112,segs=7)
+left_lift = rope(.518,.619,1.26) | thread_line() | unwrap()
+right_lift = rope(.554,.718,1.161) | thread_line() | unwrap()
+left_twist = lay(.518,.619,1.26) | fabric() | unwrap()
+right_twist = lay(.554,.718,1.161) | fabric() | unwrap()
+def pulls(m) = m | move(.518,-.043,.619) | array(2,(.036,0,.099))
+pendants = turn([(0,-.087),(.009,-.087),(.013,-.085),(.015,-.081),(.015,-.074),(.013,-.070),(.012,-.066),(.012,-.057),(.010,-.051),(.007,-.039),(.006,-.026),(.009,-.020),(.009,-.015),(.006,-.011),(.007,-.008),(.006,-.003),(.004,.001),(0,.001)]) | stock() | pulls() | unwrap()
+bindings = turn([(0,-.074),(.015,-.074),(.015,-.069),(.013,-.067),(0,-.067)]) | brass() | pulls() | unwrap()
+eyes = turn([(0,-.011),(.008,-.011),(.008,-.007),(.006,-.005),(0,-.005)]) | brass() | pulls() | unwrap()
+lips = torus(.012,.0013,segs=22,rings=8) | move(0,0,-.059) | deep() | pulls() | unwrap()

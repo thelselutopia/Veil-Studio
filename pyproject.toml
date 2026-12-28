@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "veil-studio"
+version = "2.0.0"
+description = "Veil Studio requires a source checkout or editable install with sibling viewer and assets."
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+images = ["Pillow>=10.0"]
+
+[project.scripts]
+veil-studio = "veil_studio.cli:main"
+
+[tool.setuptools]
+packages = ["veil_studio", "scripts", "stage"]
+py-modules = ["studio_server"]

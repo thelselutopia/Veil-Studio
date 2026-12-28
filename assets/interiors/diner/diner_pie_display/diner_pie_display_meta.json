@@ -1,0 +1,45 @@
+{
+  "slug": "diner_pie_display",
+  "group": "interiors/diner",
+  "title": "Chrome & Glass Diner Pie Display Pedestal",
+  "category": "diner",
+  "summary": "A faceted glass knob crowns a clear bell over a hand-crimped lattice cherry pie and a separated slice on porcelain.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "bevel",
+    "extrude2d",
+    "cut",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 31,
+  "vertex_count": 31350,
+  "face_count": 31456,
+  "bbox_min": [
+    -0.19,
+    -0.19,
+    0.0
+  ],
+  "bbox_max": [
+    0.19,
+    0.19,
+    0.46
+  ],
+  "dimensions_m": [
+    0.38,
+    0.38,
+    0.46
+  ],
+  "files": {
+    "sculta": "assets/interiors/diner/diner_pie_display/diner_pie_display.sculta",
+    "glb": "assets/interiors/diner/diner_pie_display/diner_pie_display.glb",
+    "blueprint_svg": "assets/interiors/diner/diner_pie_display/diner_pie_display_blueprint.svg",
+    "iso_png": "assets/interiors/diner/diner_pie_display/diner_pie_display_iso.png",
+    "quad_png": "assets/interiors/diner/diner_pie_display/diner_pie_display_quad.png"
+  },
+  "glb_bytes": 3915492
+}

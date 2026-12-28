@@ -1,0 +1,47 @@
+{
+  "slug": "diner_tufted_booth",
+  "group": "interiors/diner",
+  "title": "Classic NYC Diner Booth & Chrome Table",
+  "category": "diner",
+  "summary": "Facing crimson channel backs frame an ivory Formica table with bright ribbed edging and a full condiment service.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "text3d",
+    "radial",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 52,
+  "vertex_count": 24578,
+  "face_count": 24665,
+  "bbox_min": [
+    -0.98,
+    -0.66,
+    0.0
+  ],
+  "bbox_max": [
+    0.98,
+    0.66,
+    1.02
+  ],
+  "dimensions_m": [
+    1.96,
+    1.32,
+    1.02
+  ],
+  "files": {
+    "sculta": "assets/interiors/diner/diner_tufted_booth/diner_tufted_booth.sculta",
+    "glb": "assets/interiors/diner/diner_tufted_booth/diner_tufted_booth.glb",
+    "blueprint_svg": "assets/interiors/diner/diner_tufted_booth/diner_tufted_booth_blueprint.svg",
+    "iso_png": "assets/interiors/diner/diner_tufted_booth/diner_tufted_booth_iso.png",
+    "quad_png": "assets/interiors/diner/diner_tufted_booth/diner_tufted_booth_quad.png"
+  },
+  "glb_bytes": 5362168
+}

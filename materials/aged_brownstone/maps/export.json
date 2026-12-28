@@ -1,0 +1,126 @@
+{
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1024,
+    "supersample": 1,
+    "normal": "gl",
+    "octa_normal_y": "down",
+    "key": null,
+    "placeholder_key": null,
+    "displace_in": 0.0108814,
+    "displace_out": 0.0,
+    "emissive_intensity": null,
+    "alpha": false,
+    "encoder": null,
+    "ir_hash": "828ab04cc1a39468a80561a8de87e5c804b24308ae03890fb5b0040f92e4aed3",
+    "name": "aged_brownstone",
+    "jobs": 12
+  },
+  "timings": {
+    "evaluate_ms": 457.91,
+    "mips_ms": 44.61,
+    "evaluate_and_mips_ms": 502.51,
+    "mips_upload_ms": 31.88,
+    "mips_compute_ms": 0.87,
+    "mips_readback_ms": 10.04,
+    "files_ms": 209.26,
+    "bc7enc_jobs": 0,
+    "bc7enc_busy_ms": 0.0,
+    "png_busy_ms": 513.99,
+    "total_ms": 1041.05
+  },
+  "warnings": [],
+  "material": {
+    "relief": 0.023,
+    "wrap": true,
+    "ao_radius": 0.05,
+    "height_range": [
+      -0.012259584851562977,
+      0.4608455300331116
+    ],
+    "depth": 0.010881417642347515,
+    "normal": {
+      "space": "tangent",
+      "convention": "dx",
+      "encoding": "xyz"
+    },
+    "layers": [
+      {
+        "name": "exposed stone",
+        "index": 0,
+        "node": "n133",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 2.304,
+        "visible": 2.276,
+        "mask_mean": 2.304,
+        "over_half": 0.0,
+        "mask": "n133.mask",
+        "alpha": "n133.alpha",
+        "on_top": 2.276
+      },
+      {
+        "name": "mineral traces",
+        "index": 1,
+        "node": "n139",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 1.438,
+        "visible": 1.438,
+        "mask_mean": 1.438,
+        "over_half": 0.0,
+        "mask": "n139.mask",
+        "alpha": "n139.alpha",
+        "on_top": 1.438,
+        "small": true
+      }
+    ],
+    "base_on_top": 96.286,
+    "tile_size": 2.0
+  },
+  "files": [
+    {
+      "path": "aged_brownstone_albedo.png",
+      "bytes": 1586952,
+      "kind": "png",
+      "channel": "albedo"
+    },
+    {
+      "path": "aged_brownstone_normal.png",
+      "bytes": 2071265,
+      "kind": "png",
+      "channel": "normal"
+    },
+    {
+      "path": "aged_brownstone_roughness.png",
+      "bytes": 656069,
+      "kind": "png",
+      "channel": "roughness"
+    },
+    {
+      "path": "aged_brownstone_metallic.png",
+      "bytes": 3155,
+      "kind": "png",
+      "channel": "metallic"
+    },
+    {
+      "path": "aged_brownstone_height.png",
+      "bytes": 1769585,
+      "kind": "png",
+      "channel": "height"
+    },
+    {
+      "path": "aged_brownstone_ao.png",
+      "bytes": 505299,
+      "kind": "png",
+      "channel": "ao"
+    }
+  ]
+}

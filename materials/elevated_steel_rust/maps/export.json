@@ -1,0 +1,128 @@
+{
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1024,
+    "supersample": 1,
+    "normal": "gl",
+    "octa_normal_y": "down",
+    "key": null,
+    "placeholder_key": null,
+    "displace_in": 0.0216498,
+    "displace_out": 0.0,
+    "emissive_intensity": null,
+    "alpha": false,
+    "encoder": null,
+    "ir_hash": "46203aa4730cf306cfd85b40cc7f8dd638e4efe2f38a9d5944a0ff0b36d45996",
+    "name": "elevated_steel_rust",
+    "jobs": 12
+  },
+  "timings": {
+    "evaluate_ms": 11072.27,
+    "mips_ms": 83.1,
+    "evaluate_and_mips_ms": 11155.37,
+    "mips_upload_ms": 30.27,
+    "mips_compute_ms": 1.0,
+    "mips_readback_ms": 24.88,
+    "files_ms": 264.88,
+    "bc7enc_jobs": 0,
+    "bc7enc_busy_ms": 0.0,
+    "png_busy_ms": 685.44,
+    "total_ms": 11733.37
+  },
+  "warnings": [],
+  "material": {
+    "relief": 0.024,
+    "wrap": true,
+    "ao_radius": 0.026,
+    "height_range": [
+      -0.012088445015251637,
+      0.8899858593940735
+    ],
+    "depth": 0.021649783305823803,
+    "normal": {
+      "space": "tangent",
+      "convention": "dx",
+      "encoding": "xyz"
+    },
+    "layers": [
+      {
+        "name": "rain trails",
+        "index": 0,
+        "node": "n157",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 3.919,
+        "visible": 3.842,
+        "mask_mean": 3.919,
+        "over_half": 0.044,
+        "mask": "n157.mask",
+        "alpha": "n157.alpha",
+        "on_top": 3.842,
+        "small": true
+      },
+      {
+        "name": "bright iron",
+        "index": 1,
+        "node": "n162",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness",
+          "metallic"
+        ],
+        "coverage": 2.767,
+        "visible": 2.767,
+        "mask_mean": 2.767,
+        "over_half": 2.665,
+        "mask": "n162.mask",
+        "alpha": "n162.alpha",
+        "on_top": 2.767,
+        "small": true
+      }
+    ],
+    "base_on_top": 93.391,
+    "tile_size": 0.96
+  },
+  "files": [
+    {
+      "path": "elevated_steel_rust_albedo.png",
+      "bytes": 1623480,
+      "kind": "png",
+      "channel": "albedo"
+    },
+    {
+      "path": "elevated_steel_rust_normal.png",
+      "bytes": 1510093,
+      "kind": "png",
+      "channel": "normal"
+    },
+    {
+      "path": "elevated_steel_rust_roughness.png",
+      "bytes": 604153,
+      "kind": "png",
+      "channel": "roughness"
+    },
+    {
+      "path": "elevated_steel_rust_metallic.png",
+      "bytes": 121993,
+      "kind": "png",
+      "channel": "metallic"
+    },
+    {
+      "path": "elevated_steel_rust_height.png",
+      "bytes": 1570064,
+      "kind": "png",
+      "channel": "height"
+    },
+    {
+      "path": "elevated_steel_rust_ao.png",
+      "bytes": 283580,
+      "kind": "png",
+      "channel": "ao"
+    }
+  ]
+}

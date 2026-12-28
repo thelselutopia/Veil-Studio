@@ -1,0 +1,46 @@
+{
+  "slug": "rolling_casefile_cart",
+  "group": "interiors/office",
+  "title": "Tubular Steel Rolling Case-File Cart",
+  "category": "office",
+  "summary": "A two-tier louvered steel cart on swivel casters carries indexed files, red-rope wallets and clothbound ledgers.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 76,
+  "vertex_count": 34016,
+  "face_count": 39786,
+  "bbox_min": [
+    -0.42,
+    -0.22,
+    0.0
+  ],
+  "bbox_max": [
+    0.42,
+    0.22,
+    0.88
+  ],
+  "dimensions_m": [
+    0.84,
+    0.44,
+    0.88
+  ],
+  "files": {
+    "sculta": "assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart.sculta",
+    "glb": "assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart.glb",
+    "blueprint_svg": "assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart_blueprint.svg",
+    "iso_png": "assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart_iso.png",
+    "quad_png": "assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart_quad.png"
+  },
+  "glb_bytes": 6187740
+}

@@ -1,0 +1,46 @@
+{
+  "slug": "swivel_banker_chair",
+  "group": "interiors/office",
+  "title": "Tufted Leather Swivel Banker Chair",
+  "category": "office",
+  "summary": "A deep oxblood button-tufted swivel chair with a brass screw lift and five arched walnut legs on paired casters.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "radial",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 42,
+  "vertex_count": 41444,
+  "face_count": 41835,
+  "bbox_min": [
+    -0.33,
+    -0.29,
+    0.0
+  ],
+  "bbox_max": [
+    0.33,
+    0.35,
+    1.02
+  ],
+  "dimensions_m": [
+    0.66,
+    0.64,
+    1.02
+  ],
+  "files": {
+    "sculta": "assets/interiors/office/swivel_banker_chair/swivel_banker_chair.sculta",
+    "glb": "assets/interiors/office/swivel_banker_chair/swivel_banker_chair.glb",
+    "blueprint_svg": "assets/interiors/office/swivel_banker_chair/swivel_banker_chair_blueprint.svg",
+    "iso_png": "assets/interiors/office/swivel_banker_chair/swivel_banker_chair_iso.png",
+    "quad_png": "assets/interiors/office/swivel_banker_chair/swivel_banker_chair_quad.png"
+  },
+  "glb_bytes": 4693168
+}

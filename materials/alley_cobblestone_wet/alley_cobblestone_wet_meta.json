@@ -1,0 +1,17 @@
+{
+  "slug": "alley_cobblestone_wet",
+  "title": "Rain-Slick Belgian Block",
+  "category": "exterior",
+  "summary": "Oil pools in worn granite hollows and rain darkens the sandy joints between uneven courses of Belgian block.",
+  "resolution": 1024,
+  "pat_file": "materials/alley_cobblestone_wet/alley_cobblestone_wet.pat",
+  "sheet_png": "materials/alley_cobblestone_wet/alley_cobblestone_wet_sheet.png",
+  "maps": {
+    "albedo": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_albedo.png",
+    "ao": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_ao.png",
+    "height": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_height.png",
+    "metallic": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_metallic.png",
+    "normal": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_normal.png",
+    "roughness": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_roughness.png"
+  }
+}

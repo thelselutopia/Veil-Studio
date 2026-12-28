@@ -1,0 +1,205 @@
+{
+  "schema_version": 1,
+  "id": "office",
+  "title": "Detective Office",
+  "group": "Starter Sets",
+  "order": 20,
+  "scene": {
+    "name": "office_scene",
+    "shell": {
+      "width_m": 8,
+      "depth_m": 8,
+      "height_m": 3.2,
+      "open_front": true,
+      "outdoor": false,
+      "has_ceiling": true,
+      "extended_floor": false,
+      "walls": {
+        "back": true,
+        "left": true,
+        "right": true,
+        "front": false
+      },
+      "skybox": "mood_auto",
+      "backdrop": "none",
+      "backdrop_rot_deg": 0,
+      "backdrop_height_m": 0,
+      "backdrop_scale": 1,
+      "materials": {
+        "wall_interior": "office_aged_plaster",
+        "wall_exterior": "brooklyn_noir_brick",
+        "floor_main": "restaurant_wainscot_oak",
+        "ceiling_main": "office_aged_plaster",
+        "trim_wood": "native"
+      }
+    },
+    "lighting": {
+      "mood": "noir_night",
+      "exposure": 0.35,
+      "key_angle_deg": 240,
+      "key_elevation_deg": 38,
+      "key_color": null,
+      "key_strength": 1,
+      "fill_softness": 0.45,
+      "haze": 0,
+      "hide_actors": false
+    },
+    "camera": {
+      "pos": [
+        2.8,
+        -2.9,
+        1.58
+      ],
+      "target": [
+        -0.4,
+        1.5,
+        1.06
+      ],
+      "lens_mm": 28,
+      "motion": "static"
+    },
+    "items": [
+      {
+        "id": "item_1",
+        "slug": "executive_oak_desk",
+        "pos": [
+          0.6,
+          1.2,
+          0
+        ],
+        "rot_z_deg": 200,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_2",
+        "slug": "swivel_banker_chair",
+        "pos": [
+          0.29,
+          2.05,
+          0
+        ],
+        "rot_z_deg": 20,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_3",
+        "slug": "noir_tape_recorder",
+        "pos": [
+          1.01,
+          1.24,
+          0.78
+        ],
+        "rot_z_deg": 20,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_4",
+        "slug": "rolling_casefile_cart",
+        "pos": [
+          -1.18,
+          1.85,
+          0
+        ],
+        "rot_z_deg": 35,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_5",
+        "slug": "venetian_blind_window",
+        "pos": [
+          -2.75,
+          3.95,
+          0.78
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_6",
+        "slug": "venetian_blind_window",
+        "pos": [
+          -1.15,
+          3.95,
+          0.78
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_7",
+        "slug": "brass_floor_lamp",
+        "pos": [
+          -2.35,
+          2.2,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_8",
+        "slug": "chesterfield_noir_sofa",
+        "pos": [
+          -3.28,
+          0,
+          0
+        ],
+        "rot_z_deg": 90,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_9",
+        "slug": "interior_parlor_palm",
+        "pos": [
+          -3.32,
+          3.28,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_10",
+        "slug": "draped_trenchcoat_rack",
+        "pos": [
+          1.95,
+          3.37,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      }
+    ],
+    "lights": []
+  }
+}

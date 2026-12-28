@@ -1,0 +1,89 @@
+{
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1024,
+    "supersample": 1,
+    "normal": "gl",
+    "octa_normal_y": "down",
+    "key": null,
+    "placeholder_key": null,
+    "displace_in": 0.00491572,
+    "displace_out": 0.0,
+    "emissive_intensity": null,
+    "alpha": false,
+    "encoder": null,
+    "ir_hash": "f0ab3a821a78054ef997cdf9d3351dddfc9ec951a0fc19e3db98845383d9a01b",
+    "name": "rain_wet_asphalt",
+    "jobs": 12
+  },
+  "timings": {
+    "evaluate_ms": 365.39,
+    "mips_ms": 44.76,
+    "evaluate_and_mips_ms": 410.15,
+    "mips_upload_ms": 32.16,
+    "mips_compute_ms": 0.94,
+    "mips_readback_ms": 9.87,
+    "files_ms": 128.75,
+    "bc7enc_jobs": 0,
+    "bc7enc_busy_ms": 0.0,
+    "png_busy_ms": 380.11,
+    "total_ms": 877.63
+  },
+  "warnings": [],
+  "material": {
+    "relief": 0.0092,
+    "wrap": true,
+    "ao_radius": 0.05,
+    "height_range": [
+      0.4758918285369873,
+      1.0102096796035767
+    ],
+    "depth": 0.004915724229812622,
+    "normal": {
+      "space": "tangent",
+      "convention": "dx",
+      "encoding": "xyz"
+    },
+    "layers": [],
+    "tile_size": 4.0
+  },
+  "files": [
+    {
+      "path": "rain_wet_asphalt_albedo.png",
+      "bytes": 2216203,
+      "kind": "png",
+      "channel": "albedo"
+    },
+    {
+      "path": "rain_wet_asphalt_normal.png",
+      "bytes": 2136379,
+      "kind": "png",
+      "channel": "normal"
+    },
+    {
+      "path": "rain_wet_asphalt_roughness.png",
+      "bytes": 580566,
+      "kind": "png",
+      "channel": "roughness"
+    },
+    {
+      "path": "rain_wet_asphalt_metallic.png",
+      "bytes": 3155,
+      "kind": "png",
+      "channel": "metallic"
+    },
+    {
+      "path": "rain_wet_asphalt_height.png",
+      "bytes": 1830646,
+      "kind": "png",
+      "channel": "height"
+    },
+    {
+      "path": "rain_wet_asphalt_ao.png",
+      "bytes": 625917,
+      "kind": "png",
+      "channel": "ao"
+    }
+  ]
+}

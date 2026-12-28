@@ -1,0 +1,45 @@
+{
+  "slug": "precinct_holding_cell_bars",
+  "group": "interiors/precinct",
+  "title": "Cell 03 \u2022 Sliding Iron Partition",
+  "category": "precinct",
+  "summary": "A four-metre riveted iron partition with a sliding barred gate, exposed rollers, bronze lock and numbered transom.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 439,
+  "vertex_count": 29024,
+  "face_count": 34661,
+  "bbox_min": [
+    -2.0,
+    -0.31082,
+    0.0
+  ],
+  "bbox_max": [
+    2.0,
+    0.1185,
+    3.2
+  ],
+  "dimensions_m": [
+    4.0,
+    0.42932,
+    3.2
+  ],
+  "files": {
+    "sculta": "assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars.sculta",
+    "glb": "assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars.glb",
+    "blueprint_svg": "assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars_blueprint.svg",
+    "iso_png": "assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars_iso.png",
+    "quad_png": "assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars_quad.png"
+  },
+  "glb_bytes": 1202148
+}

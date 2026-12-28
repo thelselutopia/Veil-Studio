@@ -1,0 +1,47 @@
+{
+  "slug": "alley_steam_conduit",
+  "group": "street",
+  "title": "NYC Alley Steam Riser & Pressure Manifold",
+  "category": "street",
+  "summary": "A jacketed alley riser carries bolted flanges and a copper bypass with a red gate wheel and a luminous 200 PSI gauge.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "radial",
+    "extrude2d",
+    "cut",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 43,
+  "vertex_count": 14538,
+  "face_count": 17415,
+  "bbox_min": [
+    -0.43,
+    -0.24,
+    0.0
+  ],
+  "bbox_max": [
+    0.42,
+    0.24,
+    2.85
+  ],
+  "dimensions_m": [
+    0.85,
+    0.48,
+    2.85
+  ],
+  "files": {
+    "sculta": "assets/street/alley_steam_conduit/alley_steam_conduit.sculta",
+    "glb": "assets/street/alley_steam_conduit/alley_steam_conduit.glb",
+    "blueprint_svg": "assets/street/alley_steam_conduit/alley_steam_conduit_blueprint.svg",
+    "iso_png": "assets/street/alley_steam_conduit/alley_steam_conduit_iso.png",
+    "quad_png": "assets/street/alley_steam_conduit/alley_steam_conduit_quad.png"
+  },
+  "glb_bytes": 2309532
+}

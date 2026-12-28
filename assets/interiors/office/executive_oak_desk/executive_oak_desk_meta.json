@@ -1,0 +1,46 @@
+{
+  "slug": "executive_oak_desk",
+  "group": "interiors/office",
+  "title": "Detective Executive Oak Partner Desk",
+  "category": "office",
+  "summary": "A double-pedestal oak desk with seven brass-handled drawers, a gilt-tooled leather writing surface and a cast investigations plate.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "radial",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 66,
+  "vertex_count": 42404,
+  "face_count": 50722,
+  "bbox_min": [
+    -0.84,
+    -0.43,
+    0.0
+  ],
+  "bbox_max": [
+    0.84,
+    0.43,
+    0.86
+  ],
+  "dimensions_m": [
+    1.68,
+    0.86,
+    0.86
+  ],
+  "files": {
+    "sculta": "assets/interiors/office/executive_oak_desk/executive_oak_desk.sculta",
+    "glb": "assets/interiors/office/executive_oak_desk/executive_oak_desk.glb",
+    "blueprint_svg": "assets/interiors/office/executive_oak_desk/executive_oak_desk_blueprint.svg",
+    "iso_png": "assets/interiors/office/executive_oak_desk/executive_oak_desk_iso.png",
+    "quad_png": "assets/interiors/office/executive_oak_desk/executive_oak_desk_quad.png"
+  },
+  "glb_bytes": 8572548
+}

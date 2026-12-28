@@ -1,0 +1,45 @@
+{
+  "slug": "precinct_cork_evidence_board",
+  "group": "interiors/precinct",
+  "title": "Detective Bureau \u2022 Cork Case Board",
+  "category": "precinct",
+  "summary": "An oak detective board on cleats with a dock map, two portraits, a pier print, pinned reports and a red thread trail.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 343,
+  "vertex_count": 13730,
+  "face_count": 17894,
+  "bbox_min": [
+    -0.9,
+    -0.1155,
+    0.0
+  ],
+  "bbox_max": [
+    0.9,
+    0.06,
+    1.15
+  ],
+  "dimensions_m": [
+    1.8,
+    0.1755,
+    1.15
+  ],
+  "files": {
+    "sculta": "assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board.sculta",
+    "glb": "assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board.glb",
+    "blueprint_svg": "assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board_blueprint.svg",
+    "iso_png": "assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board_iso.png",
+    "quad_png": "assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board_quad.png"
+  },
+  "glb_bytes": 2359996
+}

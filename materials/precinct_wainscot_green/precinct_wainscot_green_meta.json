@@ -1,0 +1,17 @@
+{
+  "slug": "precinct_wainscot_green",
+  "title": "Precinct Sage Beadboard",
+  "category": "interior",
+  "summary": "Chips and dents expose pine beneath sage oil paint. Boot scuffs and mop water stain the darker baseboard below the chair rail.",
+  "resolution": 1024,
+  "pat_file": "materials/precinct_wainscot_green/precinct_wainscot_green.pat",
+  "sheet_png": "materials/precinct_wainscot_green/precinct_wainscot_green_sheet.png",
+  "maps": {
+    "albedo": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_albedo.png",
+    "ao": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_ao.png",
+    "height": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_height.png",
+    "metallic": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_metallic.png",
+    "normal": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_normal.png",
+    "roughness": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_roughness.png"
+  }
+}

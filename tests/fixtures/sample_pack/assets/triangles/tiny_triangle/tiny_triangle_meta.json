@@ -1,0 +1,26 @@
+{
+  "slug": "tiny_triangle",
+  "title": "Tiny Triangle",
+  "category": "triangles",
+  "group": "triangles",
+  "summary": "Triangle",
+  "files": {
+    "glb": "assets/triangles/tiny_triangle/tiny_triangle.glb",
+    "iso_png": "assets/triangles/tiny_triangle/tiny_triangle_iso.png",
+    "quad_png": "assets/triangles/tiny_triangle/tiny_triangle_quad.png"
+  },
+  "source": "synthetic",
+  "features": [
+    "triangle"
+  ],
+  "dimensions_m": [
+    1,
+    1,
+    0
+  ],
+  "part_count": 1,
+  "vertex_count": 3,
+  "face_count": 1,
+  "glb_bytes": 444,
+  "watertight": false
+}

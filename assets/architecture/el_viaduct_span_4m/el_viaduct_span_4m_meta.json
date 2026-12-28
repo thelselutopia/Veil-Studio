@@ -1,0 +1,44 @@
+{
+  "slug": "el_viaduct_span_4m",
+  "group": "architecture",
+  "title": "Brooklyn El \u2022 4 m Viaduct Span",
+  "category": "architecture",
+  "summary": "Four-metre open-deck railway span with eight oak ties, lattice bracing, steel rails and a planked service walk.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 234,
+  "vertex_count": 11324,
+  "face_count": 13958,
+  "bbox_min": [
+    -2.0,
+    -1.35,
+    0.0
+  ],
+  "bbox_max": [
+    2.0,
+    1.9,
+    2.135
+  ],
+  "dimensions_m": [
+    4.0,
+    3.25,
+    2.135
+  ],
+  "files": {
+    "sculta": "assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m.sculta",
+    "glb": "assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m.glb",
+    "blueprint_svg": "assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m_blueprint.svg",
+    "iso_png": "assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m_iso.png",
+    "quad_png": "assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m_quad.png"
+  },
+  "glb_bytes": 335172
+}

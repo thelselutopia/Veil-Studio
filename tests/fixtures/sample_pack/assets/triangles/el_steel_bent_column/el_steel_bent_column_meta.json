@@ -1,0 +1,26 @@
+{
+  "slug": "el_steel_bent_column",
+  "title": "Tiny Triangle",
+  "category": "triangles",
+  "group": "triangles",
+  "summary": "Triangle",
+  "files": {
+    "glb": "assets/triangles/el_steel_bent_column/el_steel_bent_column.glb",
+    "iso_png": "assets/triangles/el_steel_bent_column/el_steel_bent_column_iso.png",
+    "quad_png": "assets/triangles/el_steel_bent_column/el_steel_bent_column_quad.png"
+  },
+  "source": "synthetic",
+  "features": [
+    "triangle"
+  ],
+  "dimensions_m": [
+    1,
+    1,
+    0
+  ],
+  "part_count": 1,
+  "vertex_count": 3,
+  "face_count": 1,
+  "glb_bytes": 444,
+  "watertight": false
+}

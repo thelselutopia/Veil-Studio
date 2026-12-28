@@ -1,0 +1,46 @@
+{
+  "slug": "bodega_glass_cooler",
+  "group": "interiors/bodega",
+  "title": "Two-Door Lightning Beverage Cooler",
+  "category": "bodega",
+  "summary": "A backlit marquee tops a double glazed cooler with chrome pulls, six priced wire decks, crown-capped soda, tall cans and a louvred compressor bay.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 1237,
+  "vertex_count": 82956,
+  "face_count": 99593,
+  "bbox_min": [
+    -0.6976,
+    -0.453,
+    0.0
+  ],
+  "bbox_max": [
+    0.6976,
+    0.36,
+    2.062
+  ],
+  "dimensions_m": [
+    1.3952,
+    0.813,
+    2.062
+  ],
+  "files": {
+    "sculta": "assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler.sculta",
+    "glb": "assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler.glb",
+    "blueprint_svg": "assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler_blueprint.svg",
+    "iso_png": "assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler_iso.png",
+    "quad_png": "assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler_quad.png"
+  },
+  "glb_bytes": 1762744
+}

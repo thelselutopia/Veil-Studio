@@ -1,0 +1,171 @@
+# Still Open • double-sided coffee cup blade. Steel flange lands on Y=0.
+# Wall placement in the studio bay is (x, -0.12, desired sill height).
+def stainless(m) = m | smooth(38) | unwrap() | mat("metal_hardware",color=(.672,.755,.81),metallic=.86,roughness=.32)
+def blue(m) = m | smooth(36) | unwrap() | mat("midnight porcelain",color=(.035,.092,.129),metallic=.28,roughness=.215)
+def garnet(m) = m | smooth(37) | unwrap() | mat("cherry lacquer",color=(.549,.043,.057),metallic=.43,roughness=.218)
+def brass(m) = m | smooth(36) | unwrap() | mat("butterscotch brass",color=(.856,.495,.195),metallic=.81,roughness=.29)
+def gun(m) = m | smooth(37) | unwrap() | mat("blackened steel",color=(.129,.17,.201),metallic=.76,roughness=.372)
+def red(m) = m | smooth(41) | unwrap() | mat("crimson neon",color=(.907,.038,.073),emissive=(1,.019,.052),roughness=.132)
+def amber(m) = m | smooth(41) | unwrap() | mat("amber neon",color=(1,.554,.143),emissive=(1,.375,.03),roughness=.167)
+def opal(m) = m | smooth(33) | unwrap() | mat("honey opaline",color=(1,.887,.725),emissive=(.84,.557,.296),roughness=.19)
+
+# The returns are rolled over a stepped raceway. The opal and neon faces
+# share a centreline, so a half turn always gives a readable reverse.
+cy = -1.04
+cz = .410
+def axial(m) = m | rot(90,0,90)
+def place(m) = m | move(0,cy,0)
+def flip(m) = m | rot(0,0,180) | move(0,2*cy,0)
+# Circular tubing lies in the enamel bed. Cases, lips and caps have mating planes.
+def glass_seat(m) = m | intent("seated") | intent("display")
+def reverse(m,n) = inst(m,at=(0,2*cy,0),rot=(0,0,180),name=n)
+def repeated(m,n) = inst(m,at=[(0,0,0),(0,2*cy,0)],rot=[(0,0,0),(0,0,180)],name=n)
+def field(t) = rect2d(1.62-2*t,.82-2*t,r=.198-t,segs=14)
+def shell_plate(t,w,b) = extrude2d(field(t),-w,w) | bevel(all,b,segs=3) | axial() | move(0,cy,cz)
+def bead(t,x,r) = sweep(circle2d(r,segs=16),[(x,y,z+cz) for (y,z) in field(t)],closed=true,up=(1,0,0)) | place()
+def rim(t,w,a,b) = extrude2d(field(t),a,b,holes=[field(t+w)]) | axial() | move(0,0,cz) | place()
+drum = shell_plate(.006,.091,.006) | garnet()
+outer_lip = rim(0,.024,.090,.109) | stainless() | intent("seated")
+reverse(outer_lip,"lip_reverse")
+enamel = extrude2d(field(.024),.091,.117) | bevel(all,.003,2) | axial() | move(0,cy,cz) | blue()
+enamel_back = flip(enamel)
+inner_lip = rim(.015,.022,.109,.122) | stainless() | intent("seated") | intent("display")
+reverse(inner_lip,"flashing_reverse")
+pinstripe = bead(.030,.121,.0032) | brass() | glass_seat()
+reverse(pinstripe,"pinstripe_back")
+guard = bead(.065,.126,.012) | red() | glass_seat()
+reverse(guard,"guard_back")
+pilot = bead(.094,.121,.0065) | amber() | glass_seat()
+reverse(pilot,"pilot_back")
+# Cheek straps continue around both rounded noses, and seat beneath the barrel pads.
+def strap(t) = extrude2d(field(0),t-.008,t+.008,holes=[field(.011)]) | intent("seated") | intent("display") | axial() | move(0,cy,cz)
+outer_strap = strap(.044) | stainless()
+centre_strap = strap(0) | stainless()
+inner_strap = strap(-.044) | stainless()
+assert grounded(outer_lip), "Lower rim gives the mounting datum"
+
+# Two-colour channel letters with vitreous caps on the steel returns.
+def text_line(s,h,d) = text3d(s,height=h,depth=d,font="/usr/share/fonts/noto/NotoSans-Bold.ttf")
+def faces(m,x,h) = m | axial() | move(x,0,h) | place()
+def slant(m) = m | scale(.98,1.50,1) | deform("shear",axis=y,dir=x,factor=.157) | align(x,center,0)
+_diner = text_line("24HR DINER",.224,.027) | slant()
+_open = text_line("STILL OPEN",.158,.021) | scale(1,1.13,1)
+# Partition the entire Noto line on the measured side bearings. Each glyph
+# retains the typeset kerning but has its own editable return and lens.
+lo = [-.75,-.523,-.388,-.228,-.046,.131,.226,.398,.524,.75]
+hi = [-.5,-.360,-.266,-.201,-.113,-.0066,.139,.239,.326,.5]
+def aperture(k,i,t) = [(k[i]-.15*t,-.15),(k[i+1]-.15*t,-.15),(k[i+1]+.15*t,.15),(k[i]+.15*t,.15)]
+def glyph(m,k,i,t) = intersect(m,extrude2d(aperture(k,i,t),-.02,.02))
+def diner(i) = glyph(_diner,lo,i,.157)
+def still(i) = glyph(_open,hi,i,0)
+def lower_return(m) = faces(m,.1305,.303)
+def lower_lens(m) = faces(m | scale(1,1,.25),.147375,.303)
+def upper_return(m) = faces(m,.1275,.587)
+def upper_lens(m) = faces(m | scale(1,1,.27),.140835,.587)
+_lower_cans = lower_return(_diner)
+_lower_diffusers = lower_lens(_diner)
+_upper_cans = upper_return(_open)
+_upper_diffusers = upper_lens(_open)
+[repeated(lower_return(diner(i)) | garnet(),"diner_can_"+i) for i in range(9)]
+[repeated(lower_lens(diner(i)) | opal() | intent("display"),"diner_lens_"+i) for i in range(9)]
+[repeated(upper_return(still(i)) | stainless(),"open_can_"+i) for i in range(9)]
+[repeated(upper_lens(still(i)) | red() | intent("display"),"open_lens_"+i) for i in range(9)]
+assert size_y(_lower_diffusers) < 1.36, "Keep the italic at least 30mm inside the amber return"
+assert size_y(_upper_diffusers) < .91
+assert clearance(_lower_diffusers,pilot) > .025
+
+# Tapered speed whiskers, centre jewel and illuminated lower rule.
+def rib(x,h,w,t) = extrude2d(rect2d(w,t,at=(x,h),r=t*.44,segs=5),.117,.13) | bevel(all,t*.045,2)
+def wings(a,b,h,t,side) = rib(side*(a+b)/2,h,b-a,t) | faces(0,0)
+repeated(wings(.477,.652,.620,.014,1) | amber(),"wing_tip_a")
+repeated(wings(.477,.652,.620,.014,-1) | amber(),"wing_tip_b")
+repeated(wings(.477,.616,.587,.014,1) | amber(),"wing_mid_a")
+repeated(wings(.477,.616,.587,.014,-1) | amber(),"wing_mid_b")
+repeated(wings(.477,.578,.554,.014,1) | amber(),"wing_short_a")
+repeated(wings(.477,.578,.554,.014,-1) | amber(),"wing_short_b")
+repeated(wings(.057,.615,.473,.008,1) | brass() | intent("display"),"rule_a")
+repeated(wings(.057,.615,.473,.008,-1) | brass() | intent("display"),"rule_b")
+lozenge = faces(extrude2d([(-.048,0),(0,-.021),(.048,0),(0,.021)],.117,.135),0,.473) | red()
+reverse(lozenge,"lozenge_back")
+sill = faces(rib(0,.143,.811,.011),0,0) | amber() | intent("display")
+reverse(sill,"sill_back")
+def key(pos) = revolve([(0,.117),(.011,.117),(.011,.122),(.009,.126),(.005,.128),(0,.129)],segs=18) | move(pos,.143,0)
+repeated(key(.443) | faces(0,0) | brass(),"cabochon_a")
+repeated(key(-.443) | faces(0,0) | brass(),"cabochon_b")
+
+# Step around the spun crown. Radius of the central blank is 205mm.
+def notch(w,h,r,z,s) = rect2d(w/2,h,at=(w*s/4,z),r=r,segs=8) | cut2d(circle2d(.205,at=(0,.945),segs=80))
+def step(w,h) = extrude2d(notch(w,.060,.027,h,1),-.074,.074) | axial() | place() | stainless()
+def fin(w,h,s) = extrude2d(notch(w,.035,.015,h,s),.074,.082) | faces(0,0) | garnet() | intent("display")
+tier_one = step(1.224,.850)
+tier_two = step(.973,.910)
+tier_three = step(.709,.970)
+reverse(tier_one,"left_tier")
+reverse(tier_two,"middle_tier")
+reverse(tier_three,"top_tier")
+repeated(fin(1.200,.850,1),"wing_one_a")
+repeated(fin(1.200,.850,-1),"wing_one_b")
+repeated(fin(.950,.910,1),"wing_two_a")
+repeated(fin(.950,.910,-1),"wing_two_b")
+repeated(fin(.685,.970,1),"wing_three_a")
+repeated(fin(.685,.970,-1),"wing_three_b")
+def roundel(r,a,b) = extrude2d(circle2d(r,at=(0,.945),segs=80) | intersect2d(rect2d(.45,.35,at=(0,.995))),a,b) | axial() | place()
+halo = roundel(.205,-.093,.093) | stainless()
+bezel = roundel(.191,.093,.100) | garnet() | intent("display")
+reverse(bezel,"bezel_back")
+coffee_blue = roundel(.177,.100,.105) | blue() | intent("display")
+reverse(coffee_blue,"coffee_blue_back")
+# The amber arc terminates at an insulating gap above the top edge.
+def arc(a) = (.109,.162*cos(a),.945+.162*sin(a))
+outline = tube([arc((i*266/80-43)*pi/180) for i in range(81)],r=.007,segs=14) | place() | amber() | glass_seat()
+reverse(outline,"outline_back")
+def wire(path,r) = tube(path,r=r,segs=14) | place()
+# Double S of steam, a rolled demitasse rim, loop handle and saucer.
+def steam(y) = bezier([(.109,y,1.071),(.109,y-.030,1.044),(.109,y+.033,1.038),(.109,y,1.007)],segs=24)
+plume_left = wire(steam(-.055),.007) | red() | glass_seat()
+reverse(plume_left,"plume_left_back")
+plume_middle = wire(steam(-.014),.007) | red() | glass_seat()
+reverse(plume_middle,"plume_middle_back")
+plume_right = wire(steam(.027),.007) | red() | glass_seat()
+reverse(plume_right,"plume_right_back")
+cup_loop = [(.110,-.101,.983),(.110,.071,.983)] + bezier([(.110,.070,.963),(.110,.060,.865),(.110,-.084,.865),(.110,-.10,.954)],segs=28)
+cup = wire(cup_loop+[(.110,-.101,.968)],.009) | opal() | glass_seat()
+reverse(cup,"cup_back")
+handle = wire(bezier([(.110,.071,.966),(.110,.148,.986),(.110,.121,.91),(.110,.054,.91)],segs=28),.0075) | opal() | glass_seat()
+reverse(handle,"handle_back")
+saucer = wire([(.110,-.081,.862),(.110,.077,.862)],.009) | opal() | glass_seat()
+reverse(saucer,"saucer_back")
+
+# Two load-spreading flanged barrels, wall tie and six lag bolts.
+def wall(s,a,b,w) = extrude2d(s,a,b) | bevel(all,w,3) | rot(90,0,0) | move(0,0,.420)
+_back = rect2d(.320,.806) | chamfer2d(.050) | fillet2d(.013)
+wall_flange = wall(_back,0,.037,.0006) | gun()
+heel = wall(_back | offset2d(-.013),.037,.044,.00015) | stainless()
+packing = wall(_back | offset2d(-.024),.044,.050,.0006) | gun()
+def lower(m) = m | move(0,0,.241)
+def lug(m) = m | rot(90,0,0) | lower()
+_flare = [(0,.050),(.083,.050),(.083,.064),(.077,.069),(.061,.07),(.049,.08),(.044,.090),(.041,.113),(.041,.2055),(0,.2055)]
+lower_barrel = revolve(_flare,segs=36) | lug() | gun()
+upper_barrel = lower_barrel | move(0,0,.351)
+_heads = cyl(.008,.011,segs=6,z0=.071) | bevel(top_rim,.0014) | radial(8,r=.069)
+_bolt = pipe(.080,.058,.005,segs=40) | move(0,0,.0705) | add(_heads) | lug() | stainless() | intent("seated") | intent("display")
+inst(_bolt,at=[(0,0,0),(0,0,.351)],name="flange_bolts")
+sleeve = pipe(.047,.041,.023,segs=36) | move(0,0,.126) | lug() | brass()
+upper_sleeve = sleeve | move(0,0,.351)
+pad = box(.140,.0305,.172) | bevel(all,.008,3) | move(0,-.22075,0) | lower() | gun()
+upper_pad = pad | move(0,0,.351)
+_lag = cyl(.017,.017,segs=6,z0=.050) | bevel(top_rim,.002,2) | rot(90,0,0)
+inst(_lag | stainless(),at=[(-.112,0,.112),(-.112,0,.420),(-.112,0,.728),(.112,0,.112),(.112,0,.420),(.112,0,.728)],name="wall_lag")
+stay = tube(bezier([(0,-.049,.755),(0,-.169,.755),(0,-.114,.616),(0,-.218,.616)],segs=30),r=.019,segs=20) | gun() | intent("seated")
+assert clearance(wall_flange,drum) > .19
+assert clearance(heel,wall_flange) < .0001
+assert clearance(lower_barrel,pad) < .0001
+assert clearance(pad,centre_strap) < .0001
+
+
+assert clearance(_lower_cans,enamel) < .0001
+assert clearance(_upper_cans,enamel) < .0001
+assert clearance(_lower_diffusers,_lower_cans) < .0001
+assert clearance(_upper_diffusers,_upper_cans) < .0001
+assert clearance(_bolt,lower_barrel) < .0001
+

@@ -1,0 +1,17 @@
+{
+  "slug": "apartment_peeling_paint",
+  "title": "Brooklyn Walk-Up Peeling Paint",
+  "category": "interior",
+  "summary": "Curled flakes of sage paint expose grey primer and worn plaster around old picture-hook repairs.",
+  "resolution": 1024,
+  "pat_file": "materials/apartment_peeling_paint/apartment_peeling_paint.pat",
+  "sheet_png": "materials/apartment_peeling_paint/apartment_peeling_paint_sheet.png",
+  "maps": {
+    "albedo": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_albedo.png",
+    "ao": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_ao.png",
+    "height": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_height.png",
+    "metallic": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_metallic.png",
+    "normal": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_normal.png",
+    "roughness": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_roughness.png"
+  }
+}

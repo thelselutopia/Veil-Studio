@@ -1,0 +1,49 @@
+{
+  "slug": "noir_tape_recorder",
+  "title": "Detective Reel-to-Reel Wiretap Deck",
+  "category": "noir",
+  "summary": "Twin seven-inch reels feed a threaded tape path above warm analog meters, knurled controls and walnut side cheeks.",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "smooth_cut",
+    "text3d",
+    "radial",
+    "extrude2d",
+    "grounded",
+    "swing_clear"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 80,
+  "vertex_count": 64626,
+  "face_count": 72652,
+  "bbox_min": [
+    -0.23,
+    -0.17,
+    0.0
+  ],
+  "bbox_max": [
+    0.23,
+    0.17,
+    0.24
+  ],
+  "dimensions_m": [
+    0.46,
+    0.34,
+    0.24
+  ],
+  "files": {
+    "sculta": "assets/wave1_props/noir_tape_recorder/noir_tape_recorder.sculta",
+    "glb": "assets/wave1_props/noir_tape_recorder/noir_tape_recorder.glb",
+    "blueprint_svg": "assets/wave1_props/noir_tape_recorder/noir_tape_recorder_blueprint.svg",
+    "iso_png": "assets/wave1_props/noir_tape_recorder/noir_tape_recorder_iso.png",
+    "quad_png": "assets/wave1_props/noir_tape_recorder/noir_tape_recorder_quad.png"
+  },
+  "glb_bytes": 5443780,
+  "group": "wave1_props",
+  "source": "sculta"
+}

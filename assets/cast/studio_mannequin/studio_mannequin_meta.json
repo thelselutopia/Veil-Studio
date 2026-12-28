@@ -1,0 +1,47 @@
+{
+  "slug": "studio_mannequin",
+  "group": "cast",
+  "title": "Studio Artist Mannequin",
+  "category": "cast",
+  "collection": "cast",
+  "cast_group": "generic_npcs",
+  "summary": "Articulated artist's mannequin in turned beechwood with brass ball joints. A neutral stand-in for any actor, in any genre.",
+  "source": "blender",
+  "rigged": true,
+  "rig": "mixamo",
+  "height_m": 1.75,
+  "features": [
+    "procedural_mesh",
+    "turned_segments",
+    "mixamo_rig",
+    "rigid_skin"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 67,
+  "bone_count": 65,
+  "vertex_count": 20934,
+  "face_count": 21984,
+  "bbox_min": [
+    -0.872,
+    -0.185,
+    0.0
+  ],
+  "bbox_max": [
+    0.872,
+    0.101,
+    1.75
+  ],
+  "dimensions_m": [
+    1.744,
+    0.286,
+    1.75
+  ],
+  "files": {
+    "glb": "assets/cast/studio_mannequin/studio_mannequin.glb",
+    "iso_png": "assets/cast/studio_mannequin/studio_mannequin_iso.png",
+    "quad_png": "assets/cast/studio_mannequin/studio_mannequin_quad.png"
+  },
+  "glb_bytes": 1556316
+}

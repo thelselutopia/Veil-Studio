@@ -1,0 +1,59 @@
+# Riveted green H-column on a concrete pier with twin arched knees, striped crash plates and 4.4 m bearing seats.
+def iron(p) = p | smooth(34) | unwrap() | mat("El green",color=(.103,.257,.213),metallic=.36,roughness=.414)
+def edge(p) = p | smooth(36) | unwrap() | mat("rubbed green",color=(.21,.391,.333),metallic=.55,roughness=.35)
+def tar(p) = p | smooth(36) | unwrap() | mat("creosote",color=(.074,.103,.116),metallic=.34,roughness=.51)
+def zinc(p) = p | smooth(39) | unwrap() | mat("galvanized",color=(.522,.571,.55),metallic=.82,roughness=.294)
+def oxide(p) = p | smooth(38) | unwrap() | mat("oxide",color=(.46,.232,.135),metallic=.49,roughness=.59)
+def safety(p) = p | smooth(35) | unwrap() | mat("ochre paint",color=(.97,.649,.147),metallic=.14,roughness=.411)
+def ivory(p) = p | smooth(40) | unwrap() | mat("ivory",color=(.995,.969,.876),metallic=.12,roughness=.239)
+def seat(p) = p | intent("seated")
+def bar(w,d,h,r) = box(w,d,h,z0=-h/2) | bevel(all,r,2)
+def face(p) = p | rot(90,0,0)
+def stamp(t,h,d) = text3d(t,height=h,depth=d,font="/usr/share/fonts/noto/NotoSans-Bold.ttf") | face() | ivory() | intent("display")
+def pin(r) = revolve([(0,-.001),(r,-.001),(r,r*.27),(r*.82,r*.49),(r*.51,r*.66),(0,r*.74)],segs=14) | face() | seat()
+
+# Chamfered footing and the eight heavy anchors.
+def stone(p) = p | smooth(38) | unwrap() | mat("cast concrete",color=(.473,.467,.423),roughness=.87)
+pier = extrude2d(rect2d(1.09,1) | chamfer2d(.103),0,.27) | bevel(all,.018,2) | stone()
+assert grounded(pier)
+grout = bar(.941,.874,.036,.008) | move(0,0,.288) | tar()
+platen = bar(.904,.836,.09,.012) | move(0,0,.351) | iron()
+def bolts(p,n) = inst(p,at=[(x,y,.396) for x in [-.354,0,.354] for y in [-.335,.335]]+[(x,0,.396) for x in [-.354,.354]],name=n)
+bolts(cyl(.067,.015,segs=28,z0=0) | bevel(all,.003,2) | oxide(),"washer")
+bolts(cyl(.049,.048,segs=6,z0=.015) | bevel(top_rim,.006,2) | zinc(),"nut")
+bolts(cyl(.028,.023,segs=20,z0=.063) | tar(),"stud")
+
+# Flanges and raised rivet strips. Gussets nest inside the flanges at the heel.
+def pair(p,n) = inst(p,at=[(0,0,0),(0,0,0)],rot=[(0,0,0),(0,0,180)],name=n)
+web = bar(.071,.376,3.544,.007) | move(0,0,2.168) | iron()
+pair(bar(.528,.056,3.544,.007) | move(0,-.216,2.168) | iron() | intent("display"),"flange")
+pair(bar(.086,.023,3.544,.005) | move(0,-.2555,2.168) | edge() | intent("display"),"strap")
+def line(p,pts,n) = [inst(p | rot(0,0,180*s),at=[(x,y*(1-2*s),z) for (x,y,z) in pts],name=n+s) for s in [0,1]]
+line(pin(.022) | zinc(),[(0,-.267,.493+i*.168) for i in range(21)],"rivet")
+pair(extrude2d([(.034,.396),(.261,.396),(.261,.544),(.087,.885),(.034,.885)],-.121,.121) | bevel(all,.006,2) | face() | edge() | seat(),"shoe")
+pair(bar(.095,.372,.127,.007) | move(.083,0,2.13) | edge(),"tie")
+
+# Hazard panels on opposite traffic faces, clipped diagonal yellow bands.
+pair(bar(.365,.028,.953,.01) | move(0,-.314,1.2015) | tar(),"guard")
+pair(bar(.498,.056,1.027,.006) | move(0,-.272,1.2015) | iron() | seat(),"shield")
+def band(i) = extrude2d([(-.182,.759),(.182,1.002),(.182,1.108),(-.182,.865)],.328,.332) | face() | move(0,0,i*.181) | safety() | intent("display")
+[pair(band(i),"flash"+i) for i in range(4)]
+line(pin(.017) | zinc(),[(x,-.30,z) for x in [-.216,.216] for z in [.753,1.647]],"fastener")
+pair(bar(.423,.033,.195,.012) | move(0,-.2835,2.09) | tar(),"tag")
+[pair(stamp(["B","2","0","7"][i],.139,.007) | move([-.138,-.037,.043,.123][i],-.3035,2.09),"bay"+i) for i in range(4)]
+
+# Quadrant knees carry the cap beam. Rivets track the curve of each arch.
+def curve(t) = (1.221-.957*cos(t),2.796+.957*sin(t))
+_knee = [curve(i*pi/48) for i in range(25)]+[(1.221,3.94),(.264,3.94)]
+pair(extrude2d(_knee,-.19,.19) | face() | iron() | seat(),"gusset")
+def rosette(t) = (1.221-1.031*cos(t),-.19,2.796+1.031*sin(t))
+line(pin(.023) | edge(),[rosette(i*pi/24) for i in range(4,13)]+[(-x,y,z) for (x,y,z) in [rosette(i*pi/24) for i in range(4,13)]],"arch")
+pair(sweep(rect2d(.052,.45),[(x,0,z) for (x,z) in [curve(i*pi/48) for i in range(25)]] ,up=(0,1,0)) | edge() | seat(),"rim")
+shelf = bar(2.86,.57,.062,.007) | move(0,0,3.971) | iron()
+cap = bar(2.812,.267,.259,.008) | move(0,0,4.1315) | iron()
+inst(bar(.067,.476,.259,.004) | edge() | seat(),at=[(x,0,4.1315) for x in [-1.33,-.95,-.68,.68,.95,1.33]],name="fin")
+crown = bar(2.86,.57,.081,.008) | move(0,0,4.3015) | edge()
+pair(bar(.462,.535,.058,.007) | move(1.1,0,4.371) | tar(),"bearing")
+line(pin(.023) | zinc(),[(i*.151,-.285,z) for i in range(-9,10) for z in [3.971,4.3015]],"capRivet")
+pair(bar(1.163,.035,.226,.009) | move(0,-.151,4.1315) | safety(),"clearance")
+[pair(stamp(["C","L","E","A","R","1","4","F","T"][i],.17,.006) | move([-.485,-.376,-.28,-.173,-.052,.11,.21,.378,.479][i],-.1715,4.1315) | tar(),"mark"+i) for i in range(9)]

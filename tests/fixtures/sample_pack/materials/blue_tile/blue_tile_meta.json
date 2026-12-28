@@ -1,0 +1,18 @@
+{
+  "slug": "blue_tile",
+  "title": "Blue Tile",
+  "category": "interior",
+  "summary": "Blue",
+  "resolution": 1,
+  "sheet_png": "materials/blue_tile/blue_tile_sheet.png",
+  "maps": {
+    "albedo": "materials/blue_tile/maps/blue_tile_albedo.png",
+    "ao": "materials/blue_tile/maps/blue_tile_ao.png",
+    "height": "materials/blue_tile/maps/blue_tile_height.png",
+    "metallic": "materials/blue_tile/maps/blue_tile_metallic.png",
+    "normal": "materials/blue_tile/maps/blue_tile_normal.png",
+    "roughness": "materials/blue_tile/maps/blue_tile_roughness.png"
+  },
+  "export_json": "materials/blue_tile/maps/export.json",
+  "pat_file": "materials/blue_tile/blue_tile.pat"
+}

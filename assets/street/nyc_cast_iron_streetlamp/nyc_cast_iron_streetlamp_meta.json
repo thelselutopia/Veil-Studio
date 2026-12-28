@@ -1,0 +1,45 @@
+{
+  "slug": "nyc_cast_iron_streetlamp",
+  "group": "street",
+  "title": "NYC Bishop\u2019s Crook Streetlamp",
+  "category": "street",
+  "summary": "A fluted octagonal pedestal and scrollwork crook carry a warm opaline pendant in a six-wire bronze cage.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 67,
+  "vertex_count": 15314,
+  "face_count": 18222,
+  "bbox_min": [
+    -0.2079,
+    -0.2079,
+    0.0
+  ],
+  "bbox_max": [
+    1.098,
+    0.2079,
+    3.4052
+  ],
+  "dimensions_m": [
+    1.3059,
+    0.4157,
+    3.4052
+  ],
+  "files": {
+    "sculta": "assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp.sculta",
+    "glb": "assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp.glb",
+    "blueprint_svg": "assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp_blueprint.svg",
+    "iso_png": "assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp_iso.png",
+    "quad_png": "assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp_quad.png"
+  },
+  "glb_bytes": 2110196
+}

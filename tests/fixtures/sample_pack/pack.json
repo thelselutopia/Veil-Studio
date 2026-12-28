@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "id": "sample-pack",
+  "title": "Sample Pack",
+  "version": "1.0.0",
+  "priority": 100,
+  "collections": {
+    "triangles": {
+      "label": "Triangles",
+      "order": 120
+    }
+  }
+}

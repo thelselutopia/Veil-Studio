@@ -1,0 +1,128 @@
+{
+  "patina_export": 1,
+  "settings": {
+    "profile": "png",
+    "size": 1024,
+    "supersample": 1,
+    "normal": "gl",
+    "octa_normal_y": "down",
+    "key": null,
+    "placeholder_key": null,
+    "displace_in": 0.00465396,
+    "displace_out": 0.0,
+    "emissive_intensity": null,
+    "alpha": false,
+    "encoder": null,
+    "ir_hash": "939d72539668fe6d716c24511ee080e5eb59f97487a050c1cdbab28e81fae6f6",
+    "name": "oxidized_cast_iron",
+    "jobs": 12
+  },
+  "timings": {
+    "evaluate_ms": 453.83,
+    "mips_ms": 51.13,
+    "evaluate_and_mips_ms": 504.96,
+    "mips_upload_ms": 37.37,
+    "mips_compute_ms": 0.99,
+    "mips_readback_ms": 10.95,
+    "files_ms": 200.9,
+    "bc7enc_jobs": 0,
+    "bc7enc_busy_ms": 0.0,
+    "png_busy_ms": 524.0,
+    "total_ms": 1042.56
+  },
+  "warnings": [],
+  "material": {
+    "relief": 0.0061,
+    "wrap": true,
+    "ao_radius": 0.05,
+    "height_range": [
+      0.12331332266330719,
+      0.8862569332122803
+    ],
+    "depth": 0.0046539560243487365,
+    "normal": {
+      "space": "tangent",
+      "convention": "dx",
+      "encoding": "xyz"
+    },
+    "layers": [
+      {
+        "name": "rust weeps",
+        "index": 0,
+        "node": "n150",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness"
+        ],
+        "coverage": 1.151,
+        "visible": 1.15,
+        "mask_mean": 1.151,
+        "over_half": 0.0,
+        "mask": "n150.mask",
+        "alpha": "n150.alpha",
+        "on_top": 1.15,
+        "small": true
+      },
+      {
+        "name": "exposed iron",
+        "index": 1,
+        "node": "n155",
+        "mode": "keep",
+        "channels": [
+          "albedo",
+          "roughness",
+          "metallic"
+        ],
+        "coverage": 0.452,
+        "visible": 0.452,
+        "mask_mean": 0.452,
+        "over_half": 0.409,
+        "mask": "n155.mask",
+        "alpha": "n155.alpha",
+        "on_top": 0.452,
+        "small": true
+      }
+    ],
+    "base_on_top": 98.398,
+    "tile_size": 0.4
+  },
+  "files": [
+    {
+      "path": "oxidized_cast_iron_albedo.png",
+      "bytes": 1772787,
+      "kind": "png",
+      "channel": "albedo"
+    },
+    {
+      "path": "oxidized_cast_iron_normal.png",
+      "bytes": 2226756,
+      "kind": "png",
+      "channel": "normal"
+    },
+    {
+      "path": "oxidized_cast_iron_roughness.png",
+      "bytes": 655924,
+      "kind": "png",
+      "channel": "roughness"
+    },
+    {
+      "path": "oxidized_cast_iron_metallic.png",
+      "bytes": 33792,
+      "kind": "png",
+      "channel": "metallic"
+    },
+    {
+      "path": "oxidized_cast_iron_height.png",
+      "bytes": 1884462,
+      "kind": "png",
+      "channel": "height"
+    },
+    {
+      "path": "oxidized_cast_iron_ao.png",
+      "bytes": 576972,
+      "kind": "png",
+      "channel": "ao"
+    }
+  ]
+}

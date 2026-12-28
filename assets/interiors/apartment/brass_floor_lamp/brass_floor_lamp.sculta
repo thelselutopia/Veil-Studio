@@ -1,0 +1,72 @@
+# Noir Fluted Brass Standing Floor Lamp • floor at Z=0 • metres
+# The tray and shade are open annuli. Turned pieces share a central threaded rod.
+smooth(48)
+def metal(p) = p | mat("aged_brass",color=(0.70,0.429,0.159),metallic=0.77,roughness=0.28) | unwrap() | intent("seated")
+def edge(p) = p | mat("polished_brass",color=(0.942,0.693,0.347),metallic=0.87,roughness=0.19) | unwrap() | intent("seated")
+def bronze(p) = p | mat("dark_bronze",color=(0.299,0.165,0.102),metallic=0.68,roughness=0.36) | unwrap() | intent("seated")
+def ink(p) = p | mat("ebony",color=(0.087,0.068,0.060),roughness=0.41) | unwrap() | intent("seated")
+def tape(p) = p | mat("cinnamon_silk",color=(0.526,0.26,0.110),roughness=0.61) | unwrap() | intent("seated")
+# Fixed metalwork seats into the turned cores. Repeated fittings share a single UV atlas.
+def ring(p,n,id) = inst(p,at=[(0,0,0) for j in range(n)],rot=[(0,0,j*360/n) for j in range(n)],name=id)
+def spokes(p,n) = p | radial(n,r=0)
+
+# Octagonal ballast with reveal, ogee, gilt mouldings and eight dome screws.
+sole = revolve([(0,0),(0.147,0),(0.149,0.003),(0.149,0.009),(0,0.009)],segs=8) | flat() | ink()
+plinth = revolve([(0,0.007),(0.151,0.007),(0.158,0.009),(0.164,0.014),(0.164,0.024),(0.161,0.028),(0.148,0.032),(0.145,0.041),(0.139,0.047),(0.127,0.050),(0.123,0.057),(0.113,0.061),(0,0.061)],segs=8) | smooth(32) | bronze()
+skirt = revolve([(0.161,0.016),(0.165,0.016),(0.166,0.018),(0.165,0.021),(0.161,0.021),(0.161,0.016)],segs=8) | flat() | edge() | intent("display")
+step = revolve([(0.131,0.045),(0.144,0.045),(0.141,0.05),(0.128,0.052),(0.131,0.045)],segs=8) | flat() | metal()
+ring(sphere(0.0055,segs=16,rings=8) | scale(1,1,0.53) | move(0.106,0,0.0608) | edge(),8,"plugs")
+foot = revolve([(0,0.059),(0.09,0.059),(0.094,0.063),(0.089,0.069),(0.084,0.072),(0.081,0.080),(0.078,0.084),(0.059,0.09),(0.047,0.103),(0.039,0.118),(0.036,0.137),(0.030,0.141),(0,0.141)],segs=64) | metal()
+ring(tube([(0.037,0,0.135),(0.041,0,0.118),(0.049,0,0.103),(0.060,0,0.09),(0.077,0,0.084)],r=0.0027,segs=8) | edge(),24,"foot_reed")
+fillet = torus(0.085,0.003,segs=64,rings=10) | move(0,0,0.071) | bronze()
+shoe = revolve([(0,0.136),(0.038,0.136),(0.041,0.142),(0.04,0.149),(0.027,0.154),(0.026,0.179),(0.032,0.183),(0.032,0.19),(0.024,0.195),(0,0.195)],segs=48) | bronze()
+heel = torus(0.031,0.003,segs=48,rings=10) | move(0,0,0.185) | edge()
+assert grounded(sole)
+assert clearance(sole,plinth) <= 0.0001
+
+
+# Fluted column with centre knop and fretted gallery around a sea-glass shelf.
+shaft = cyl(0.019,1.018,segs=48,z0=0.19) | metal()
+ring(cyl(0.0022,1.01,segs=10,z0=0.192) | move(0.019,0,0) | edge() | intent("display"),18,"ribs")
+socket = revolve([(0,0.633),(0.022,0.633),(0.028,0.637),(0.028,0.643),(0.024,0.646),(0.025,0.664),(0.032,0.676),(0.040,0.685),(0.045,0.688),(0.045,0.696),(0,0.696)],segs=48) | bronze()
+socket_bead = torus(0.029,0.003,segs=48,rings=10) | move(0,0,0.639) | edge()
+ring(sweep(ellipse2d(0.005,0.0035,segs=12),nurbs([(0.023,0,0.65),(0.068,0,0.657),(0.093,0,0.702),(0.15,0,0.689)],segs=20),up=(0,1,0)) | metal(),6,"brackets")
+glass = revolve([(0.025,0.694),(0.148,0.694),(0.153,0.696),(0.153,0.702),(0.15,0.705),(0.025,0.705),(0.025,0.694)],segs=96) | mat("green_cut_glass",color=(0.533,0.764,0.705),roughness=0.12,transmission=0.7,alpha=0.63,double_sided=true) | unwrap() | intent("seated")
+tray_edge = revolve([(0.146,0.686),(0.156,0.686),(0.157,0.688),(0.157,0.703),(0.154,0.707),(0.15,0.707),(0.15,0.693),(0.146,0.693),(0.146,0.686)],segs=96) | metal()
+ring(cyl(0.0025,0.023,z0=0.704,segs=10) | move(0.153,0,0) | edge() | intent("display"),18,"balusters")
+tray_rail = torus(0.153,0.0033,segs=96,rings=10) | move(0,0,0.726) | edge()
+tray_lock = revolve([(0,0.704),(0.041,0.704),(0.041,0.71),(0.032,0.714),(0.029,0.721),(0.034,0.731),(0.034,0.742),(0.03,0.750),(0.023,0.756),(0.029,0.76),(0.028,0.766),(0,0.766)],segs=48) | metal()
+mid_wire = torus(0.034,0.0024,segs=48,rings=10) | move(0,0,0.736) | bronze()
+mid_rings = torus(0.027,0.003,segs=48,rings=12) | move(0,0,0.762) | edge()
+
+# Cast urn and flared leaf basket, black porcelain socket, exposed bulb.
+capital = revolve([(0,1.174),(0.025,1.174),(0.031,1.18),(0.031,1.186),(0.025,1.19),(0.025,1.201),(0.034,1.211),(0.038,1.222),(0.038,1.236),(0.028,1.25),(0.023,1.263),(0.022,1.28),(0.029,1.295),(0.046,1.308),(0.054,1.313),(0.054,1.321),(0,1.321)],segs=56) | metal()
+knop = torus(0.038,0.003,segs=48,rings=10) | move(0,0,1.228) | bronze()
+crown = torus(0.053,0.003,segs=56,rings=10) | move(0,0,1.317) | edge()
+socket_cup = revolve([(0,1.32),(0.036,1.32),(0.037,1.334),(0.03,1.339),(0.028,1.344),(0.028,1.381),(0.024,1.388),(0,1.388)],segs=36) | ink()
+inst(torus(0.028,0.002,segs=36,rings=8) | move(0,0,1.364) | metal(),at=[(0,0,i*0.007) for i in range(3)],name="threads")
+bulb = revolve([(0,1.386),(0.018,1.386),(0.018,1.40),(0.02,1.41),(0.03,1.431),(0.036,1.444),(0.038,1.455),(0.036,1.47),(0.031,1.48),(0.022,1.49),(0.012,1.494),(0,1.496)],segs=48) | mat("tungsten",color=(1,0.79,0.46),emissive=(1,0.57,0.20),roughness=0.14) | unwrap() | intent("seated")
+_harp = nurbs([(0.034,0,1.318),(0.036,0,1.345),(0.077,0,1.366),(0.086,0,1.488),(0.081,0,1.571),(0.049,0,1.604),(0.003,0,1.607)],segs=40)
+ring(tube(_harp,r=0.0035,segs=10) | metal(),2,"harp")
+cap_nut = revolve([(0,1.598),(0.011,1.598),(0.013,1.604),(0.013,1.616),(0.017,1.62),(0.017,1.627),(0.009,1.63),(0,1.63)],segs=32) | bronze()
+ring(tube([(0.01,0,1.614),(0.067,0,1.614),(0.137,0,1.62)],r=0.0025,segs=10) | metal(),4,"spider")
+finial = revolve([(0,1.627),(0.011,1.627),(0.014,1.632),(0.008,1.638),(0.012,1.646),(0.016,1.651),(0.016,1.66),(0.012,1.668),(0.006,1.672),(0.004,1.678),(0,1.68)],segs=40) | edge()
+
+# Pull outlets on the front of the socket. The two drops hang at different heights.
+_guide = tube([(-0.007,-0.024,1.351),(-0.052,-0.024,1.351),(-0.058,-0.024,1.348),(-0.058,-0.024,1.34)],r=0.005,segs=12) | metal()
+inst(_guide,at=[(0,0,0),(0,-0.048,0)],rot=[(0,0,0),(0,0,180)],name="guides")
+short_chain = cyl(0.0011,0.224,z0=1.117,segs=8) | move(-0.058,-0.024,0) | bronze() | intent("display")
+long_chain = cyl(0.0011,0.271,z0=1.070,segs=8) | move(0.058,-0.024,0) | bronze() | intent("display")
+_ball = sphere(0.00265,segs=8,rings=6) | edge()
+inst(_ball,at=[(-0.058,-0.024,1.119+i*0.008) for i in range(28)]+[(0.058,-0.024,1.071+i*0.008) for i in range(34)],name="beads")
+def pendants(p,id) = inst(p,at=[(-0.058,-0.024,1.118),(0.058,-0.024,1.07)],name=id)
+pendants(revolve([(0,-0.038),(0.003,-0.035),(0.008,-0.032),(0.011,-0.024),(0.012,-0.016),(0.010,-0.011),(0.004,-0.009),(0.004,0),(0,0)],segs=24) | edge(),"acorns")
+pendants(revolve([(0,-0.019),(0.013,-0.019),(0.013,-0.014),(0.009,-0.008),(0.006,-0.006),(0,-0.006)],segs=24) | bronze(),"acorn_caps")
+
+# Pinched knife folds stand proud of a continuous translucent muslin lining.
+lining = revolve([(0.215,1.295),(0.218,1.295),(0.137,1.62),(0.134,1.62),(0.215,1.295)],segs=96) | mat("lit_muslin",color=(0.91,0.682,0.414),roughness=0.94,emissive=(0.18,0.076,0.019),double_sided=true) | unwrap() | intent("seated") | intent("display")
+pleats = loft([(1.296,[(0.215,-0.01095),(0.2175,-0.01095),(0.2262,-0.0010),(0.2262,0.0010),(0.2175,0.01095),(0.215,0.01095)]),(1.619,[(0.135,-0.00695),(0.1367,-0.00695),(0.143,-0.0007),(0.143,0.0007),(0.1367,0.00695),(0.135,0.00695)])]) | spokes(64) | flat() | mat("pleated_pongee",color=(0.976,0.769,0.506),roughness=0.76,emissive=(0.16,0.063,0.018)) | unwrap() | intent("seated")
+lower_tape = revolve([(0.215,1.292),(0.228,1.292),(0.229,1.296),(0.226,1.309),(0.213,1.309),(0.215,1.292)],segs=96) | tape()
+upper_tape = revolve([(0.135,1.607),(0.147,1.607),(0.144,1.623),(0.133,1.623),(0.135,1.607)],segs=96) | tape()
+shade_cord = torus(0.2275,0.0025,segs=96,rings=8) | move(0,0,1.298) | edge() | intent("display")
+tip_cord = torus(0.145,0.002,segs=96,rings=8) | move(0,0,1.616) | edge() | intent("display")

@@ -1,0 +1,17 @@
+{
+  "id": "flow-bridge",
+  "title": "Storyboards for Flow",
+  "version": "1.0.0",
+  "description": "Send a frame and prompt to a storyboard service.",
+  "author": "Community",
+  "backend": "plugin.py",
+  "frontend": "ui.js",
+  "permissions": [
+    "routes",
+    "files_read",
+    "toolbar"
+  ],
+  "requires_secrets": [
+    "flow_api_key"
+  ]
+}

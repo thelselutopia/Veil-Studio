@@ -1,0 +1,45 @@
+{
+  "slug": "speakeasy_bar_back",
+  "group": "interiors/restaurant",
+  "title": "Speakeasy Walnut & Brass Bar Counter",
+  "category": "restaurant",
+  "summary": "A fluted walnut bar pairs a bullnose mahogany armrail and bracketed brass footrest with an illuminated gallery of spirits and crystal coupes.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 71,
+  "vertex_count": 16480,
+  "face_count": 21078,
+  "bbox_min": [
+    -1.2,
+    -0.38,
+    0.0
+  ],
+  "bbox_max": [
+    1.2,
+    0.38,
+    1.12
+  ],
+  "dimensions_m": [
+    2.4,
+    0.76,
+    1.12
+  ],
+  "files": {
+    "sculta": "assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back.sculta",
+    "glb": "assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back.glb",
+    "blueprint_svg": "assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back_blueprint.svg",
+    "iso_png": "assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back_iso.png",
+    "quad_png": "assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back_quad.png"
+  },
+  "glb_bytes": 4495664
+}

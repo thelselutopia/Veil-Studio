@@ -1,0 +1,122 @@
+# Still Open • Last slice of sour cherry. Counter datum Z0. Dimensions are metres.
+def chrome(m) = m | smooth(42) | unwrap() | mat("metal_hardware",color=(.81,.888,.94),roughness=.166,metallic=.934)
+def satin(m) = m | smooth(39) | unwrap() | mat("satin nickel",color=(.592,.686,.748),roughness=.317,metallic=.825)
+def gun(m) = m | smooth(36) | unwrap() | mat("blued steel",color=(.119,.152,.179),roughness=.332,metallic=.75)
+def iron(m) = m | smooth(41) | unwrap() | mat("stove black",color=(.047,.062,.077),roughness=.39,metallic=.428)
+def rubber(m) = m | smooth(39) | unwrap() | mat("neoprene",color=(.034,.031,.038),roughness=.674)
+def brass(m) = m | smooth(39) | unwrap() | mat("spun brass",color=(.907,.573,.231),roughness=.252,metallic=.84)
+def spin(p,n=80) = revolve(p,segs=n)
+def bead(r,d,z) = torus(r,d,segs=96,rings=12) | move(0,0,z)
+# Small trim, inlays and socketed joints are seated in their parent surfaces.
+def seat(m) = m | intent("seated")
+def detail(m) = m | seat() | intent("display")
+def repeat(m,n,name) = inst(m,rot=[(0,0,i*360/n) for i in range(n)],at=[(0,0,0) for i in range(n)],name=name)
+def china(m) = m | smooth(45) | unwrap() | mat("hotel china",color=(.987,.948,.845),roughness=.217)
+def pin(m) = m | smooth(42) | unwrap() | mat("bottle green",color=(.047,.248,.22),roughness=.24)
+def glaze(m) = m | smooth(46) | unwrap() | mat("glass_pane",color=(.695,.898,.935),alpha=.137,transmission=.92,roughness=.052,double_sided=true)
+
+# Spun pedestal, a reed-cut trumpet, then a rolled gallery with a recess for the cloche foot.
+sole = spin([(0,0),(.109,0),(.112,.001),(.112,.005),(0,.005)],96) | rubber()
+assert grounded(sole)
+foot = spin([(0,.005),(.114,.005),(.119,.006),(.121,.009),(.121,.012),(.12,.014),(.116,.016),(.108,.017),(.105,.02),(.103,.024),(.1,.026),(.081,.028),(.066,.031),(.053,.035),(.043,.04),(.036,.046),(.034,.049),(0,.049)],96) | chrome()
+reveal = bead(.109,.002,.017) | gun() | detail()
+anklet = bead(.101,.0018,.025) | brass() | detail()
+def taper(z,r) = (z,[((r+.0014*cos(pi*i/3))*cos(i*pi/48),(r+.0014*cos(pi*i/3))*sin(i*pi/48)) for i in range(96)])
+reed = loft([taper(.049,.033),taper(.061,.027),taper(.076,.023),taper(.088,.022),taper(.100,.023),taper(.114,.027),taper(.126,.033)]) | satin()
+socle = spin([(0,.126),(.035,.126),(.038,.128),(.039,.132),(.046,.136),(.077,.147),(.106,.153),(.152,.158),(.176,.160),(.183,.163),(.188,.166),(.19,.17),(.19,.183),(.189,.186),(.186,.188),(.181,.188),(.179,.186),(.178,.181),(.166,.181),(.164,.183),(.161,.186),(0,.186)],96) | chrome()
+def fillet(z) = bead(.033,.0028,z) | chrome() | detail()
+knuckle = fillet(.049)
+capital = fillet(.126)
+flashing = bead(.045,.0024,.136) | brass() | detail()
+gallery = bead(.188,.0023,.168) | satin() | detail()
+lip = bead(.189,.0012,.178) | gun() | detail()
+register = bead(.189,.0012,.182) | brass() | detail()
+assert clearance(foot,reed) < .0001
+assert clearance(socle,reed) < .0001
+
+# The plate is flat to r=149 mm to support both the pie and the pulled slice.
+plate = spin([(0,.19),(.094,.19),(.095,.186),(.105,.186),(.106,.19),(.148,.191),(.153,.193),(.158,.198),(.16,.201),(.16,.203),(.158,.205),(.156,.205),(.15,.201),(.148,.2),(0,.2)],96) | china()
+band = bead(.1555,.00092,.2047) | pin() | detail()
+hairline = bead(.153,.00054,.203) | pin() | detail()
+assert clearance(plate,socle) < .0001
+
+# A clear bell with a 4 mm wall. The inner surface comes back to the axis.
+# The cover lifts straight up from the rebate around the platter.
+dome = spin([(0,.39),(.028,.39),(.056,.388),(.081,.384),(.104,.378),(.123,.370),(.136,.362),(.148,.351),(.157,.341),(.162,.330),(.166,.318),(.169,.303),(.17,.285),(.17,.194),(.168,.19),(.167,.186),(.167,.183),(.169,.181),(.175,.181),(.177,.183),(.177,.187),(.175,.19),(.174,.194),(.174,.285),(.173,.303),(.17,.319),(.166,.331),(.16,.343),(.151,.354),(.139,.365),(.125,.374),(.105,.382),(.082,.388),(.056,.392),(.028,.394),(0,.394)],96) | glaze()
+def edge(m) = m | smooth(36) | unwrap() | mat("edge of glass",color=(.403,.683,.697),alpha=.47,transmission=.57,roughness=.091,double_sided=true) | detail()
+rim = bead(.174,.0022,.194) | edge()
+scribe = bead(.174,.00086,.199) | edge()
+shoulder = bead(.173,.0014,.303) | edge()
+roundel = spin([(0,.394),(.031,.394),(.033,.396),(.033,.398),(.031,.40),(.023,.401),(.017,.404),(.015,.411),(0,.411)],48) | chrome()
+washer = bead(.019,.002,.403) | brass() | detail()
+facet = revolve([(0,.411),(.016,.411),(.027,.424),(.029,.432),(.029,.439),(.021,.451),(.012,.46),(0,.46)],segs=10) | flat() | unwrap() | mat("cut lead crystal",color=(.643,.83,.863),alpha=.60,transmission=.485,roughness=.063,double_sided=true)
+sleeve = bead(.016,.0019,.411) | edge()
+assert clearance(dome,socle) < .0001
+assert clearance(dome,plate) > .006
+assert slide_clear(dome,plate,dir=(0,0,1),dist=.15,steps=5)
+
+# The cut is made at the oven, before rotating the plate toward the aisle.
+# Local +X is the cut bisector. The first serving pulls 23 mm out of the ring.
+def pastry(m) = m | smooth(45) | unwrap() | mat("butter pastry",color=(.885,.487,.184),roughness=.564)
+def toast(m) = m | smooth(43) | unwrap() | mat("egg wash",color=(.748,.333,.086),roughness=.429)
+def jam(m) = m | smooth(36) | unwrap() | mat("sour cherry",color=(.50,.008,.032),roughness=.26)
+def cherry(m) = m | smooth(48) | unwrap() | mat("morello",color=(.679,.018,.041),roughness=.195) | seat()
+def plate_up(m,d=0) = m | move(d,0,0) | rot(0,0,-45)
+a = pi/8
+def point(r,t) = (r*cos(t),r*sin(t))
+def sector(r,t,u,n) = [(0,0)]+[point(r,t+(u-t)*i/n) for i in range(n+1)]
+def filling(r,z,h,t,u,n) = extrude2d(sector(r,t,u,n),z,h) | bevel(sharp,.0008,2)
+base = filling(.1,.2,.209,a,2*pi-a,84) | plate_up() | pastry()
+slice_base = filling(.1,.2,.209,-a,a,12) | plate_up(.023) | pastry()
+def compote(t,u,n) = loft([(.209,sector(.096,t,u,n)),(.226,sector(.101,t,u,n)),(.244,sector(.107,t,u,n))])
+fruit = compote(a,2*pi-a,84) | plate_up() | jam()
+slice_fruit = compote(-a,a,12) | plate_up(.023) | jam()
+def rim_section(r,t,u,n) = [point(r,t+(u-t)*i/n) for i in range(n+1)] + [point(r-.012,u-(u-t)*i/n) for i in range(n+1)]
+def side(t,u,n) = loft([(.202,rim_section(.105,t,u,n)),(.204,rim_section(.106,t,u,n)),(.224,rim_section(.112,t,u,n)),(.241,rim_section(.118,t,u,n)),(.248,rim_section(.118,t,u,n))]) | deform("noise",amount=.0017,scale=74,octaves=3,seed=57)
+crust = side(a+.006,2*pi-a-.006,56) | plate_up() | pastry() | seat()
+slice_crust = side(-a+.006,a-.006,12) | plate_up(.023) | pastry() | seat()
+assert clearance(slice_base,base) > .008
+assert clearance(plate,slice_base) < .0001
+assert clearance(dome,slice_crust) > .023
+
+# Pinch marks in a rolled, scalloped lip. Twist and rise vary with the pinch.
+def pinch(t,u,n) = sweep(ellipse2d(.012,.009,segs=12),[((.114+.00135*cos(24*w))*cos(w),(.114+.00135*cos(24*w))*sin(w),.249+.00095*sin(24*w)) for w in [t+(u-t)*i/n for i in range(n+1)]],up=(0,0,1)) | toast() | seat()
+scallops = pinch(a,2*pi-a,224) | plate_up()
+scalloped_slice = pinch(-a,a,32) | plate_up(.023)
+assert clearance(dome,scalloped_slice) > .011
+
+# Puff pastry has two crossing courses with opposite phase. The blade clips
+# each baked strip, keeping the corresponding section on the cut serving.
+pitch = .027
+def centre(i) = (i+.5)*pitch
+def run(i) = sqrt(.110*.110-centre(i)*centre(i))
+def fade(q) = 1-.48*q*q*q
+def plait(i,f,x) = .248+f*.00365*fade((x*x+.000729*(i+.5)*(i+.5))/.0121)*cos((x/pitch-i-.5)*pi)
+def ribbon(i,f) = strip(i,f,run(i),centre(i))
+def strip(i,f,d,y) = sweep(rect2d(.014,.0073,r=.00295,segs=4),[(x,y,plait(i,f,x)) for x in [e*d/20 for e in range(-20,21)]],up=(0,0,1))
+def warp(i) = ribbon(i,1) | rot(0,0,-90)
+def weft(i) = ribbon(i,1)
+def puff(m) = m | pastry() | seat()
+def knot(m) = m | smooth(45) | unwrap() | mat("sugar glaze",color=(.954,.603,.217),roughness=.398) | seat()
+def pos(m,name) = inst(m,at=(0,0,0),name=name)
+_knife = extrude2d([(0,0),(.16,-.16*tan(a)),(.16,.16*tan(a))],.21,.28)
+_north = extrude2d([(0,0),(.16,.16*tan(a)),(.16,.15),(0,.15)],.21,.28)
+_south = extrude2d([(0,0),(0,-.15),(.16,-.15),(.16,-.16*tan(a))],.21,.28)
+[pos(weft(i) | plate_up() | puff(),"weft_"+i) for i in [-4,-3,2,3]]
+[pos(warp(i) | plate_up() | knot(),"warp_"+i) for i in [-4,-3,-2,-1]]
+[pos(weft(i) | cut(_knife | move(-.003,0,0)) | plate_up() | puff(),"weft_cut_"+i) for i in [-2,-1,0,1]]
+[pos(weft(i) | intersect(_knife | move(.003,0,0)) | plate_up(.023) | puff(),"weft_tip_"+i) for i in [-2,-1,0,1]]
+[pos(warp(i) | intersect(_north | move(-.0015,0,0)) | plate_up() | knot(),"warp_b_"+i) for i in range(4)]
+[pos(warp(i) | intersect(_south | move(-.0015,0,0)) | plate_up() | knot(),"warp_a_"+i) for i in range(4)]
+[pos(warp(i) | intersect(_knife | move(.0015,0,0)) | plate_up(.023) | knot(),"warp_tip_"+i) for i in range(4)]
+
+# Cherries in syrup well up between the strips. Keep the blade channel clear.
+_berry = sphere(.0097,segs=16,rings=10) | scale(1,.92,.81) | cherry()
+def berry_at(x,y,d) = ((x+d+y)*.707106781,(y-x-d)*.707106781,.2417+.0013*cos(381*x+67*y))
+def row(j) = [berry_at(i*pitch+.0015*sin(i+2*j),j*pitch+.0015*cos(3*i-j),.023 if (i>0 and j==0) else 0) for i in range(-3,4) if i*i+j*j <= 13 and i*i+j*j>0 and (i<=1 or j==0 or abs(j)>1)]
+[inst(_berry,at=row(j),name="morello_"+j) for j in range(-3,4)]
+
+# Finger marks along the raised lip, with a little browning on the ridge.
+_mark = sphere(.01,segs=16,rings=9) | scale(1.28,.765,.635) | rot(0,-5,28) | move(.114,0,.25575) | toast() | seat()
+inst(_mark,at=[(0,0,0) for i in range(28)],rot=[(0,0,-16.875+11.25*i) for i in range(28)],name="flute")
+inst(_mark,at=[(.016263,-.016263,0) for i in range(4)],rot=[(0,0,-61.875+11.25*i) for i in range(4)],name="slice_flute")

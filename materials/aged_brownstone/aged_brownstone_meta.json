@@ -1,0 +1,17 @@
+{
+  "slug": "aged_brownstone",
+  "title": "Aged Brooklyn Brownstone",
+  "category": "exterior",
+  "summary": "Warm chocolate sandstone ashlar shows chipped bevels, fine sediment beds and mineral trails beneath a wash of soot.",
+  "resolution": 1024,
+  "pat_file": "materials/aged_brownstone/aged_brownstone.pat",
+  "sheet_png": "materials/aged_brownstone/aged_brownstone_sheet.png",
+  "maps": {
+    "albedo": "materials/aged_brownstone/maps/aged_brownstone_albedo.png",
+    "ao": "materials/aged_brownstone/maps/aged_brownstone_ao.png",
+    "height": "materials/aged_brownstone/maps/aged_brownstone_height.png",
+    "metallic": "materials/aged_brownstone/maps/aged_brownstone_metallic.png",
+    "normal": "materials/aged_brownstone/maps/aged_brownstone_normal.png",
+    "roughness": "materials/aged_brownstone/maps/aged_brownstone_roughness.png"
+  }
+}

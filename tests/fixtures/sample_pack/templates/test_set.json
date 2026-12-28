@@ -1,0 +1,67 @@
+{
+  "id": "test_set",
+  "title": "Test Set",
+  "group": "Samples",
+  "scene": {
+    "name": "test_set",
+    "shell": {
+      "width_m": 8,
+      "depth_m": 8,
+      "height_m": 3.5,
+      "open_front": true,
+      "outdoor": true,
+      "has_ceiling": false,
+      "extended_floor": true,
+      "walls": {
+        "back": false,
+        "left": true,
+        "right": true,
+        "front": false
+      },
+      "skybox": "test_sky",
+      "backdrop": "test_wall",
+      "backdrop_rot_deg": 0,
+      "backdrop_height_m": 0,
+      "backdrop_scale": 1.0,
+      "materials": {
+        "wall_interior": "brooklyn_noir_brick",
+        "wall_exterior": "brooklyn_noir_brick",
+        "floor_main": "blue_tile",
+        "ceiling_main": "precinct_concrete_grime",
+        "trim_wood": "oxidized_cast_iron"
+      }
+    },
+    "lighting": {
+      "mood": "noir_night",
+      "exposure": 0.0
+    },
+    "camera": {
+      "pos": [
+        2.0,
+        -4.0,
+        1.6
+      ],
+      "target": [
+        0.0,
+        1.0,
+        1.2
+      ],
+      "lens_mm": 28,
+      "motion": "static"
+    },
+    "items": [
+      {
+        "id": "tri",
+        "slug": "tiny_triangle",
+        "pos": [
+          0,
+          0,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 1
+      }
+    ],
+    "lights": []
+  }
+}

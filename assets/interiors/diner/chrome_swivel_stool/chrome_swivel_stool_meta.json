@@ -1,0 +1,46 @@
+{
+  "slug": "chrome_swivel_stool",
+  "group": "interiors/diner",
+  "title": "Chrome Swivel Diner Counter Stool",
+  "category": "diner",
+  "summary": "A stitched crimson swivel stool pairs a double ivory welt with a fluted chrome column and two braced foot rails.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "radial",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 24,
+  "vertex_count": 22588,
+  "face_count": 23628,
+  "bbox_min": [
+    -0.21,
+    -0.21,
+    0.0
+  ],
+  "bbox_max": [
+    0.21,
+    0.21,
+    0.76
+  ],
+  "dimensions_m": [
+    0.42,
+    0.42,
+    0.76
+  ],
+  "files": {
+    "sculta": "assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool.sculta",
+    "glb": "assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool.glb",
+    "blueprint_svg": "assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool_blueprint.svg",
+    "iso_png": "assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool_iso.png",
+    "quad_png": "assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool_quad.png"
+  },
+  "glb_bytes": 1984332
+}

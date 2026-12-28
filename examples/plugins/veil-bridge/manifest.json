@@ -1,0 +1,17 @@
+{
+  "id": "veil-bridge",
+  "title": "Foundry VTT export",
+  "version": "1.0.0",
+  "description": "Send a battlemap, backdrop or cutscene to a Foundry webhook.",
+  "author": "Community",
+  "backend": "plugin.py",
+  "frontend": "ui.js",
+  "permissions": [
+    "routes",
+    "files_read",
+    "toolbar"
+  ],
+  "requires_secrets": [
+    "foundry_api_key"
+  ]
+}

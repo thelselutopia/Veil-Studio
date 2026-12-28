@@ -1,0 +1,209 @@
+# Still Open • Table seven. Two banquettes flank the removable pedestal table.
+# Floor Z0, aisle faces -Y. Dimensions in metres. A half turn exchanges the benches.
+def chrome(m) = m | smooth(42) | unwrap() | mat("metal_hardware",color=(.81,.888,.94),roughness=.166,metallic=.934)
+def satin(m) = m | smooth(39) | unwrap() | mat("satin nickel",color=(.592,.686,.748),roughness=.317,metallic=.825)
+def gun(m) = m | smooth(36) | unwrap() | mat("blued steel",color=(.119,.152,.179),roughness=.332,metallic=.75)
+def iron(m) = m | smooth(41) | unwrap() | mat("stove black",color=(.047,.062,.077),roughness=.39,metallic=.428)
+def rubber(m) = m | smooth(39) | unwrap() | mat("neoprene",color=(.034,.031,.038),roughness=.674)
+def brass(m) = m | smooth(39) | unwrap() | mat("spun brass",color=(.907,.573,.231),roughness=.252,metallic=.84)
+def spin(p,n=80) = revolve(p,segs=n)
+def bead(r,d,z) = torus(r,d,segs=96,rings=12) | move(0,0,z)
+def red(m) = m | smooth(49) | unwrap() | mat("oxblood vinyl",color=(.728,.036,.065),roughness=.295)
+def cord(m) = m | smooth(44) | unwrap() | mat("ivory welt",color=(1,.943,.829),roughness=.315)
+def hem(m) = m | smooth(36) | unwrap() | mat("dipped thread",color=(.907,.4,.33),roughness=.516)
+def merlot(m) = m | smooth(39) | unwrap() | mat("cherry boxing",color=(.426,.016,.038),roughness=.315)
+# Small trim, inlays and socketed joints are seated in their parent surfaces.
+def seat(m) = m | intent("seated")
+def detail(m) = m | seat() | intent("display")
+def repeat(m,n,name) = inst(m,rot=[(0,0,i*360/n) for i in range(n)],at=[(0,0,0) for i in range(n)],name=name)
+def china(m) = m | smooth(45) | unwrap() | mat("hotel china",color=(.987,.948,.845),roughness=.217)
+def pin(m) = m | smooth(42) | unwrap() | mat("bottle green",color=(.047,.248,.22),roughness=.24)
+def glaze(m) = m | smooth(46) | unwrap() | mat("glass_pane",color=(.695,.898,.935),alpha=.137,transmission=.92,roughness=.052,double_sided=true)
+
+def reverse(m,name) = inst(m,rot=(0,0,180),at=(0,0,0),name=name)
+def pair(m,name) = inst(m,rot=[(0,0,0),(0,0,180)],at=[(0,0,0),(0,0,0)],name=name)
+def line(w,h,r) = rect2d(w,h,r=r,segs=12)
+def mould(w,h,d,r) = box(w,h,d) | bevel(all,r,6)
+def edgeband(w,h,r,z,d) = sweep(circle2d(d,segs=12),[(x,y,z) for (x,y) in line(w,h,r)],up=(0,0,1),closed=true) | detail()
+def block(w,h,r,a,b,d) = extrude2d(line(w,h,r),a,b) | bevel(sharp,d,3)
+
+# Toe recess and dark steel woodwork under a rolled clamping strip.
+shoe = block(.453,1.189,.038,0,.024,.0025) | move(.704,0,0) | rubber()
+reverse(shoe,"second_shoe")
+assert grounded(shoe)
+plinth = block(.453,1.189,.038,.024,.144,.003) | move(.704,0,0) | iron()
+reverse(plinth,"second_plinth")
+pair(edgeband(.453,1.189,.038,.054,.0045) | move(.704,0,0) | satin() | seat(),"scuff_rail")
+case = block(.517,1.255,.05,.144,.286,.003) | move(.683,0,0) | gun()
+reverse(case,"second_case")
+pair(edgeband(.517,1.255,.05,.166,.005) | move(.683,0,0) | chrome() | seat(),"skirt_return")
+pair(edgeband(.517,1.255,.05,.18,.0026) | move(.683,0,0) | satin() | detail(),"skirt_rib")
+mount = block(.559,1.297,.061,.286,.322,.004) | move(.654,0,0) | satin()
+reverse(mount,"second_mount")
+pair(edgeband(.559,1.297,.061,.309,.005) | move(.654,0,0) | chrome() | seat(),"seat_clamp")
+
+# The rolled front edge is softened over a firm base, with a welt at either seam.
+cushion = mould(.55,1.306,.146,.058) | move(.644,0,.395) | red()
+reverse(cushion,"second_cushion")
+pair(edgeband(.548,1.304,.058,.356,.006) | move(.644,0,0) | cord() | seat(),"bottom_piping")
+pair(edgeband(.548,1.304,.058,.434,.006) | move(.644,0,0) | cord() | seat(),"top_piping")
+pair(edgeband(.55,1.306,.058,.377,.0016) | move(.644,0,0) | merlot() | detail(),"lockstitch")
+assert clearance(cushion,mount) < .0001
+
+# Five-degree rake. Back details are laid out in the YZ plane before tilting.
+def back(m) = m | rot(0,5,0) | move(.812,0,.72)
+def face(m,x,z) = m | rot(90,0,90) | move(x,0,z) | back()
+def panel(w,h,r,d,x,z,b) = block(w,h,r,-d/2,d/2,b) | face(x,z)
+def welt(w,h,r,x,z,d) = edgeband(w,h,r,0,d) | face(x,z) | seat()
+backrest = panel(1.316,.6,.083,.107,.076,0,.004) | merlot() | seat()
+reverse(backrest,"second_back")
+pair(welt(1.269,.546,.074,.1295,0,.005) | cord(),"rear_piping")
+pair(panel(1.245,.515,.061,.011,.134,0,.0017) | red() | seat(),"rear_panel")
+pair(welt(1.219,.49,.057,.14,0,.0023) | merlot() | detail(),"rear_topstitch")
+# Each channel has a crowned shoulder. A dark lining shows through the clefts.
+liner = panel(1.144,.46,.054,.048,.002,-.043,.0026) | merlot() | seat()
+reverse(liner,"second_liner")
+def flute(i) = mould(.091,.112,.456,.038) | move(-.014,(i-4.5)*.112,-.038) | back()
+[ pair(flute(i) | red() | seat(),"channel_"+i) for i in range(10) ]
+pair(welt(1.127,.466,.045,-.02,-.037,.0057) | cord(),"inner_welt")
+pair(panel(1.19,.548,.055,.02,.024,-.003,.0015) | cord() | seat(),"piped_inset")
+# Red bolsters fold down the ends of the bench. Cream stripe under the head roll.
+def post(s) = mould(.115,.093,.541,.039) | move(-.008,.606*s,-.009) | back() | red() | seat()
+pair(post(1),"end_roll_a")
+pair(post(-1),"end_roll_b")
+def crest(m,z) = m | move(-.007,0,z) | back() | seat()
+pair(mould(.126,1.283,.111,.045) | crest(.236) | red(),"bolster")
+pair(mould(.111,1.167,.029,.011) | crest(.181) | cord(),"bolster_stripe")
+pair(welt(1.302,.586,.08,.02,0,.007) | cord(),"outside_seam")
+assert clearance(liner,backrest) < .0001
+assert clearance(cushion,backrest) < .0001
+
+# The reverse faces the next booth or a camera in the aisle. Speed lines and
+# the demitasse badge echo the little cup on the projecting street sign.
+def twinwing(s,z,w) = extrude2d([(.12*s,z-.012),(s*w,z-.003),(s*w,z+.003),(.12*s,z+.012)],0,.009) | bevel(sharp,.0015,3) | face(.1394,0) | chrome() | detail()
+[pair(twinwing(i,.039,.435),"upper_ray_"+i) for i in [-1,1]]
+[pair(twinwing(i,0,.55),"middle_ray_"+i) for i in [-1,1]]
+[pair(twinwing(i,-.039,.36),"lower_ray_"+i) for i in [-1,1]]
+badge = spin([(0,.1395),(.119,.1395),(.126,.141),(.127,.145),(.124,.15),(.117,.153),(0,.153)],64) | face(0,0) | chrome() | seat()
+rear_badge = badge | rot(0,0,180)
+pair(cyl(.113,.005,z0=.153,segs=64) | face(0,0) | gun() | detail(),"medallion")
+medallion_edge = bead(.108,.0024,.157) | face(0,0) | brass() | detail()
+rear_edge = medallion_edge | rot(0,0,180)
+def motif(p,d) = tube(p,r=d,segs=12) | face(.159,0) | cord() | detail()
+_cup = [(-.056,0,0),(.055,0,0)] + bezier([(.055,-.009,0),(.056,-.068,0),(-.051,-.068,0),(-.056,-.009,0)],segs=22)
+pair(sweep(circle2d(.005,segs=12),_cup,closed=true,up=(0,0,1)) | face(.159,0) | cord() | detail(),"cup_outline")
+pair(motif(bezier([(.054,-.005,0),(.086,.011,0),(.083,-.035,0),(.044,-.03,0)],segs=16),.004),"cup_handle")
+pair(motif([(-.065,-.061,0),(.065,-.061,0)],.004),"saucer")
+def plume(y) = motif(bezier([(y,.017,0),(y+.015,.039,0),(y-.016,.042,0),(y,.068,0)],segs=18),.0036)
+[pair(plume(.022*i),"steam_"+i) for i in [-1,0,1]]
+
+# Floor-bolted pedestal. A bulb under the flange clears the seating position.
+table_foot = spin([(0,0),(.211,0),(.219,.003),(.224,.009),(.224,.019),(.219,.023),(.198,.024),(.193,.027),(.187,.035),(.168,.043),(.123,.054),(.107,.061),(.094,.071),(.085,.085),(.082,.105),(0,.105)],96) | iron()
+assert grounded(table_foot)
+ring = bead(.219,.005,.021) | chrome() | detail()
+hilt = bead(.081,.007,.101) | chrome() | seat()
+_fastener = cyl(.009,.008,segs=6,z0=.024) | bevel(top_rim,.0016,2) | move(.204,0,0) | chrome() | seat()
+repeat(_fastener,8,"lag")
+def flute_point(t) = ((.066+.004*cos(20*t))*cos(t),(.066+.004*cos(20*t))*sin(t))
+column = extrude2d([flute_point(pi*i/60) for i in range(120)],.106,.611) | satin()
+def cuff(z) = spin([(.065,0),(.074,0),(.078,.004),(.078,.011),(.076,.013),(.076,.021),(.074,.025),(.065,.025),(.065,0)]) | move(0,0,z) | chrome() | seat()
+collar = cuff(.105)
+crown = cuff(.587)
+socket = spin([(0,.612),(.079,.612),(.084,.616),(.086,.63),(.09,.641),(.101,.652),(.116,.66),(.152,.669),(.158,.674),(.158,.683),(0,.683)]) | iron()
+_ears = cyl(.029,.012,segs=36,z0=.672) | radial(4,r=.161)
+spider = cyl(.156,.012,z0=.683,segs=64) | add(_ears) | gun() | seat()
+underlay = block(.642,1.158,.071,.695,.711,.002) | iron()
+
+# Rounded laminate with a red pin line, rolled lip and five chrome beads.
+def ivory(m) = m | smooth(39) | unwrap() | mat("oatmeal Formica",color=(.903,.834,.677),roughness=.303)
+top = block(.692,1.212,.078,.711,.752,.003) | satin()
+def rail(z,r) = edgeband(.692,1.212,.078,z,r) | chrome()
+under_roll = rail(.716,.004)
+roll = rail(.747,.004)
+mid_roll = rail(.731,.0026)
+beading_low = rail(.7235,.0024)
+beading_high = rail(.7385,.0024)
+laminate = block(.689,1.209,.076,.752,.757,.0016) | ivory() | detail()
+border = edgeband(.652,1.172,.058,.757,.00165) | merlot()
+pinstripe = edgeband(.639,1.159,.052,.757,.00077) | brass()
+assert clearance(spider,underlay) < .0001
+assert clearance(underlay,top) < .0001
+assert clearance(roll,cushion) > .25
+assert clearance(column,case) > .34
+assert clearance(table_foot,plinth) > .225
+
+# At the far end of the table, everything in the wire caddy shares Z=.766.
+def tray(m) = m | move(0,.409,0)
+caddy = block(.405,.24,.042,.757,.766,.002) | tray() | satin()
+tray_rim = edgeband(.401,.236,.04,.765,.004) | tray() | chrome()
+def guard(s) = tube([(.19*s,.343,.765),(.19*s,.343,.795)] + [(.19*s,.363-.02*cos(i*pi/16),.795+.02*sin(i*pi/16)) for i in range(1,9)] + [(.19*s,.455+.02*sin(i*pi/16),.795+.02*cos(i*pi/16)) for i in range(9)] + [(.19*s,.475,.765)],r=.0045,segs=14) | chrome() | seat()
+left_bail = guard(-1)
+right_bail = guard(1)
+assert clearance(laminate,caddy) < .0001
+
+# Double-sided dispenser. Formed reveal around the spring plate, folded tissue,
+# rolled corner guards and a small numbered tablet toward the aisle.
+def tissue(m) = m | smooth(44) | unwrap() | mat("rag paper",color=(.993,.97,.894),roughness=.813)
+def nap(m) = m | move(0,.431,0)
+def forward(m) = m | rot(90,0,0) | nap()
+def holder(w,h,r,z,d) = extrude2d(rect2d(w,h,r=r,segs=8,at=(0,z)),-d,d) | bevel(sharp,.0011,2) | forward()
+stand = block(.162,.129,.023,.766,.778,.0015) | nap() | rubber()
+dispenser = holder(.158,.172,.023,.864,.058) | chrome()
+inset = holder(.122,.082,.018,.87,.0597) | gun() | detail()
+def cheek(m) = m | rot(90,0,90) | nap()
+def endcap(s) = block(.085,.132,.021,0,.003,.0006) | move(0,.864,0) | cheek() | move(s*.079-.0015,0,0) | merlot() | detail()
+side_a = endcap(-1)
+side_b = endcap(1)
+def side_bead(s) = edgeband(.087,.134,.022,0,.002) | move(0,.864,s*.08) | cheek() | chrome()
+frame_a = side_bead(-1)
+frame_b = side_bead(1)
+def double(m,n) = inst(m,rot=[(0,0,0),(0,0,180)],at=[(0,0,0),(0,.862,0)],name=n)
+double(edgeband(.124,.084,.019,.06,.003) | move(0,.87,0) | forward() | chrome(),"tissue_bead")
+stack = holder(.108,.063,.011,.87,.061) | tissue() | detail()
+_fold = extrude2d([(-.045,.868),(.046,.868),(.04,.899),(.024,.914),(-.041,.912)],-.001,.001) | move(0,-.868,0) | rot(20,0,0) | move(0,.868,.06) | forward()
+double(_fold | tissue() | detail(),"napkin")
+def deco(z,w) = extrude2d(slot2d(w,.005,segs=10),.058,.061) | move(0,z,0) | forward() | satin() | detail()
+double(deco(.923,.1),"flourish")
+double(deco(.932,.079),"flourish_short")
+plaque = holder(.056,.028,.011,.804,.061) | gun() | detail()
+number = text3d("7",height=.02,depth=.0016,font="/usr/share/fonts/noto/NotoSans-Bold.ttf") | move(0,.804,.0618) | forward() | brass() | detail()
+
+# The squeeze bottles have finger ribs, screw closures and tapered nozzles.
+def ketchup(m) = m | smooth(42) | unwrap() | mat("tomato ketchup",color=(.933,.036,.026),roughness=.371)
+def mustard(m) = m | smooth(42) | unwrap() | mat("yellow mustard",color=(1,.634,.015),roughness=.39)
+def bottle(m,s) = m | move(.136*s,.43,.766)
+_bottle = spin([(0,0),(.028,0),(.032,.002),(.035,.006),(.035,.013),(.034,.019),(.034,.106),(.036,.111),(.036,.124),(.034,.13),(.03,.134),(.022,.139),(.021,.148),(0,.148)],48)
+catsup = bottle(_bottle,-1) | ketchup()
+yellow = bottle(_bottle,1) | mustard()
+def ribs(m,s) = inst(m,at=[(.136*s,.43,.791+.009*i) for i in range(9)],name="grip_"+s)
+_grip = torus(.034,.00125,segs=48,rings=8) | detail()
+ribs(_grip | ketchup(),-1)
+ribs(_grip | mustard(),1)
+def seal(s) = spin([(0,.148),(.022,.148),(.023,.149),(.023,.161),(.021,.164),(.01,.164),(.008,.166),(.004,.205),(.0035,.208),(0,.208)],40) | bottle(s) | cord()
+cap_left = seal(-1)
+cap_right = seal(1)
+def cap(m,n) = inst(m,at=[(-.136,.43,.766),(.136,.43,.766)],name=n)
+cap(bead(.023,.0012,.151) | satin() | detail(),"closure")
+cap(cyl(.002,.0008,segs=16,z0=.208) | gun() | detail(),"nozzle")
+assert clearance(catsup,dispenser) > .018
+assert clearance(yellow,right_bail) > .011
+
+# Fluted shakers, visible fills, domed caps and seven real perforations apiece.
+def shakers(m,n) = inst(m,at=[(-.089,.328,.766),(.089,.328,.766)],name=n)
+_jug = spin([(0,0),(.023,0),(.026,.003),(.026,.01),(.024,.014),(.023,.055),(.021,.066),(.017,.071),(.017,.076),(.014,.076),(.014,.069),(.018,.063),(.02,.054),(.021,.009),(0,.009)],12)
+shakers(_jug | glaze(),"fluted_glass")
+_mix = spin([(0,.009),(.02,.009),(.0186,.053),(.017,.06),(.011,.062),(0,.061)],12)
+salt = _mix | move(-.089,.328,.766) | tissue()
+pepper = _mix | move(.089,.328,.766) | smooth(38) | unwrap() | mat("cracked pepper",color=(.178,.105,.061),roughness=.767)
+def punch(t) = circle2d(.00175,at=(.009*cos(t),.009*sin(t)),segs=10)
+_lid = extrude2d(circle2d(.016,segs=40),.086,.09,holes=[punch(i*pi/3) for i in range(6)]+[circle2d(.00175,segs=10)])
+_skirt = spin([(0,.076),(.02,.076),(.02,.083),(.018,.087),(.016,.09),(.016,.086),(0,.086)],40)
+shakers(_lid | chrome() | detail(),"cap_holes")
+shakers(_skirt | satin(),"shaker_cap")
+shakers(torus(.0198,.0012,segs=40,rings=8) | move(0,0,.078) | chrome() | detail(),"cap_rim")
+
+# Atomic starbursts inlaid in the aisle corner of the laminate.
+def star(s) = extrude2d([(0,.061),(.005,.009),(.033,.024),(.011,.003),(.055,0),(.01,-.004),(.025,-.025),(.004,-.011),(0,-.061),(-.005,-.009),(-.033,-.024),(-.011,-.003),(-.055,0),(-.01,.004),(-.025,.025),(-.004,.011)],.757,.7575) | scale(s,s,1) | rot(0,0,-12) | detail()
+large_star = star(.95) | move(-.227,-.468,0) | pin()
+small_star = star(.55) | move(-.149,-.509,0) | merlot()
+spark = star(.32) | move(-.278,-.397,0) | brass()

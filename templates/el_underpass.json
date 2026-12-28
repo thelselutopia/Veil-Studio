@@ -1,0 +1,422 @@
+{
+  "schema_version": 1,
+  "id": "el_underpass",
+  "title": "Brooklyn El Underpass",
+  "group": "Starter Sets",
+  "order": 50,
+  "scene": {
+    "name": "el_underpass_scene",
+    "shell": {
+      "width_m": 14,
+      "depth_m": 12,
+      "height_m": 7,
+      "open_front": true,
+      "outdoor": true,
+      "has_ceiling": false,
+      "extended_floor": true,
+      "walls": {
+        "back": false,
+        "left": false,
+        "right": false,
+        "front": false
+      },
+      "skybox": "noir_night",
+      "backdrop": "brooklyn_night",
+      "backdrop_rot_deg": 0,
+      "backdrop_height_m": 0,
+      "backdrop_scale": 1,
+      "materials": {
+        "wall_interior": "brooklyn_noir_brick",
+        "wall_exterior": "brooklyn_noir_brick",
+        "floor_main": "rain_wet_asphalt",
+        "ceiling_main": "elevated_steel_rust",
+        "trim_wood": "elevated_steel_rust"
+      }
+    },
+    "lighting": {
+      "mood": "sodium_street",
+      "exposure": -0.55,
+      "key_angle_deg": 142,
+      "key_elevation_deg": 24,
+      "key_color": "#85c8ff",
+      "key_strength": 1,
+      "fill_softness": 0.23,
+      "haze": 0.09,
+      "hide_actors": false
+    },
+    "camera": {
+      "pos": [
+        0.25,
+        -6.96,
+        1.14
+      ],
+      "target": [
+        0.12,
+        1.5,
+        2.42
+      ],
+      "lens_mm": 21,
+      "motion": "static"
+    },
+    "items": [
+      {
+        "id": "item_1",
+        "slug": "nyc_yellow_cab",
+        "pos": [
+          -0.08,
+          0.85,
+          0
+        ],
+        "rot_z_deg": -78,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_2",
+        "slug": "nyc_cast_iron_streetlamp",
+        "pos": [
+          -2.9,
+          0.1,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_3",
+        "slug": "alley_trash_bag_cluster",
+        "pos": [
+          -2.48,
+          -1.06,
+          0
+        ],
+        "rot_z_deg": 18,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_4",
+        "slug": "el_steel_bent_column",
+        "pos": [
+          -2.2,
+          -2,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_5",
+        "slug": "el_steel_bent_column",
+        "pos": [
+          -2.2,
+          2,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_6",
+        "slug": "el_viaduct_span_4m",
+        "pos": [
+          -2.2,
+          -4,
+          4.4
+        ],
+        "rot_z_deg": 90,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_7",
+        "slug": "el_viaduct_span_4m",
+        "pos": [
+          -2.2,
+          0,
+          4.4
+        ],
+        "rot_z_deg": 90,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_8",
+        "slug": "el_viaduct_span_4m",
+        "pos": [
+          -2.2,
+          4,
+          4.4
+        ],
+        "rot_z_deg": 90,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_9",
+        "slug": "el_underpass_light_fixture",
+        "pos": [
+          -1.02,
+          -2.285,
+          3.6
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_10",
+        "slug": "el_steel_bent_column",
+        "pos": [
+          2.2,
+          -2,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_11",
+        "slug": "el_steel_bent_column",
+        "pos": [
+          2.2,
+          2,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_12",
+        "slug": "el_viaduct_span_4m",
+        "pos": [
+          2.2,
+          -4,
+          4.4
+        ],
+        "rot_z_deg": 90,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_13",
+        "slug": "el_viaduct_span_4m",
+        "pos": [
+          2.2,
+          0,
+          4.4
+        ],
+        "rot_z_deg": 90,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_14",
+        "slug": "el_viaduct_span_4m",
+        "pos": [
+          2.2,
+          4,
+          4.4
+        ],
+        "rot_z_deg": 90,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_15",
+        "slug": "el_underpass_light_fixture",
+        "pos": [
+          1.02,
+          -2.285,
+          3.6
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_16",
+        "slug": "el_mezzanine_staircase",
+        "pos": [
+          5.15,
+          -3.4,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_17",
+        "slug": "el_platform_canopy_4m",
+        "pos": [
+          5.15,
+          4,
+          2.98
+        ],
+        "rot_z_deg": -90,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_18",
+        "slug": "el_steel_bent_column",
+        "pos": [
+          5.15,
+          2.64,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 0.6772727272727272,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_19",
+        "slug": "el_steel_bent_column",
+        "pos": [
+          5.15,
+          5.36,
+          0
+        ],
+        "rot_z_deg": 0,
+        "scale": 0.6772727272727272,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      },
+      {
+        "id": "item_20",
+        "slug": "el_station_sign_marquee",
+        "pos": [
+          0,
+          6,
+          2.6
+        ],
+        "rot_z_deg": 0,
+        "scale": 1,
+        "pose": "standing_idle",
+        "head_yaw_deg": 0,
+        "head_pitch_deg": 0
+      }
+    ],
+    "lights": [
+      {
+        "id": "light_1",
+        "kind": "point",
+        "label": "Streetlamp",
+        "pos": [
+          -2.02,
+          0.1,
+          2.55
+        ],
+        "target": [
+          -2.02,
+          0.1,
+          0
+        ],
+        "color": "#ffb85f",
+        "watts": 185,
+        "radius": 0.16,
+        "spot_angle_deg": 55
+      },
+      {
+        "id": "light_2",
+        "kind": "spot",
+        "label": "Sodium pool",
+        "pos": [
+          1.02,
+          -2.9,
+          3.55
+        ],
+        "target": [
+          0.18,
+          -1.42,
+          0
+        ],
+        "color": "#ff9b40",
+        "watts": 460,
+        "radius": 0.18,
+        "spot_angle_deg": 74
+      },
+      {
+        "id": "light_3",
+        "kind": "point",
+        "label": "Sodium lantern",
+        "pos": [
+          -1.02,
+          -2.9,
+          3.5
+        ],
+        "target": [
+          -1.02,
+          -2.9,
+          0
+        ],
+        "color": "#ff9747",
+        "watts": 135,
+        "radius": 0.14,
+        "spot_angle_deg": 55
+      },
+      {
+        "id": "light_4",
+        "kind": "point",
+        "label": "Sodium lantern",
+        "pos": [
+          1.02,
+          -2.9,
+          3.5
+        ],
+        "target": [
+          1.02,
+          -2.9,
+          0
+        ],
+        "color": "#ff9747",
+        "watts": 135,
+        "radius": 0.14,
+        "spot_angle_deg": 55
+      }
+    ]
+  }
+}

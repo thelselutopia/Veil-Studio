@@ -1,0 +1,44 @@
+{
+  "slug": "brass_floor_lamp",
+  "group": "interiors/apartment",
+  "title": "Noir Fluted Brass Standing Floor Lamp",
+  "category": "apartment",
+  "summary": "A stepped bronze standard supports a fluted shaft, a gallery glass tray and a pleated amber shade over a tungsten lamp with twin acorn pulls.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "radial",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 32,
+  "vertex_count": 14394,
+  "face_count": 15938,
+  "bbox_min": [
+    -0.23,
+    -0.23,
+    0.0
+  ],
+  "bbox_max": [
+    0.23,
+    0.23,
+    1.68
+  ],
+  "dimensions_m": [
+    0.46,
+    0.46,
+    1.68
+  ],
+  "files": {
+    "sculta": "assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp.sculta",
+    "glb": "assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp.glb",
+    "blueprint_svg": "assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp_blueprint.svg",
+    "iso_png": "assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp_iso.png",
+    "quad_png": "assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp_quad.png"
+  },
+  "glb_bytes": 1702816
+}

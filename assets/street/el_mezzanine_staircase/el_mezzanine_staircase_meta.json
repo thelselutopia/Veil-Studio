@@ -1,0 +1,45 @@
+{
+  "slug": "el_mezzanine_staircase",
+  "group": "street",
+  "title": "Uptown Mezzanine Stairs",
+  "category": "street",
+  "summary": "Covered street stairs to a 3.24 m mezzanine with oak treads, ribbed steel skirts, frosted sash windows and an Uptown entrance.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 421,
+  "vertex_count": 19358,
+  "face_count": 24874,
+  "bbox_min": [
+    -1.1805,
+    -0.20282,
+    0.0
+  ],
+  "bbox_max": [
+    1.1805,
+    5.488,
+    6.14946
+  ],
+  "dimensions_m": [
+    2.361,
+    5.69082,
+    6.14946
+  ],
+  "files": {
+    "sculta": "assets/street/el_mezzanine_staircase/el_mezzanine_staircase.sculta",
+    "glb": "assets/street/el_mezzanine_staircase/el_mezzanine_staircase.glb",
+    "blueprint_svg": "assets/street/el_mezzanine_staircase/el_mezzanine_staircase_blueprint.svg",
+    "iso_png": "assets/street/el_mezzanine_staircase/el_mezzanine_staircase_iso.png",
+    "quad_png": "assets/street/el_mezzanine_staircase/el_mezzanine_staircase_quad.png"
+  },
+  "glb_bytes": 647256
+}

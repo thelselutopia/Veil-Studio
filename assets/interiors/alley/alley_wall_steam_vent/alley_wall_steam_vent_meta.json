@@ -1,0 +1,48 @@
+{
+  "slug": "alley_wall_steam_vent",
+  "group": "interiors/alley",
+  "title": "Cast-Iron Steam Vent & Drip Leg",
+  "category": "alley",
+  "summary": "A cast exhaust grille with eight pitched louvers, a riveted mounting flange and a copper drip leg with a red shutoff wheel.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "text3d",
+    "radial",
+    "extrude2d",
+    "cut",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 80,
+  "vertex_count": 11894,
+  "face_count": 15979,
+  "bbox_min": [
+    -0.56,
+    -0.254,
+    0.0
+  ],
+  "bbox_max": [
+    0.56,
+    0.12,
+    1.41
+  ],
+  "dimensions_m": [
+    1.12,
+    0.374,
+    1.41
+  ],
+  "files": {
+    "sculta": "assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent.sculta",
+    "glb": "assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent.glb",
+    "blueprint_svg": "assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent_blueprint.svg",
+    "iso_png": "assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent_iso.png",
+    "quad_png": "assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent_quad.png"
+  },
+  "glb_bytes": 1342140
+}

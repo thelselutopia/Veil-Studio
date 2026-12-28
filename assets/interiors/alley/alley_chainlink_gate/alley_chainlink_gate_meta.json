@@ -1,0 +1,46 @@
+{
+  "slug": "alley_chainlink_gate",
+  "group": "interiors/alley",
+  "title": "Galvanized Alley Fence & Locking Gate",
+  "category": "alley",
+  "summary": "A three-metre galvanized alley fence with woven wire, a braced swing gate, pintle hinges and a brass padlock.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "cut",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 140,
+  "vertex_count": 24791,
+  "face_count": 30065,
+  "bbox_min": [
+    -1.5,
+    -0.138,
+    0.0
+  ],
+  "bbox_max": [
+    1.5,
+    0.09,
+    2.28
+  ],
+  "dimensions_m": [
+    3.0,
+    0.228,
+    2.28
+  ],
+  "files": {
+    "sculta": "assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate.sculta",
+    "glb": "assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate.glb",
+    "blueprint_svg": "assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate_blueprint.svg",
+    "iso_png": "assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate_iso.png",
+    "quad_png": "assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate_quad.png"
+  },
+  "glb_bytes": 977796
+}

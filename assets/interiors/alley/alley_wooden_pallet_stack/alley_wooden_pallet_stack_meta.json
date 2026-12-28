@@ -1,0 +1,44 @@
+{
+  "slug": "alley_wooden_pallet_stack",
+  "group": "interiors/alley",
+  "title": "Weathered Pallet Stack & Banded Crate",
+  "category": "alley",
+  "summary": "Three weathered shipping pallets carry a slatted timber crate with steel bands, stenciled battens and a New York freight mark.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "bevel",
+    "text3d",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 248,
+  "vertex_count": 10512,
+  "face_count": 13878,
+  "bbox_min": [
+    -0.6175,
+    -0.5657,
+    0.0
+  ],
+  "bbox_max": [
+    0.6641,
+    0.5257,
+    1.121
+  ],
+  "dimensions_m": [
+    1.2815,
+    1.0914,
+    1.121
+  ],
+  "files": {
+    "sculta": "assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack.sculta",
+    "glb": "assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack.glb",
+    "blueprint_svg": "assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack_blueprint.svg",
+    "iso_png": "assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack_iso.png",
+    "quad_png": "assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack_quad.png"
+  },
+  "glb_bytes": 1053164
+}

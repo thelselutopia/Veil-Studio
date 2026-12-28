@@ -1,0 +1,44 @@
+{
+  "slug": "venetian_blind_window",
+  "group": "interiors/office",
+  "title": "Noir Slatted Venetian Blind Assembly",
+  "category": "office",
+  "summary": "A face-mounted Venetian blind with cambered slats, woven ladders, twin wood pulls and a brass tilt wand for the twin-sash wall.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "tube",
+    "bevel",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 37,
+  "vertex_count": 18260,
+  "face_count": 16117,
+  "bbox_min": [
+    -0.62,
+    -0.06,
+    -0.0
+  ],
+  "bbox_max": [
+    0.62,
+    0.05,
+    1.95
+  ],
+  "dimensions_m": [
+    1.24,
+    0.11,
+    1.95
+  ],
+  "files": {
+    "sculta": "assets/interiors/office/venetian_blind_window/venetian_blind_window.sculta",
+    "glb": "assets/interiors/office/venetian_blind_window/venetian_blind_window.glb",
+    "blueprint_svg": "assets/interiors/office/venetian_blind_window/venetian_blind_window_blueprint.svg",
+    "iso_png": "assets/interiors/office/venetian_blind_window/venetian_blind_window_iso.png",
+    "quad_png": "assets/interiors/office/venetian_blind_window/venetian_blind_window_quad.png"
+  },
+  "glb_bytes": 3060124
+}

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# Local studio workspace (renders, scenes, uploads, soft-trash, cache)
+workspace/
+*.blend
+*.blend1
+
+# Secrets & environment
+.env
+.env.*
+*.pem
+*.key
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

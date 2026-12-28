@@ -1,0 +1,203 @@
+# Office / Case-file truck. Front indexing faces -Y. Finished floor Z=0, metres.
+# Twin pressed-steel trays bolt through stainless bows at the four corners.
+def finish(m) = m | smooth(42) | intent("seated")
+def alloy(m) = m | mat("Brushed nickel",color=(.742,.794,.793),metallic=.81,roughness=.33) | finish()
+def steel(m) = m | mat("Blacked steel",color=(.119,.166,.174),metallic=.69,roughness=.365) | finish()
+def enamel(m) = m | mat("Sea green enamel",color=(.16,.337,.342),metallic=.32,roughness=.34) | finish()
+def brass(m) = m | mat("metal_hardware",color=(.948,.671,.314),metallic=.79,roughness=.311) | finish()
+def rubber(m) = m | mat("Vulcanized rubber",color=(.072,.07,.066),roughness=.72) | finish()
+def card(m) = m | mat("Manila stock",color=(.915,.743,.468),roughness=.83) | finish()
+def rope(m) = m | mat("Red rope stock",color=(.636,.217,.125),roughness=.76) | finish()
+def buff(m) = m | mat("Aged kraft",color=(.727,.50,.273),roughness=.81) | finish()
+def paper(m) = m | mat("Linen bond",color=(.934,.86,.693),roughness=.81) | finish()
+def label(m) = m | mat("Ivory cream",color=(1,.923,.741),roughness=.78) | finish()
+def string(m) = m | mat("Hemp cord",color=(.845,.692,.418),roughness=.75) | finish()
+def ink(m) = m | mat("Midnight",color=(.046,.064,.073),roughness=.71) | finish()
+def oxblood(m) = m | mat("Morocco",color=(.437,.108,.089),roughness=.43) | finish()
+def blue(m) = m | mat("Navy bookcloth",color=(.094,.173,.262),roughness=.68) | finish()
+def green(m) = m | mat("Bottle green",color=(.103,.236,.188),roughness=.57) | finish()
+def eased(w,d,h,r) = box(w,d,h) | bevel(all,r,2)
+def wide(p,w) = extrude2d(p,-w/2,w/2) | rot(90,0,90)
+def face(p,d) = extrude2d(p,-d/2,d/2) | rot(90,0,0)
+def turn(p) = revolve(p,segs=32)
+def twin(m,x) = m | move(-x,0,0) | array(2,(2*x,0,0))
+def corner(m) = m | twin(.365) | move(0,-.189,0) | array(2,(0,.378,0))
+def tiers(m) = m | array(2,(0,0,.389))
+def copy(s,h,t) = text3d(s,height=h,depth=t,font="/usr/share/fonts/noto/NotoSans-Bold.ttf") | align("x","center",0) | align("y","center",0) | align_z0(0) | rot(90,0,0)
+
+# Swiveling forks have 16 mm trail. Stamped hubs, brass axle nuts, white wall bead.
+def wheel(m) = m | rot(90,0,0) | move(.016,0,.038) | corner()
+tires = turn([(.022,-.013),(.03,-.013),(.035,-.012),(.038,-.007),(.038,.007),(.035,.012),(.03,.013),(.022,.013),(.022,-.013)]) | rubber() | wheel() | unwrap()
+assert grounded(tires)
+treads = torus(.028,.0013,segs=32,rings=8) | move(0,0,-.013) | array(2,(0,0,.026)) | steel() | wheel() | unwrap()
+hubs = turn([(0,-.013),(.008,-.013),(.012,-.010),(.016,-.010),(.019,-.014),(.023,-.014),(.023,.014),(.019,.014),(.016,.010),(.012,.010),(.008,.013),(0,.013)]) | alloy() | wheel() | unwrap()
+axles = cyl(.006,.053) | steel() | wheel() | unwrap()
+nuts = cyl(.008,.006,segs=6,z0=-.026) | bevel(sharp,.001,2) | array(2,(0,0,.046)) | brass() | wheel() | unwrap()
+_yoke = [(-.015,.086),(-.016,.082),(.004,.033),(.010,.026),(.021,.026),(.028,.033),(.028,.042),(.014,.086)]
+forks = face(_yoke,.005) | bevel(all,.001,2) | move(0,-.0185,0) | array(2,(0,.037,0)) | alloy() | corner() | unwrap()
+socket = turn([(0,.079),(.022,.079),(.026,.082),(.026,.087),(.022,.089),(.021,.094),(.018,.096),(.018,.106),(0,.106)]) | steel() | corner() | unwrap()
+bearing = turn([(0,.087),(.024,.087),(.024,.092),(.021,.094),(0,.094)]) | brass() | corner() | unwrap()
+# Bent end frames lean out above the file tops. The rubber grips are ribbed.
+_bow = [(-.365,-.189,.099),(-.365,-.189,.648),(-.366,-.189,.688),(-.37,-.189,.727),(-.4,-.189,.816)]+[(-.4,-.144-.045*cos(i*pi/20),.816+.045*sin(i*pi/20)) for i in range(1,11)]+[(-.4,.144+.045*sin(i*pi/20),.816+.045*cos(i*pi/20)) for i in range(11)]+[(-.37,.189,.727),(-.366,.189,.688),(-.365,.189,.648),(-.365,.189,.099)]
+left_bow = tube(_bow,r=.014,segs=20) | alloy() | unwrap()
+right_bow = left_bow | rot(0,0,180) | unwrap()
+grips = turn([(0,-.107),(.018,-.107),(.019,-.104),(.019,-.096),(.017,-.092),(.017,.092),(.019,.096),(.019,.104),(.018,.107),(0,.107)]) | rot(90,0,0) | rubber() | move(0,0,.861) | twin(.40) | unwrap()
+grip_bands = cyl(.018,.006,axis=y,at=(0,-.109,.861)) | bevel(sharp,.001,2) | array(2,(0,.218,0)) | brass() | twin(.40) | unwrap()
+ribs = torus(.017,.0012,segs=20,rings=6) | rot(90,0,0) | move(0,-.086,.861) | rubber() | array(18,(0,.010,0)) | twin(.40) | unwrap()
+shins = turn([(0,.105),(.016,.105),(.019,.113),(.019,.126),(.018,.131),(0,.131)]) | alloy() | corner() | unwrap()
+bumpers = turn([(.013,.129),(.025,.129),(.03,.132),(.03,.157),(.027,.16),(.013,.16),(.013,.129)]) | rubber() | corner() | tiers() | unwrap()
+# The folded apron hangs underneath each shelf. Punched slots and a folded
+# lip on the top of each slot form the two ranks of louvers.
+deck = extrude2d(rect2d(.727,.381,r=.021),.177,.187) | bevel(sharp,.002,2) | enamel() | tiers() | unwrap()
+def vent(x,z) = slot2d(.062,.009,at=(x,z),segs=6)
+_slots = [vent(.079*i,z) for i in [-4,-3,-2,2,3,4] for z in [.145,.163]]
+_apron = extrude2d(rect2d(.70,.062,at=(0,.155),r=.007),-.003,.003,holes=_slots) | rot(90,0,0)
+def sides(m) = m | move(0,-.189,0) | array(2,(0,.378,0)) | tiers()
+aprons = _apron | enamel() | sides() | unwrap()
+_lip = wide([(.001,.004),(-.002,.005),(-.007,.003),(-.009,-.001),(-.007,-.002),(-.005,.001),(.001,.002)],.059) | bevel(all,.0006,2) | enamel()
+inst(_lip | unwrap(),at=[(.079*i,-.192,z) for i in [-4,-3,-2,2,3,4] for z in [.145,.163,.534,.552]],name="Louver",group="Shelving")
+inst(_lip | rot(0,0,180) | unwrap(),at=[(.079*i,.192,z) for i in [-4,-3,-2,2,3,4] for z in [.145,.163,.534,.552]],name="RearLouver",group="Shelving")
+returns = eased(.007,.355,.061,.002) | move(0,0,.1555) | enamel() | twin(.3594) | tiers() | unwrap()
+lower_lips = cyl(.0045,.699,axis=x,at=(0,0,.125)) | steel() | sides() | unwrap()
+# Full perimeter stop, welded safety rails, front and rear stanchions.
+def bead(w,d,t,r,z,h) = extrude2d(rect2d(w,d,r=r),z,z+h,holes=[rect2d(w-2*t,d-2*t,r=r-t)])
+stop = bead(.727,.381,.005,.021,.185,.027) | bevel(sharp,.00015,2) | enamel() | tiers() | unwrap()
+rim = bead(.73,.384,.008,.023,.207,.006) | bevel(sharp,.0005,2) | alloy() | tiers() | unwrap()
+rails = sweep(circle2d(.005,segs=12),[(x,y,.291) for (x,y) in rect2d(.716,.372,r=.016,segs=6)],closed=true) | alloy() | tiers() | unwrap()
+posts = cyl(.0045,.081,z0=.211) | alloy() | twin(.171) | move(0,-.186,0) | array(2,(0,.372,0)) | tiers() | unwrap()
+rail_joints = turn([(0,.274),(.016,.274),(.017,.277),(.017,.302),(.016,.305),(0,.305)]) | steel() | corner() | tiers() | unwrap()
+rivets = turn([(0,0),(.007,0),(.007,.002),(.005,.004),(0,.005)]) | rot(90,0,0) | move(0,-.205,.291) | brass() | twin(.365) | tiers() | unwrap()
+# Slid-in office cards retained beneath two rolled brass edges.
+def frame(w,h,t,r,d) = bead(w,h,t,r,0,d) | rot(90,0,0)
+index_frames = frame(.221,.048,.006,.010,.008) | move(0,-.191,.155) | brass() | tiers() | unwrap()
+insert = eased(.21,.004,.037,.001) | move(0,-.194,.155) | label() | tiers() | unwrap()
+index_pins = sphere(.0035,segs=12,rings=6) | scale(1,.6,1) | move(0,-.192,.155) | brass() | twin(.114) | tiers() | unwrap()
+case_files = copy("CASE FILES",.024,.001) | move(0,-.1959,.544) | ink() | unwrap()
+ledgers = copy("LEDGERS",.022,.001) | move(0,-.1959,.155) | ink() | unwrap()
+
+# Two rows of ten indexed folders. Dimensions are per pocket. Vary tab stops,
+# book thickness and head height, keeping every folder heel on the same deck.
+def bx(b) = -.171+.342*b
+def fy(i,b) = -.147+.032*i+.005*b
+def tab(i,b) = .095*((i+2*b)%3-1)
+def tall(i,b) = .227+.004*((i*7+b*3)%6)
+def stock_at(i,b) = (bx(b),fy(i,b),.576)
+_bank = [(i,b) for b in range(2) for i in range(10)]
+def is_red(i,b) = (i+2*b)%4==0 or (b==1 and i==7)
+def is_buff(i,b) = (i+2*b)%4==1
+def color_group(i,b) = 0 if is_red(i,b) else (1 if is_buff(i,b) else 2)
+def pockets(n) = [stock_at(i,b) for (i,b) in _bank if color_group(i,b)==n]
+def heights(n) = [(1,1,tall(i,b)/.23) for (i,b) in _bank if color_group(i,b)==n]
+# Pocket section is a continuous roll from the fore flap around the folded toe.
+_wrap = wide([(-.014,.212),(-.014,.003),(-.011,0),(.011,0),(.014,.003),(.014,.23),(.012,.23),(.012,.004),(.010,.002),(-.010,.002),(-.012,.004),(-.012,.212)],.319)
+inst(_wrap | rope() | unwrap(),at=pockets(0),scale=heights(0),name="Wallet",group="Case Files")
+inst(_wrap | buff() | unwrap(),at=pockets(1),scale=heights(1),name="Kraft",group="Case Files")
+inst(_wrap | card() | unwrap(),at=pockets(2),scale=heights(2),name="Manila",group="Case Files")
+# Three nested page blocks show irregular top and fore-edges.
+def all_scales() = [(1,1,tall(i,b)/.23) for (i,b) in _bank]
+def all_pos() = [stock_at(i,b) for (i,b) in _bank]
+def sheets(w,h,y) = eased(w,.008,h,.0007) | move(0,y,.0019+h/2)
+inst(sheets(.301,.215,-.008) | paper() | unwrap(),at=all_pos(),scale=all_scales(),name="Correspondence",group="Case Files")
+inst(sheets(.306,.219,0) | label() | unwrap(),at=all_pos(),scale=all_scales(),name="Affidavits",group="Case Files")
+inst(sheets(.302,.216,.008) | paper() | unwrap(),at=all_pos(),scale=all_scales(),name="Requisitions",group="Case Files")
+# Accordion fold gussets on the red-rope files.
+_gusset = extrude2d([(.158,-.013),(.16,-.013),(.155,-.008),(.16,-.004),(.155,.001),(.16,.006),(.155,.01),(.159,.013),(.157,.013),(.153,.01),(.158,.006),(.153,.001),(.158,-.004),(.153,-.008)],.003,.185)
+inst(_gusset | rope() | unwrap(),at=pockets(0),scale=heights(0),name="PleatRight",group="Case Files")
+inst(_gusset | rot(0,0,180) | rope() | unwrap(),at=pockets(0),scale=heights(0),name="PleatLeft",group="Case Files")
+def tab_pos(n) = [(bx(b)+tab(i,b),fy(i,b)+.013,.576+tall(i,b)) for (i,b) in _bank if color_group(i,b)==n]
+_flag = face([(-.048,-.003),(.048,-.003),(.043,.002),(.041,.017),(.037,.020),(-.037,.020),(-.041,.017),(-.043,.002)],.0022) | bevel(all,.00045,2)
+inst(_flag | rope() | unwrap(),at=tab_pos(0),name="RedTab",group="Case Files")
+inst(_flag | buff() | unwrap(),at=tab_pos(1),name="OchreTab",group="Case Files")
+inst(_flag | card() | unwrap(),at=tab_pos(2),name="BuffTab",group="Case Files")
+inst(eased(.07,.0008,.014,.00025) | label() | unwrap(),at=[(bx(b)+tab(i,b),fy(i,b)+.0118,.585+tall(i,b)) for (i,b) in _bank],name="TabStrip",group="Case Files")
+def fine(s,h,t) = text3d(s,height=h,depth=t,font="/usr/share/fonts/liberation/LiberationSans-Bold.ttf") | align("x","center",0) | align("y","center",0) | align_z0(0) | rot(90,0,0)
+def index_type(s) = text3d(s,height=.009,depth=.0005,font="/usr/share/fonts/liberation/LiberationMono-Regular.ttf") | align("x","center",0) | align("y","center",0) | align_z0(0) | rot(90,0,0)
+def tab_code(s,i) = index_type(s) | ink() | move(bx(0)+tab(i,0),fy(i,0)+.0115,.585+tall(i,0)) | add(index_type(s) | ink() | move(bx(1)+tab(i,1),fy(i,1)+.0115,.585+tall(i,1))) | finish()
+aa = tab_code("A - B",0) | unwrap()
+cc = tab_code("C - D",1) | unwrap()
+ee = tab_code("E - G",2) | unwrap()
+hh = tab_code("H - J",3) | unwrap()
+kk = tab_code("K - L",4) | unwrap()
+mm = tab_code("M - N",5) | unwrap()
+oo = tab_code("O - Q",6) | unwrap()
+rr = tab_code("R - S",7) | unwrap()
+tt = tab_code("T - V",8) | unwrap()
+ww = tab_code("W - Z",9) | unwrap()
+# The first expandable file is tied shut with two brass eyelets and true cord.
+def front(m) = m | move(-.171,-.161,.576)
+flap = face([(-.155,0),(.155,0),(.155,-.034),(.112,-.051),(.022,-.064),(-.022,-.064),(-.112,-.051),(-.155,-.034)],.003) | bevel(all,.0009,2) | move(0,-.001,.219) | rope() | front() | unwrap()
+bridge = eased(.31,.027,.003,.001) | move(0,.0115,.219) | rope() | front() | unwrap()
+washers = turn([(0,0),(.014,0),(.014,.002),(.012,.003),(0,.003)]) | rot(90,0,0) | move(0,0,.103) | array(2,(0,0,.064)) | buff() | front() | unwrap()
+buttons = turn([(0,-.001),(.006,-.001),(.006,.004),(.009,.005),(.009,.007),(.008,.008),(0,.008)]) | rot(90,0,0) | move(0,0,.103) | array(2,(0,0,.064)) | brass() | front() | unwrap()
+ties = tube([(.006,-.005,.103),(.006,-.005,.099),(.004,-.005,.097),(0,-.005,.096),(-.005,-.005,.098),(-.007,-.005,.103),(.007,-.005,.167),(.006,-.005,.171),(.003,-.005,.173),(-.002,-.005,.174),(-.006,-.005,.171),(-.007,-.005,.167),(0.006,-.008,.103),(0.005,-.008,.099),(.001,-.008,.094),(-.006,-.008,.092),(-.031,-.005,.082)],r=.00076,segs=8) | string() | front() | unwrap()
+# Status stamp and a small ruled index card on the front manila case.
+def right(m) = m | move(.171,-.156,.576)
+sticker = eased(.148,.0016,.068,.0006) | move(-.060,-.0006,.153) | label() | right() | unwrap()
+penciling = eased(.127,.0006,.001,.0002) | move(-.06,-.0015,.131) | array(3,(0,0,.009)) | steel() | right() | unwrap()
+legend = copy("INTAKE",.016,.0007) | move(-.081,-.0013,.17) | ink() | right() | unwrap()
+def stamp(m) = m | rot(0,-12,0) | move(.089,.00015,.153) | right()
+stamp_border = frame(.102,.033,.0025,.005,.0008) | rope() | stamp() | unwrap()
+stamp_title = copy("PENDING",.014,.0008) | rope() | stamp() | unwrap()
+
+# Cloth ledgers have separate boards, text blocks and half-round spines.
+# Two blind-embossed ribs and a brass ticket frame register each volume.
+def book_x(i) = -.308+.057*i
+def book_z(i) = .274+.013*((7*i+2)%4)
+def book_y(i) = -.124+.004*((i*7)%3)
+def library(i) = (book_x(i),book_y(i),.187)
+def books() = [library(i) for i in range(6)]
+def bs() = [(1,1,book_z(i)/.30) for i in range(6)]
+def pair(m,n) = m | move(book_x(n),book_y(n),.187)
+_book = extrude2d([(-.027,.237),(-.027,.004),(-.024,-.006),(-.018,-.012),(-.009,-.015),(.009,-.015),(.018,-.012),(.024,-.006),(.027,.004),(.027,.237),(.023,.237),(.023,.004),(.02,0),(-.02,0),(-.023,.004),(-.023,.237)],0,.30) | bevel(sharp,.00005,2)
+def tome(m,i) = m | scale(1,1,book_z(i)/.30) | pair(i)
+book_i = _book | green() | tome(0) | unwrap()
+book_ii = _book | green() | tome(1) | unwrap()
+book_iii = _book | oxblood() | tome(2) | unwrap()
+book_iv = _book | blue() | tome(3) | unwrap()
+book_v = _book | blue() | tome(4) | unwrap()
+book_vi = _book | oxblood() | tome(5) | unwrap()
+_pages = eased(.046,.230,.290,.001) | move(0,.114,.15)
+inst(_pages | paper() | unwrap(),at=books(),scale=bs(),name="Folio",group="Ledgers")
+_braid = extrude2d([(-.028,.005),(-.026,-.007),(-.018,-.013),(-.01,-.016),(.01,-.016),(.018,-.013),(.026,-.007),(.028,.005),(.024,.005),(.018,-.009),(0,-.014),(-.018,-.009),(-.024,.005)],.026,.032) | brass()
+inst(_braid | array(2,(0,0,.235)) | unwrap(),at=books(),scale=bs(),name="HeadFootBand",group="Ledgers")
+inst(_braid | scale(1,1,.38) | move(0,0,.028) | array(2,(0,0,.216)) | unwrap(),at=books(),scale=bs(),name="Rule",group="Ledgers")
+inst(eased(.037,.006,.075,.002) | move(0,-.01235,.199) | steel() | unwrap(),at=books(),scale=bs(),name="LeatherTicket",group="Ledgers")
+inst(frame(.033,.068,.003,.005,.002) | move(0,-.0145,.199) | brass() | unwrap(),at=books(),scale=bs(),name="SpineGilt",group="Ledgers")
+def number(s,i) = copy(s,.014,.0013) | move(0,-.0149,.199) | label() | tome(i)
+one = number("I",0) | unwrap()
+two = number("II",1) | unwrap()
+three = number("III",2) | unwrap()
+four = number("IV",3) | unwrap()
+five = number("V",4) | unwrap()
+six = number("VI",5) | unwrap()
+# Three skewed docket books with contrasting jackets and gilt bands.
+def stack(m,i) = m | rot(0,0,2-2*i) | move(.181+.002*i,-.004*i,.187+.072*i)
+_docket = wide([(.112,0),(-.109,0),(-.116,.005),(-.122,.015),(-.124,.026),(-.124,.046),(-.122,.057),(-.116,.067),(-.109,.072),(.112,.072),(.112,.067),(-.106,.067),(-.112,.062),(-.114,.056),(-.114,.016),(-.112,.010),(-.106,.005),(.112,.005)],.303) | bevel(sharp,.00006,2)
+bills = _docket | oxblood() | stack(0) | unwrap()
+minutes = _docket | green() | stack(1) | unwrap()
+intake = _docket | blue() | stack(2) | unwrap()
+def flat_books(m,i) = m | stack(i)
+_bulk = eased(.295,.221,.062,.002) | move(0,-.0025,.036) | paper()
+vol_a = _bulk | flat_books(0) | unwrap()
+vol_b = _bulk | flat_books(1) | unwrap()
+vol_c = _bulk | flat_books(2) | unwrap()
+def stack_pos(i) = (.181+.002*i,-.004*i,.187+.072*i)
+def stack_rots() = [(0,0,2-2*i) for i in range(3)]
+def stack_coords() = [stack_pos(i) for i in range(3)]
+_band = wide([(-.108,.001),(-.118,.005),(-.124,.017),(-.126,.027),(-.126,.045),(-.124,.055),(-.118,.067),(-.108,.071),(-.112,.063),(-.117,.055),(-.119,.017),(-.112,.009)],.009)
+inst(_band | brass() | twin(.119) | unwrap(),at=stack_coords(),rot=stack_rots(),name="GiltBinding",group="Docket")
+inst(eased(.134,.004,.028,.001) | move(0,-.124,.036) | ink() | unwrap(),at=stack_coords(),rot=stack_rots(),name="DocketLabel",group="Docket")
+def title(s,i) = fine(s,.013,.0011) | move(0,-.1259,.036) | brass() | stack(i)
+expenses = title("EXPENSES",0) | unwrap()
+minutes_label = title("MINUTES",1) | unwrap()
+intake_label = title("INTAKE",2) | unwrap()
+top_rule = bead(.275,.199,.002,.01,.0719,.0008) | brass() | stack(2) | unwrap()
+
+
+# A paste-on receiving slip and two corner staples on the first tie wallet.
+wallet_card = eased(.091,.0014,.035,.0004) | move(-.087,-.00305,.19) | paper() | front() | unwrap()
+cashier = copy("RECEIVED",.011,.00075) | move(-.087,-.0036,.19) | oxblood() | front() | unwrap()
+staples = tube([(-.005,0,0),(-.005,-.002,0),(.005,-.002,0),(.005,0,0)],r=.00065,segs=8) | move(0,-.002,.2) | alloy() | twin(.145) | front() | unwrap()
+# Two polished metal runners each lock the two column guards into the lower tray.
+runners = cyl(.006,.707,axis=x,at=(0,-.128,.173)) | move(0,0,.001) | array(2,(0,.256,0)) | alloy() | tiers() | unwrap()
+

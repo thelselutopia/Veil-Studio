@@ -1,0 +1,155 @@
+# Brooklyn steam service. The stack is open from z=0 to 2.85. Set the back plates against the wall at y=.24.
+smooth(42)
+_font = "/usr/share/fonts/noto/NotoSans-Bold.ttf"
+_stack = -.17
+_leg = .25
+def shellcoat(m) = m | unwrap() | mat("lagged_steel",color=(.564,.610,.621),metallic=.59,roughness=.47)
+def cast(m) = m | unwrap() | mat("metal_hardware",color=(.153,.201,.231),metallic=.74,roughness=.43)
+def steel(m) = m | unwrap() | mat("turned_steel",color=(.39,.442,.46),metallic=.77,roughness=.36)
+def soot(m) = m | unwrap() | mat("graphite",color=(.074,.071,.065),metallic=.38,roughness=.57)
+def brass(m) = m | unwrap() | mat("service_bronze",color=(.762,.527,.218),metallic=.81,roughness=.33)
+def copper(m) = m | unwrap() | mat("drawn_copper",color=(.767,.361,.181),metallic=.83,roughness=.34)
+def red(m) = m | unwrap() | mat("oxide_red",color=(.85,.082,.046),metallic=.38,roughness=.32)
+def yellow(m) = m | unwrap() | mat("hazard_yellow",color=(.982,.654,.079),metallic=.18,roughness=.38)
+def lathe(points) = revolve(points,segs=64)
+def block(a,b,c,r) = box(a,b,c) | bevel(sharp,r,segs=3)
+def stack(m) = m | move(_stack,0,0)
+def leg(m) = m | move(_leg,0,0)
+def front(m,d,z) = m | rot(90,0,0) | move(_leg,-d,z)
+def ring(ri,ro,a,b) = pipe(ro,ri,b-a,segs=64,z0=a)
+def disk(r,a,b) = cyl(r,b-a,segs=48,z0=a)
+
+# Open central pipe with folded seam jacket. Two windows expose the maintenance flanges.
+bore = ring(.085,.103,0,2.850) | stack() | cast()
+assert grounded(bore)
+assert section_loops(bore,2.84)==2, "Maintain the exhaust opening"
+base = lathe([(.103,0),(.215,0),(.220,.007),(.220,.033),(.215,.040),(.158,.040),(.142,.053),(.134,.080),(.103,.080),(.103,0)]) | stack() | steel()
+assert grounded(base)
+def jacket(a,b) = lathe([(.103,a),(.119,a),(.124,a+.005),(.124,b-.005),(.119,b),(.103,b),(.103,a)]) | stack() | shellcoat()
+boot = jacket(.08,.19)
+lower = jacket(.35,.735)
+barrel = jacket(.905,1.905)
+upper = jacket(2.075,2.42)
+exhaust = jacket(2.58,2.79)
+chimney = lathe([(.103,2.79),(.129,2.79),(.132,2.794),(.132,2.807),(.121,2.812),(.116,2.833),(.119,2.838),(.119,2.846),(.115,2.850),(.103,2.850),(.103,2.79)]) | stack() | steel()
+_strap = lathe([(.124,0),(.128,0),(.130,.002),(.130,.016),(.128,.018),(.124,.018),(.124,0)]) | steel()
+_levels = [.106,.154,.388,.67,.945,1.078,1.673,1.845,2.104,2.368,2.620,2.727]
+def bands() = [(_stack,0,a) for a in _levels]
+inst(_strap,at=bands(),name="strap",group="Riser/Jacket")
+_catch = block(.041,.013,.014,.002) | move(0,-.1325,.009) | cut(cyl(.130,.04,segs=64)) | rot(0,0,33.75)
+inst(_catch | cast(),at=bands(),name="clip",group="Riser/Jacket")
+_screw = cyl(.005,.004,axis=y,segs=12,at=(0,-.141,.009)) | rot(0,0,33.75)
+inst(_screw | brass(),at=bands(),name="lock",group="Riser/Jacket")
+def bolt(r,a,h) = cyl(r,h,z0=a,segs=6) | bevel(top_rim,.0014)
+def circle_at(r,z,n) = [(_stack+r*cos(2*pi*i/n),r*sin(2*pi*i/n),z) for i in range(n)]
+_basebolt = bolt(.017,0,.014) | add(cyl(.009,.010,z0=.012,segs=20)) | cast()
+inst(_basebolt,at=circle_at(.185,.040,10),name="anchor",group="Riser/Flanges")
+
+# Gasket sandwich, bevelled mating faces, ten opposing nuts and projecting threads.
+def collar() = lathe([(.103,.006),(.187,.006),(.191,.010),(.191,.035),(.186,.040),(.146,.040),(.136,.046),(.127,.068),(.127,.080),(.103,.080),(.103,.006)])
+def flange(z) = collar() | move(_stack,0,z) | cast()
+def invert(z) = collar() | rot(180,0,0) | move(_stack,0,z) | cast()
+lo_flange = flange(.270)
+lo_seat = invert(.270)
+hi_flange = flange(2.500)
+hi_seat = invert(2.500)
+_gasket = ring(.103,.180,-.006,.006) | copper()
+inst(_gasket,at=[(_stack,0,.27),(_stack,0,2.50)],name="gasket",group="Riser/Flanges")
+_nut = bolt(.015,0,.015) | add(cyl(.008,.010,z0=.012,segs=18)) | steel()
+inst(_nut,at=circle_at(.164,.310,10)+circle_at(.164,2.540,10),name="stud",group="Riser/Flanges")
+inst(bolt(.015,-.016,.016) | steel(),at=circle_at(.164,.230,10)+circle_at(.164,2.460,10),name="nut",group="Riser/Flanges")
+group("Riser/Jacket",["bore","base","boot","lower","barrel","upper","exhaust","chimney"])
+group("Riser/Flanges",["lo_flange","lo_seat","hi_flange","hi_seat"])
+
+# Gusseted wall clamps. Anchor plate back face is the placement datum.
+def rear(m,z) = m | move(_stack,0,z)
+_plate = block(.510,.032,.194,.008) | move(0,.224,0)
+bottom_plate = _plate | rear(.54) | cast()
+top_plate = _plate | rear(2.24) | cast()
+_saddle = ring(.124,.143,-.042,.042) | add(block(.106,.09,.061,.006) | move(0,.163,0) | cut(disk(.134,-.10,.10)))
+inst(_saddle | cast(),at=[(_stack,0,.54),(_stack,0,2.24)],name="saddle",group="Riser/Clamps")
+_brace = extrude2d([(.151,-.0305),(.208,-.085),(.208,-.0305)],-.008,.008) | rot(90,0,90) | steel()
+inst(_brace,at=[(_stack+x,0,z) for x in [-.032,.032] for z in [.54,2.24]],name="gusset",group="Riser/Clamps")
+_wallnut = cyl(.022,.005,segs=24,z0=0) | add(bolt(.016,.004,.017)) | rot(90,0,0) | steel()
+inst(_wallnut,at=[(_stack+x,.208,z+dz) for x in [-.210,.210] for z in [.54,2.24] for dz in [-.052,.052]],name="mount",group="Riser/Clamps")
+group("Riser/Clamps",["bottom_plate","top_plate"])
+
+# Tee branches and opposing compression sleeves. Separate sweeps leave axial space for the gate body.
+def tee() = lathe([(.103,-.085),(.131,-.085),(.136,-.079),(.136,-.066),(.128,-.061),(.128,.061),(.136,.066),(.136,.079),(.131,.085),(.103,.085),(.103,-.085)]) | add(cyl(.058,.077,axis=x,at=(.1495,0,0)))
+_tap = tee() | cast()
+inst(_tap,at=[(_stack,0,.820),(_stack,0,1.990)],name="tee",group="Bypass/Unions")
+_fitting = cyl(.063,.026,segs=6,z0=0) | bevel(sharp,.002,segs=2) | add(disk(.047,.024,.063)) | add(disk(.052,.051,.067)) | rot(0,90,0) | brass()
+inst(_fitting,at=[(.018,0,.820),(.018,0,1.990)],name="union",group="Bypass/Unions")
+_inlet = [(.085,0,.820)] + [(.15+.1*sin(i*pi/28),0,.920-.1*cos(i*pi/28)) for i in range(15)] + [(.25,0,1.065)]
+_outlet = [(.25,0,1.335),(.25,0,1.465)] 
+_elbow = [(.25,0,1.745)] + [(.15+.1*cos(i*pi/28),0,1.890+.1*sin(i*pi/28)) for i in range(15)] + [(.085,0,1.990)]
+inlet = tube(_inlet,r=.034,segs=28) | copper()
+outlet = tube(_outlet,r=.034,segs=28) | copper()
+elbow = tube(_elbow,r=.034,segs=28) | copper()
+group("Bypass/Unions",["inlet","outlet","elbow"])
+
+# Cast valve with tapered bonnet, exposed spindle and six webbed spokes.
+_gate = lathe([(0,-.135),(.049,-.135),(.053,-.13),(.053,-.116),(.043,-.11),(.043,-.085),(.055,-.079),(.059,-.060),(.078,-.034),(.083,-.020),(.083,.020),(.078,.034),(.059,.060),(.055,.079),(.043,.085),(.043,.11),(.053,.116),(.053,.13),(.049,.135),(0,.135)])
+_port = disk(.060,.04,.088) | rot(90,0,0)
+gate = _gate | add(_port) | move(_leg,0,1.20) | brass()
+_hex = bolt(.060,-.010,.020) | cut(cyl(.043,.04,segs=64)) | cast()
+inst(_hex,at=[(_leg,0,1.104),(_leg,0,1.296)],name="gland",group="Bypass/Gate")
+bonnet = lathe([(0,.088),(.075,.088),(.078,.092),(.078,.107),(.071,.111),(.055,.111),(.042,.131),(.041,.142),(.036,.146),(0,.146)]) | front(0,1.20) | cast()
+_bonnet_nut = bolt(.009,0,.008) | rot(90,0,0) | steel()
+inst(_bonnet_nut,at=[(_leg+.064*cos(i*pi/4),-.111,1.20+.064*sin(i*pi/4)) for i in range(8)],name="bonnet_nut",group="Bypass/Gate")
+spindle = bolt(.037,.146,.019) | add(disk(.020,.159,.183)) | front(0,1.20) | brass()
+_hub = lathe([(0,-.025),(.038,-.025),(.041,-.022),(.041,.010),(.038,.016),(.032,.019),(0,.019)])
+_spoke = extrude2d([(.022,-.021),(.102,-.010),(.155,-.016),(.155,.016),(.102,.010),(.022,.021)],-.009,.009) | bevel(sharp,.003,segs=2)
+_wheel = torus(.154,.021,segs=72,rings=16) | add(_spoke | radial(6,r=0)) | add(_hub)
+wheel = _wheel | rot(0,0,15) | front(.208,1.20) | red()
+wheel_lock = bolt(.024,.227,.013) | front(0,1.20) | brass()
+group("Bypass/Gate",["gate","bonnet","spindle","wheel_lock"])
+group("Bypass/Handwheel",["wheel"],pivot=(_leg,-.208,1.20))
+assert clearance(wheel,spindle)<.0001
+
+# Bourdon gauge. Dial markings, calibration ticks and the luminous needle are solid geometry.
+_stem = lathe([(0,1.465),(.048,1.465),(.052,1.47),(.052,1.489),(.044,1.497),(.044,1.55),(.056,1.573),(.056,1.664),(.042,1.681),(.042,1.712),(.051,1.718),(.051,1.74),(.046,1.745),(0,1.745)])
+manifold = _stem | add(disk(.042,.018,.078) | rot(90,0,0) | move(0,0,1.62)) | leg() | brass()
+def dial(m) = m | front(0,1.62)
+case_back = lathe([(0,.078),(.091,.078),(.104,.084),(.131,.095),(.136,.102),(.136,.134),(0,.134)]) | dial() | cast()
+bezel = lathe([(.111,.134),(.138,.134),(.141,.138),(.141,.147),(.137,.149),(.137,.159),(.132,.164),(.119,.164),(.111,.156),(.111,.134)]) | dial() | brass()
+case_lip = ring(.137,.140,.150,.154) | dial() | soot() | intent("sheet")
+porcelain = cyl(.111,.016,z0=.134,segs=64) | dial() | unwrap() | mat("porcelain",color=(.977,.934,.794),roughness=.33,emissive=(.18,.168,.117))
+_ticks = [(_leg+.098*cos((i*6-30)*pi/180),-.150,1.62+.098*sin((i*6-30)*pi/180)) for i in range(41) if i%5!=0]
+_tickrot = [(0,30-i*6,0) for i in range(41) if i%5!=0]
+inst(box(.010,.0015,.002,at=(0,-.00075,0)) | soot(),at=_ticks,rot=_tickrot,name="tick",group="Bypass/Gauge")
+_majors = [(_leg+.094*cos((i*30-30)*pi/180),-.150,1.62+.094*sin((i*30-30)*pi/180)) for i in range(9)]
+inst(box(.019,.0015,.004,at=(0,-.00075,0)) | soot(),at=_majors,rot=[(0,30-i*30,0) for i in range(9)],name="index",group="Bypass/Gauge")
+def typeface(s,h,d) = text3d(s,height=h,depth=d,font=_font) | align_z0(0)
+def digit(s) = typeface(s,.017,.0015) | rot(90,0,0) | soot()
+inst(digit("0"),at=[(.190,-.15,1.586),(.197,-.15,1.6545),(.25,-.15,1.694),(.264,-.15,1.694),(.320,-.15,1.6545),(.307,-.15,1.586),(.319,-.15,1.586)],name="zero",group="Bypass/Gauge")
+inst(digit("1"),at=[(.236,-.15,1.694),(.294,-.15,1.6545)],name="one",group="Bypass/Gauge")
+inst(digit("2"),at=[(.295,-.15,1.586)],name="two",group="Bypass/Gauge")
+inst(digit("5"),at=[(.184,-.15,1.6545),(.307,-.15,1.6545)],name="five",group="Bypass/Gauge")
+def print_at(s,x) = typeface(s,.018,.0015) | move(x,-.059,.150) | dial() | soot()
+psi_p = print_at("P",-.013)
+psi_s = print_at("S",0)
+psi_i = print_at("I",.011)
+_redline = [(.108*cos(i*pi/180),.108*sin(i*pi/180)) for i in range(-32,32,2)] + [(.104*cos(i*pi/180),.104*sin(i*pi/180)) for i in range(30,-34,-2)]
+danger = extrude2d(_redline,.150,.152) | dial() | red() | intent("sheet")
+pivot = disk(.012,.150,.154) | dial() | soot()
+needle = extrude2d([(-.027,-.005),(.012,-.005),(.089,0),(.012,.005),(-.027,.005)],.154,.157) | rot(0,0,57) | dial() | unwrap() | mat("luminous_needle",color=(.99,.103,.041),emissive=(1,.048,.004),roughness=.26)
+axle = disk(.009,.157,.163) | dial() | brass()
+group("Bypass/Gauge",["manifold","case_back","bezel","case_lip","porcelain","psi_p","psi_s","psi_i","danger","pivot","needle","axle"])
+
+# Yellow utility identification band. The sign has a milled saddle back and a folded black border.
+marker = ring(.124,.128,1.234,1.512) | stack() | yellow() | intent("sheet")
+_lowerrail = ring(.124,.132,0,.014) | steel()
+inst(_lowerrail,at=[(_stack,0,1.220),(_stack,0,1.512)],name="trim",group="Riser/Warning")
+_sign = block(.179,.049,.213,.009) | move(0,-.1165,1.373) | cut(cyl(.128,.33,segs=64,z0=1.20))
+plaque = _sign | stack() | soot()
+enamel = extrude2d(rect2d(.164,.197,r=.009),.141,.144) | rot(90,0,0) | move(_stack,0,1.373) | yellow()
+arrow = extrude2d([(-.015,0),(.015,0),(.015,.046),(.047,.046),(0,.094),(-.047,.046),(-.015,.046)],.144,.147) | rot(90,0,0) | move(_stack,0,1.351) | soot()
+def mark(s,x) = typeface(s,.040,.003) | rot(90,0,0) | move(_stack+x,-.144,1.310) | soot()
+tag_s = mark("S",-.055)
+tag_t = mark("T",-.028)
+tag_e = mark("E",-.004)
+tag_a = mark("A",.021)
+tag_m = mark("M",.055)
+inst(cyl(.005,.003,axis=y,segs=14) | steel(),at=[(_stack+x,-.1455,1.451) for x in [-.064,.064]],name="rivet",group="Riser/Warning")
+group("Riser/Warning",["marker","plaque","enamel","arrow","tag_s","tag_t","tag_e","tag_a","tag_m"])

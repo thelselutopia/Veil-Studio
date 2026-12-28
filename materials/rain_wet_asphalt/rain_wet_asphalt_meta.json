@@ -1,0 +1,17 @@
+{
+  "slug": "rain_wet_asphalt",
+  "title": "Rain-Wet NYC Asphalt",
+  "category": "exterior",
+  "summary": "Two polished wheel paths cross cracked charcoal asphalt, where rain pools in ruts between exposed chips of stone.",
+  "resolution": 1024,
+  "pat_file": "materials/rain_wet_asphalt/rain_wet_asphalt.pat",
+  "sheet_png": "materials/rain_wet_asphalt/rain_wet_asphalt_sheet.png",
+  "maps": {
+    "albedo": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_albedo.png",
+    "ao": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_ao.png",
+    "height": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_height.png",
+    "metallic": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_metallic.png",
+    "normal": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_normal.png",
+    "roughness": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_roughness.png"
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "slug": "el_platform_canopy_4m",
+  "group": "street",
+  "title": "Brooklyn El \u2022 4 m Platform Canopy",
+  "category": "street",
+  "summary": "Four metres of plank platform with a riveted windscreen, cantilever roof trusses, corrugated rain hood and opal pendants.",
+  "source": "sculta",
+  "features": [
+    "revolve",
+    "sweep",
+    "tube",
+    "bevel",
+    "extrude2d",
+    "grounded"
+  ],
+  "watertight": true,
+  "non_manifold_edges": 0,
+  "boundary_edges": 0,
+  "part_count": 466,
+  "vertex_count": 24738,
+  "face_count": 29878,
+  "bbox_min": [
+    -2.0,
+    -1.44599,
+    0.0
+  ],
+  "bbox_max": [
+    2.0,
+    1.4425,
+    3.66179
+  ],
+  "dimensions_m": [
+    4.0,
+    2.88849,
+    3.66179
+  ],
+  "files": {
+    "sculta": "assets/street/el_platform_canopy_4m/el_platform_canopy_4m.sculta",
+    "glb": "assets/street/el_platform_canopy_4m/el_platform_canopy_4m.glb",
+    "blueprint_svg": "assets/street/el_platform_canopy_4m/el_platform_canopy_4m_blueprint.svg",
+    "iso_png": "assets/street/el_platform_canopy_4m/el_platform_canopy_4m_iso.png",
+    "quad_png": "assets/street/el_platform_canopy_4m/el_platform_canopy_4m_quad.png"
+  },
+  "glb_bytes": 846024
+}

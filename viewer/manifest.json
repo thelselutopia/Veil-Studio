@@ -1,0 +1,3763 @@
+{
+  "schema_version": 1,
+  "branding": {
+    "title": "Veil Studio",
+    "subtitle": "Modular 3D Soundstage"
+  },
+  "ui": {
+    "delete_modal": {}
+  },
+  "packs": [
+    {
+      "id": "core",
+      "title": "Veil Studio Starter",
+      "version": "2.0.0",
+      "priority": 0,
+      "assets": 35,
+      "materials": 12,
+      "cast": 1,
+      "templates": 6
+    }
+  ],
+  "collections": [
+    {
+      "slug": "vehicles",
+      "label": "Vehicles",
+      "order": 10
+    },
+    {
+      "slug": "street",
+      "label": "Street",
+      "order": 20
+    },
+    {
+      "slug": "office",
+      "label": "Office",
+      "order": 30
+    },
+    {
+      "slug": "apartment",
+      "label": "Apartment",
+      "order": 40
+    },
+    {
+      "slug": "diner",
+      "label": "Diner",
+      "order": 50
+    },
+    {
+      "slug": "restaurant",
+      "label": "Restaurant",
+      "order": 60
+    },
+    {
+      "slug": "precinct",
+      "label": "Precinct",
+      "order": 70
+    },
+    {
+      "slug": "bodega",
+      "label": "Bodega",
+      "order": 80
+    },
+    {
+      "slug": "alley",
+      "label": "Alley",
+      "order": 90
+    },
+    {
+      "slug": "architecture",
+      "label": "Architecture",
+      "order": 900
+    },
+    {
+      "slug": "organic",
+      "label": "Organic",
+      "order": 910
+    },
+    {
+      "slug": "wave1_props",
+      "label": "Hero Props",
+      "order": 920
+    },
+    {
+      "slug": "cast",
+      "label": "Cast / Actors",
+      "order": 930
+    }
+  ],
+  "assets": [
+    {
+      "slug": "el_steel_bent_column",
+      "group": "architecture",
+      "title": "Brooklyn El • Riveted Steel Bent",
+      "category": "architecture",
+      "summary": "Riveted green H-column on a concrete pier with twin arched knees, striped crash plates and 4.4 m bearing seats.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 255,
+      "vertex_count": 16396,
+      "face_count": 20946,
+      "bbox_min": [
+        -1.43,
+        -0.5,
+        0.0
+      ],
+      "bbox_max": [
+        1.43,
+        0.5,
+        4.4
+      ],
+      "dimensions_m": [
+        2.86,
+        1.0,
+        4.4
+      ],
+      "files": {
+        "sculta": "assets/architecture/el_steel_bent_column/el_steel_bent_column.sculta",
+        "glb": "assets/architecture/el_steel_bent_column/el_steel_bent_column.glb",
+        "blueprint_svg": "assets/architecture/el_steel_bent_column/el_steel_bent_column_blueprint.svg",
+        "iso_png": "assets/architecture/el_steel_bent_column/el_steel_bent_column_iso.png",
+        "quad_png": "assets/architecture/el_steel_bent_column/el_steel_bent_column_quad.png"
+      },
+      "glb_bytes": 731944,
+      "pack_id": "core",
+      "collection": "architecture",
+      "urls": {
+        "sculta": "../assets/architecture/el_steel_bent_column/el_steel_bent_column.sculta",
+        "glb": "../assets/architecture/el_steel_bent_column/el_steel_bent_column.glb",
+        "blueprint_svg": "../assets/architecture/el_steel_bent_column/el_steel_bent_column_blueprint.svg",
+        "iso_png": "../assets/architecture/el_steel_bent_column/el_steel_bent_column_iso.png",
+        "quad_png": "../assets/architecture/el_steel_bent_column/el_steel_bent_column_quad.png"
+      }
+    },
+    {
+      "slug": "el_viaduct_span_4m",
+      "group": "architecture",
+      "title": "Brooklyn El • 4 m Viaduct Span",
+      "category": "architecture",
+      "summary": "Four-metre open-deck railway span with eight oak ties, lattice bracing, steel rails and a planked service walk.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 234,
+      "vertex_count": 11324,
+      "face_count": 13958,
+      "bbox_min": [
+        -2.0,
+        -1.35,
+        0.0
+      ],
+      "bbox_max": [
+        2.0,
+        1.9,
+        2.135
+      ],
+      "dimensions_m": [
+        4.0,
+        3.25,
+        2.135
+      ],
+      "files": {
+        "sculta": "assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m.sculta",
+        "glb": "assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m.glb",
+        "blueprint_svg": "assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m_blueprint.svg",
+        "iso_png": "assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m_iso.png",
+        "quad_png": "assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m_quad.png"
+      },
+      "glb_bytes": 335172,
+      "pack_id": "core",
+      "collection": "architecture",
+      "urls": {
+        "sculta": "../assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m.sculta",
+        "glb": "../assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m.glb",
+        "blueprint_svg": "../assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m_blueprint.svg",
+        "iso_png": "../assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m_iso.png",
+        "quad_png": "../assets/architecture/el_viaduct_span_4m/el_viaduct_span_4m_quad.png"
+      }
+    },
+    {
+      "slug": "studio_mannequin",
+      "group": "cast",
+      "title": "Studio Artist Mannequin",
+      "category": "cast",
+      "collection": "cast",
+      "cast_group": "generic_npcs",
+      "summary": "Articulated artist's mannequin in turned beechwood with brass ball joints. A neutral stand-in for any actor, in any genre.",
+      "source": "blender",
+      "rigged": true,
+      "rig": "mixamo",
+      "height_m": 1.75,
+      "features": [
+        "procedural_mesh",
+        "turned_segments",
+        "mixamo_rig",
+        "rigid_skin"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 67,
+      "bone_count": 65,
+      "vertex_count": 20934,
+      "face_count": 21984,
+      "bbox_min": [
+        -0.872,
+        -0.185,
+        0.0
+      ],
+      "bbox_max": [
+        0.872,
+        0.101,
+        1.75
+      ],
+      "dimensions_m": [
+        1.744,
+        0.286,
+        1.75
+      ],
+      "files": {
+        "glb": "assets/cast/studio_mannequin/studio_mannequin.glb",
+        "iso_png": "assets/cast/studio_mannequin/studio_mannequin_iso.png",
+        "quad_png": "assets/cast/studio_mannequin/studio_mannequin_quad.png"
+      },
+      "glb_bytes": 1556316,
+      "pack_id": "core",
+      "urls": {
+        "glb": "../assets/cast/studio_mannequin/studio_mannequin.glb",
+        "iso_png": "../assets/cast/studio_mannequin/studio_mannequin_iso.png",
+        "quad_png": "../assets/cast/studio_mannequin/studio_mannequin_quad.png"
+      }
+    },
+    {
+      "slug": "alley_chainlink_gate",
+      "group": "interiors/alley",
+      "title": "Galvanized Alley Fence & Locking Gate",
+      "category": "alley",
+      "summary": "A three-metre galvanized alley fence with woven wire, a braced swing gate, pintle hinges and a brass padlock.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "cut",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 140,
+      "vertex_count": 24791,
+      "face_count": 30065,
+      "bbox_min": [
+        -1.5,
+        -0.138,
+        0.0
+      ],
+      "bbox_max": [
+        1.5,
+        0.09,
+        2.28
+      ],
+      "dimensions_m": [
+        3.0,
+        0.228,
+        2.28
+      ],
+      "files": {
+        "sculta": "assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate.sculta",
+        "glb": "assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate.glb",
+        "blueprint_svg": "assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate_blueprint.svg",
+        "iso_png": "assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate_iso.png",
+        "quad_png": "assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate_quad.png"
+      },
+      "glb_bytes": 977796,
+      "pack_id": "core",
+      "collection": "alley",
+      "urls": {
+        "sculta": "../assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate.sculta",
+        "glb": "../assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate.glb",
+        "blueprint_svg": "../assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate_blueprint.svg",
+        "iso_png": "../assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate_iso.png",
+        "quad_png": "../assets/interiors/alley/alley_chainlink_gate/alley_chainlink_gate_quad.png"
+      }
+    },
+    {
+      "slug": "alley_steel_dumpster",
+      "group": "interiors/alley",
+      "title": "Six-Yard Steel Dumpster",
+      "category": "alley",
+      "summary": "A six-yard green steel dumpster with rust along the welds, two ribbed black lids, open fork sleeves and four casters.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "cut",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 184,
+      "vertex_count": 14546,
+      "face_count": 18265,
+      "bbox_min": [
+        -1.1515,
+        -0.955,
+        0.0
+      ],
+      "bbox_max": [
+        1.1515,
+        0.9737,
+        2.0123
+      ],
+      "dimensions_m": [
+        2.303,
+        1.9287,
+        2.0123
+      ],
+      "files": {
+        "sculta": "assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster.sculta",
+        "glb": "assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster.glb",
+        "blueprint_svg": "assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster_blueprint.svg",
+        "iso_png": "assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster_iso.png",
+        "quad_png": "assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster_quad.png"
+      },
+      "glb_bytes": 1399184,
+      "pack_id": "core",
+      "collection": "alley",
+      "urls": {
+        "sculta": "../assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster.sculta",
+        "glb": "../assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster.glb",
+        "blueprint_svg": "../assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster_blueprint.svg",
+        "iso_png": "../assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster_iso.png",
+        "quad_png": "../assets/interiors/alley/alley_steel_dumpster/alley_steel_dumpster_quad.png"
+      }
+    },
+    {
+      "slug": "alley_wall_steam_vent",
+      "group": "interiors/alley",
+      "title": "Cast-Iron Steam Vent & Drip Leg",
+      "category": "alley",
+      "summary": "A cast exhaust grille with eight pitched louvers, a riveted mounting flange and a copper drip leg with a red shutoff wheel.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "text3d",
+        "radial",
+        "extrude2d",
+        "cut",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 80,
+      "vertex_count": 11894,
+      "face_count": 15979,
+      "bbox_min": [
+        -0.56,
+        -0.254,
+        0.0
+      ],
+      "bbox_max": [
+        0.56,
+        0.12,
+        1.41
+      ],
+      "dimensions_m": [
+        1.12,
+        0.374,
+        1.41
+      ],
+      "files": {
+        "sculta": "assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent.sculta",
+        "glb": "assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent.glb",
+        "blueprint_svg": "assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent_blueprint.svg",
+        "iso_png": "assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent_iso.png",
+        "quad_png": "assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent_quad.png"
+      },
+      "glb_bytes": 1342140,
+      "pack_id": "core",
+      "collection": "alley",
+      "urls": {
+        "sculta": "../assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent.sculta",
+        "glb": "../assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent.glb",
+        "blueprint_svg": "../assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent_blueprint.svg",
+        "iso_png": "../assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent_iso.png",
+        "quad_png": "../assets/interiors/alley/alley_wall_steam_vent/alley_wall_steam_vent_quad.png"
+      }
+    },
+    {
+      "slug": "alley_wooden_pallet_stack",
+      "group": "interiors/alley",
+      "title": "Weathered Pallet Stack & Banded Crate",
+      "category": "alley",
+      "summary": "Three weathered shipping pallets carry a slatted timber crate with steel bands, stenciled battens and a New York freight mark.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 248,
+      "vertex_count": 10512,
+      "face_count": 13878,
+      "bbox_min": [
+        -0.6175,
+        -0.5657,
+        0.0
+      ],
+      "bbox_max": [
+        0.6641,
+        0.5257,
+        1.121
+      ],
+      "dimensions_m": [
+        1.2815,
+        1.0914,
+        1.121
+      ],
+      "files": {
+        "sculta": "assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack.sculta",
+        "glb": "assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack.glb",
+        "blueprint_svg": "assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack_blueprint.svg",
+        "iso_png": "assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack_iso.png",
+        "quad_png": "assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack_quad.png"
+      },
+      "glb_bytes": 1053164,
+      "pack_id": "core",
+      "collection": "alley",
+      "urls": {
+        "sculta": "../assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack.sculta",
+        "glb": "../assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack.glb",
+        "blueprint_svg": "../assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack_blueprint.svg",
+        "iso_png": "../assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack_iso.png",
+        "quad_png": "../assets/interiors/alley/alley_wooden_pallet_stack/alley_wooden_pallet_stack_quad.png"
+      }
+    },
+    {
+      "slug": "brass_floor_lamp",
+      "group": "interiors/apartment",
+      "title": "Noir Fluted Brass Standing Floor Lamp",
+      "category": "apartment",
+      "summary": "A stepped bronze standard supports a fluted shaft, a gallery glass tray and a pleated amber shade over a tungsten lamp with twin acorn pulls.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "radial",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 32,
+      "vertex_count": 14394,
+      "face_count": 15938,
+      "bbox_min": [
+        -0.23,
+        -0.23,
+        0.0
+      ],
+      "bbox_max": [
+        0.23,
+        0.23,
+        1.68
+      ],
+      "dimensions_m": [
+        0.46,
+        0.46,
+        1.68
+      ],
+      "files": {
+        "sculta": "assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp.sculta",
+        "glb": "assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp.glb",
+        "blueprint_svg": "assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp_blueprint.svg",
+        "iso_png": "assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp_iso.png",
+        "quad_png": "assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp_quad.png"
+      },
+      "glb_bytes": 1702816,
+      "pack_id": "core",
+      "collection": "apartment",
+      "urls": {
+        "sculta": "../assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp.sculta",
+        "glb": "../assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp.glb",
+        "blueprint_svg": "../assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp_blueprint.svg",
+        "iso_png": "../assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp_iso.png",
+        "quad_png": "../assets/interiors/apartment/brass_floor_lamp/brass_floor_lamp_quad.png"
+      }
+    },
+    {
+      "slug": "chesterfield_noir_sofa",
+      "group": "interiors/apartment",
+      "title": "Deep-Tufted Chesterfield Noir Sofa",
+      "category": "apartment",
+      "summary": "Diamond-tufted oxblood leather wraps the curved back and rolled arms above three welted cushions, brass nailheads and turned walnut feet.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 11,
+      "vertex_count": 10255,
+      "face_count": 10398,
+      "bbox_min": [
+        -1.07,
+        -0.46,
+        0.0
+      ],
+      "bbox_max": [
+        1.07,
+        0.46,
+        0.82
+      ],
+      "dimensions_m": [
+        2.14,
+        0.92,
+        0.82
+      ],
+      "files": {
+        "sculta": "assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa.sculta",
+        "glb": "assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa.glb",
+        "blueprint_svg": "assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa_blueprint.svg",
+        "iso_png": "assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa_iso.png",
+        "quad_png": "assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa_quad.png"
+      },
+      "glb_bytes": 1807392,
+      "pack_id": "core",
+      "collection": "apartment",
+      "urls": {
+        "sculta": "../assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa.sculta",
+        "glb": "../assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa.glb",
+        "blueprint_svg": "../assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa_blueprint.svg",
+        "iso_png": "../assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa_iso.png",
+        "quad_png": "../assets/interiors/apartment/chesterfield_noir_sofa/chesterfield_noir_sofa_quad.png"
+      }
+    },
+    {
+      "slug": "bodega_glass_cooler",
+      "group": "interiors/bodega",
+      "title": "Two-Door Lightning Beverage Cooler",
+      "category": "bodega",
+      "summary": "A backlit marquee tops a double glazed cooler with chrome pulls, six priced wire decks, crown-capped soda, tall cans and a louvred compressor bay.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 1237,
+      "vertex_count": 82956,
+      "face_count": 99593,
+      "bbox_min": [
+        -0.6976,
+        -0.453,
+        0.0
+      ],
+      "bbox_max": [
+        0.6976,
+        0.36,
+        2.062
+      ],
+      "dimensions_m": [
+        1.3952,
+        0.813,
+        2.062
+      ],
+      "files": {
+        "sculta": "assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler.sculta",
+        "glb": "assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler.glb",
+        "blueprint_svg": "assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler_blueprint.svg",
+        "iso_png": "assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler_iso.png",
+        "quad_png": "assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler_quad.png"
+      },
+      "glb_bytes": 1762744,
+      "pack_id": "core",
+      "collection": "bodega",
+      "urls": {
+        "sculta": "../assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler.sculta",
+        "glb": "../assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler.glb",
+        "blueprint_svg": "../assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler_blueprint.svg",
+        "iso_png": "../assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler_iso.png",
+        "quad_png": "../assets/interiors/bodega/bodega_glass_cooler/bodega_glass_cooler_quad.png"
+      }
+    },
+    {
+      "slug": "chrome_swivel_stool",
+      "group": "interiors/diner",
+      "title": "Chrome Swivel Diner Counter Stool",
+      "category": "diner",
+      "summary": "A stitched crimson swivel stool pairs a double ivory welt with a fluted chrome column and two braced foot rails.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "radial",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 24,
+      "vertex_count": 22588,
+      "face_count": 23628,
+      "bbox_min": [
+        -0.21,
+        -0.21,
+        0.0
+      ],
+      "bbox_max": [
+        0.21,
+        0.21,
+        0.76
+      ],
+      "dimensions_m": [
+        0.42,
+        0.42,
+        0.76
+      ],
+      "files": {
+        "sculta": "assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool.sculta",
+        "glb": "assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool.glb",
+        "blueprint_svg": "assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool_blueprint.svg",
+        "iso_png": "assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool_iso.png",
+        "quad_png": "assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool_quad.png"
+      },
+      "glb_bytes": 1984332,
+      "pack_id": "core",
+      "collection": "diner",
+      "urls": {
+        "sculta": "../assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool.sculta",
+        "glb": "../assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool.glb",
+        "blueprint_svg": "../assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool_blueprint.svg",
+        "iso_png": "../assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool_iso.png",
+        "quad_png": "../assets/interiors/diner/chrome_swivel_stool/chrome_swivel_stool_quad.png"
+      }
+    },
+    {
+      "slug": "diner_pie_display",
+      "group": "interiors/diner",
+      "title": "Chrome & Glass Diner Pie Display Pedestal",
+      "category": "diner",
+      "summary": "A faceted glass knob crowns a clear bell over a hand-crimped lattice cherry pie and a separated slice on porcelain.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "bevel",
+        "extrude2d",
+        "cut",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 31,
+      "vertex_count": 31350,
+      "face_count": 31456,
+      "bbox_min": [
+        -0.19,
+        -0.19,
+        0.0
+      ],
+      "bbox_max": [
+        0.19,
+        0.19,
+        0.46
+      ],
+      "dimensions_m": [
+        0.38,
+        0.38,
+        0.46
+      ],
+      "files": {
+        "sculta": "assets/interiors/diner/diner_pie_display/diner_pie_display.sculta",
+        "glb": "assets/interiors/diner/diner_pie_display/diner_pie_display.glb",
+        "blueprint_svg": "assets/interiors/diner/diner_pie_display/diner_pie_display_blueprint.svg",
+        "iso_png": "assets/interiors/diner/diner_pie_display/diner_pie_display_iso.png",
+        "quad_png": "assets/interiors/diner/diner_pie_display/diner_pie_display_quad.png"
+      },
+      "glb_bytes": 3915492,
+      "pack_id": "core",
+      "collection": "diner",
+      "urls": {
+        "sculta": "../assets/interiors/diner/diner_pie_display/diner_pie_display.sculta",
+        "glb": "../assets/interiors/diner/diner_pie_display/diner_pie_display.glb",
+        "blueprint_svg": "../assets/interiors/diner/diner_pie_display/diner_pie_display_blueprint.svg",
+        "iso_png": "../assets/interiors/diner/diner_pie_display/diner_pie_display_iso.png",
+        "quad_png": "../assets/interiors/diner/diner_pie_display/diner_pie_display_quad.png"
+      }
+    },
+    {
+      "slug": "diner_tufted_booth",
+      "group": "interiors/diner",
+      "title": "Classic NYC Diner Booth & Chrome Table",
+      "category": "diner",
+      "summary": "Facing crimson channel backs frame an ivory Formica table with bright ribbed edging and a full condiment service.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "text3d",
+        "radial",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 52,
+      "vertex_count": 24578,
+      "face_count": 24665,
+      "bbox_min": [
+        -0.98,
+        -0.66,
+        0.0
+      ],
+      "bbox_max": [
+        0.98,
+        0.66,
+        1.02
+      ],
+      "dimensions_m": [
+        1.96,
+        1.32,
+        1.02
+      ],
+      "files": {
+        "sculta": "assets/interiors/diner/diner_tufted_booth/diner_tufted_booth.sculta",
+        "glb": "assets/interiors/diner/diner_tufted_booth/diner_tufted_booth.glb",
+        "blueprint_svg": "assets/interiors/diner/diner_tufted_booth/diner_tufted_booth_blueprint.svg",
+        "iso_png": "assets/interiors/diner/diner_tufted_booth/diner_tufted_booth_iso.png",
+        "quad_png": "assets/interiors/diner/diner_tufted_booth/diner_tufted_booth_quad.png"
+      },
+      "glb_bytes": 5362168,
+      "pack_id": "core",
+      "collection": "diner",
+      "urls": {
+        "sculta": "../assets/interiors/diner/diner_tufted_booth/diner_tufted_booth.sculta",
+        "glb": "../assets/interiors/diner/diner_tufted_booth/diner_tufted_booth.glb",
+        "blueprint_svg": "../assets/interiors/diner/diner_tufted_booth/diner_tufted_booth_blueprint.svg",
+        "iso_png": "../assets/interiors/diner/diner_tufted_booth/diner_tufted_booth_iso.png",
+        "quad_png": "../assets/interiors/diner/diner_tufted_booth/diner_tufted_booth_quad.png"
+      }
+    },
+    {
+      "slug": "executive_oak_desk",
+      "group": "interiors/office",
+      "title": "Detective Executive Oak Partner Desk",
+      "category": "office",
+      "summary": "A double-pedestal oak desk with seven brass-handled drawers, a gilt-tooled leather writing surface and a cast investigations plate.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "radial",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 66,
+      "vertex_count": 42404,
+      "face_count": 50722,
+      "bbox_min": [
+        -0.84,
+        -0.43,
+        0.0
+      ],
+      "bbox_max": [
+        0.84,
+        0.43,
+        0.86
+      ],
+      "dimensions_m": [
+        1.68,
+        0.86,
+        0.86
+      ],
+      "files": {
+        "sculta": "assets/interiors/office/executive_oak_desk/executive_oak_desk.sculta",
+        "glb": "assets/interiors/office/executive_oak_desk/executive_oak_desk.glb",
+        "blueprint_svg": "assets/interiors/office/executive_oak_desk/executive_oak_desk_blueprint.svg",
+        "iso_png": "assets/interiors/office/executive_oak_desk/executive_oak_desk_iso.png",
+        "quad_png": "assets/interiors/office/executive_oak_desk/executive_oak_desk_quad.png"
+      },
+      "glb_bytes": 8572548,
+      "pack_id": "core",
+      "collection": "office",
+      "urls": {
+        "sculta": "../assets/interiors/office/executive_oak_desk/executive_oak_desk.sculta",
+        "glb": "../assets/interiors/office/executive_oak_desk/executive_oak_desk.glb",
+        "blueprint_svg": "../assets/interiors/office/executive_oak_desk/executive_oak_desk_blueprint.svg",
+        "iso_png": "../assets/interiors/office/executive_oak_desk/executive_oak_desk_iso.png",
+        "quad_png": "../assets/interiors/office/executive_oak_desk/executive_oak_desk_quad.png"
+      }
+    },
+    {
+      "slug": "rolling_casefile_cart",
+      "group": "interiors/office",
+      "title": "Tubular Steel Rolling Case-File Cart",
+      "category": "office",
+      "summary": "A two-tier louvered steel cart on swivel casters carries indexed files, red-rope wallets and clothbound ledgers.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 76,
+      "vertex_count": 34016,
+      "face_count": 39786,
+      "bbox_min": [
+        -0.42,
+        -0.22,
+        0.0
+      ],
+      "bbox_max": [
+        0.42,
+        0.22,
+        0.88
+      ],
+      "dimensions_m": [
+        0.84,
+        0.44,
+        0.88
+      ],
+      "files": {
+        "sculta": "assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart.sculta",
+        "glb": "assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart.glb",
+        "blueprint_svg": "assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart_blueprint.svg",
+        "iso_png": "assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart_iso.png",
+        "quad_png": "assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart_quad.png"
+      },
+      "glb_bytes": 6187740,
+      "pack_id": "core",
+      "collection": "office",
+      "urls": {
+        "sculta": "../assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart.sculta",
+        "glb": "../assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart.glb",
+        "blueprint_svg": "../assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart_blueprint.svg",
+        "iso_png": "../assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart_iso.png",
+        "quad_png": "../assets/interiors/office/rolling_casefile_cart/rolling_casefile_cart_quad.png"
+      }
+    },
+    {
+      "slug": "swivel_banker_chair",
+      "group": "interiors/office",
+      "title": "Tufted Leather Swivel Banker Chair",
+      "category": "office",
+      "summary": "A deep oxblood button-tufted swivel chair with a brass screw lift and five arched walnut legs on paired casters.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "radial",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 42,
+      "vertex_count": 41444,
+      "face_count": 41835,
+      "bbox_min": [
+        -0.33,
+        -0.29,
+        0.0
+      ],
+      "bbox_max": [
+        0.33,
+        0.35,
+        1.02
+      ],
+      "dimensions_m": [
+        0.66,
+        0.64,
+        1.02
+      ],
+      "files": {
+        "sculta": "assets/interiors/office/swivel_banker_chair/swivel_banker_chair.sculta",
+        "glb": "assets/interiors/office/swivel_banker_chair/swivel_banker_chair.glb",
+        "blueprint_svg": "assets/interiors/office/swivel_banker_chair/swivel_banker_chair_blueprint.svg",
+        "iso_png": "assets/interiors/office/swivel_banker_chair/swivel_banker_chair_iso.png",
+        "quad_png": "assets/interiors/office/swivel_banker_chair/swivel_banker_chair_quad.png"
+      },
+      "glb_bytes": 4693168,
+      "pack_id": "core",
+      "collection": "office",
+      "urls": {
+        "sculta": "../assets/interiors/office/swivel_banker_chair/swivel_banker_chair.sculta",
+        "glb": "../assets/interiors/office/swivel_banker_chair/swivel_banker_chair.glb",
+        "blueprint_svg": "../assets/interiors/office/swivel_banker_chair/swivel_banker_chair_blueprint.svg",
+        "iso_png": "../assets/interiors/office/swivel_banker_chair/swivel_banker_chair_iso.png",
+        "quad_png": "../assets/interiors/office/swivel_banker_chair/swivel_banker_chair_quad.png"
+      }
+    },
+    {
+      "slug": "venetian_blind_window",
+      "group": "interiors/office",
+      "title": "Noir Slatted Venetian Blind Assembly",
+      "category": "office",
+      "summary": "A face-mounted Venetian blind with cambered slats, woven ladders, twin wood pulls and a brass tilt wand for the twin-sash wall.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 37,
+      "vertex_count": 18260,
+      "face_count": 16117,
+      "bbox_min": [
+        -0.62,
+        -0.06,
+        -0.0
+      ],
+      "bbox_max": [
+        0.62,
+        0.05,
+        1.95
+      ],
+      "dimensions_m": [
+        1.24,
+        0.11,
+        1.95
+      ],
+      "files": {
+        "sculta": "assets/interiors/office/venetian_blind_window/venetian_blind_window.sculta",
+        "glb": "assets/interiors/office/venetian_blind_window/venetian_blind_window.glb",
+        "blueprint_svg": "assets/interiors/office/venetian_blind_window/venetian_blind_window_blueprint.svg",
+        "iso_png": "assets/interiors/office/venetian_blind_window/venetian_blind_window_iso.png",
+        "quad_png": "assets/interiors/office/venetian_blind_window/venetian_blind_window_quad.png"
+      },
+      "glb_bytes": 3060124,
+      "pack_id": "core",
+      "collection": "office",
+      "urls": {
+        "sculta": "../assets/interiors/office/venetian_blind_window/venetian_blind_window.sculta",
+        "glb": "../assets/interiors/office/venetian_blind_window/venetian_blind_window.glb",
+        "blueprint_svg": "../assets/interiors/office/venetian_blind_window/venetian_blind_window_blueprint.svg",
+        "iso_png": "../assets/interiors/office/venetian_blind_window/venetian_blind_window_iso.png",
+        "quad_png": "../assets/interiors/office/venetian_blind_window/venetian_blind_window_quad.png"
+      }
+    },
+    {
+      "slug": "interrogation_steel_table",
+      "group": "interiors/precinct",
+      "title": "Interview Room 2 • Anchored Steel Table",
+      "category": "precinct",
+      "summary": "A brushed steel interview table with four welded floor flanges, a hinged restraint ring and a serialized precinct plate.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 165,
+      "vertex_count": 19996,
+      "face_count": 23858,
+      "bbox_min": [
+        -0.74,
+        -0.4,
+        0.0
+      ],
+      "bbox_max": [
+        0.74,
+        0.4,
+        0.833
+      ],
+      "dimensions_m": [
+        1.48,
+        0.8,
+        0.833
+      ],
+      "files": {
+        "sculta": "assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table.sculta",
+        "glb": "assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table.glb",
+        "blueprint_svg": "assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table_blueprint.svg",
+        "iso_png": "assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table_iso.png",
+        "quad_png": "assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table_quad.png"
+      },
+      "glb_bytes": 1498636,
+      "pack_id": "core",
+      "collection": "precinct",
+      "urls": {
+        "sculta": "../assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table.sculta",
+        "glb": "../assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table.glb",
+        "blueprint_svg": "../assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table_blueprint.svg",
+        "iso_png": "../assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table_iso.png",
+        "quad_png": "../assets/interiors/precinct/interrogation_steel_table/interrogation_steel_table_quad.png"
+      }
+    },
+    {
+      "slug": "precinct_cork_evidence_board",
+      "group": "interiors/precinct",
+      "title": "Detective Bureau • Cork Case Board",
+      "category": "precinct",
+      "summary": "An oak detective board on cleats with a dock map, two portraits, a pier print, pinned reports and a red thread trail.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 343,
+      "vertex_count": 13730,
+      "face_count": 17894,
+      "bbox_min": [
+        -0.9,
+        -0.1155,
+        0.0
+      ],
+      "bbox_max": [
+        0.9,
+        0.06,
+        1.15
+      ],
+      "dimensions_m": [
+        1.8,
+        0.1755,
+        1.15
+      ],
+      "files": {
+        "sculta": "assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board.sculta",
+        "glb": "assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board.glb",
+        "blueprint_svg": "assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board_blueprint.svg",
+        "iso_png": "assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board_iso.png",
+        "quad_png": "assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board_quad.png"
+      },
+      "glb_bytes": 2359996,
+      "pack_id": "core",
+      "collection": "precinct",
+      "urls": {
+        "sculta": "../assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board.sculta",
+        "glb": "../assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board.glb",
+        "blueprint_svg": "../assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board_blueprint.svg",
+        "iso_png": "../assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board_iso.png",
+        "quad_png": "../assets/interiors/precinct/precinct_cork_evidence_board/precinct_cork_evidence_board_quad.png"
+      }
+    },
+    {
+      "slug": "precinct_evidence_locker",
+      "group": "interiors/precinct",
+      "title": "Property Room • Six-Door Evidence Locker",
+      "category": "precinct",
+      "summary": "A six-compartment steel property bank with punched louvers, numbered enamel plates, recessed pulls and individual brass padlocks.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 287,
+      "vertex_count": 24708,
+      "face_count": 31630,
+      "bbox_min": [
+        -0.476,
+        -0.28445,
+        0.0
+      ],
+      "bbox_max": [
+        0.476,
+        0.2375,
+        1.9
+      ],
+      "dimensions_m": [
+        0.952,
+        0.52195,
+        1.9
+      ],
+      "files": {
+        "sculta": "assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker.sculta",
+        "glb": "assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker.glb",
+        "blueprint_svg": "assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker_blueprint.svg",
+        "iso_png": "assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker_iso.png",
+        "quad_png": "assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker_quad.png"
+      },
+      "glb_bytes": 1372260,
+      "pack_id": "core",
+      "collection": "precinct",
+      "urls": {
+        "sculta": "../assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker.sculta",
+        "glb": "../assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker.glb",
+        "blueprint_svg": "../assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker_blueprint.svg",
+        "iso_png": "../assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker_iso.png",
+        "quad_png": "../assets/interiors/precinct/precinct_evidence_locker/precinct_evidence_locker_quad.png"
+      }
+    },
+    {
+      "slug": "precinct_holding_cell_bars",
+      "group": "interiors/precinct",
+      "title": "Cell 03 • Sliding Iron Partition",
+      "category": "precinct",
+      "summary": "A four-metre riveted iron partition with a sliding barred gate, exposed rollers, bronze lock and numbered transom.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 439,
+      "vertex_count": 29024,
+      "face_count": 34661,
+      "bbox_min": [
+        -2.0,
+        -0.31082,
+        0.0
+      ],
+      "bbox_max": [
+        2.0,
+        0.1185,
+        3.2
+      ],
+      "dimensions_m": [
+        4.0,
+        0.42932,
+        3.2
+      ],
+      "files": {
+        "sculta": "assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars.sculta",
+        "glb": "assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars.glb",
+        "blueprint_svg": "assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars_blueprint.svg",
+        "iso_png": "assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars_iso.png",
+        "quad_png": "assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars_quad.png"
+      },
+      "glb_bytes": 1202148,
+      "pack_id": "core",
+      "collection": "precinct",
+      "urls": {
+        "sculta": "../assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars.sculta",
+        "glb": "../assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars.glb",
+        "blueprint_svg": "../assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars_blueprint.svg",
+        "iso_png": "../assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars_iso.png",
+        "quad_png": "../assets/interiors/precinct/precinct_holding_cell_bars/precinct_holding_cell_bars_quad.png"
+      }
+    },
+    {
+      "slug": "bentwood_bistro_chair",
+      "group": "interiors/restaurant",
+      "title": "Steam-Bentwood Noir Cafe Chair",
+      "category": "restaurant",
+      "summary": "A dark walnut hoop and inner arch rise over an interwoven cane seat, splayed legs, brass ferrules and a steam-bent stretcher.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "radial",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 126,
+      "vertex_count": 32730,
+      "face_count": 32446,
+      "bbox_min": [
+        -0.22,
+        -0.22,
+        0.0
+      ],
+      "bbox_max": [
+        0.22,
+        0.26,
+        0.88
+      ],
+      "dimensions_m": [
+        0.44,
+        0.48,
+        0.88
+      ],
+      "files": {
+        "sculta": "assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair.sculta",
+        "glb": "assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair.glb",
+        "blueprint_svg": "assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair_blueprint.svg",
+        "iso_png": "assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair_iso.png",
+        "quad_png": "assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair_quad.png"
+      },
+      "glb_bytes": 3099772,
+      "pack_id": "core",
+      "collection": "restaurant",
+      "urls": {
+        "sculta": "../assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair.sculta",
+        "glb": "../assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair.glb",
+        "blueprint_svg": "../assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair_blueprint.svg",
+        "iso_png": "../assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair_iso.png",
+        "quad_png": "../assets/interiors/restaurant/bentwood_bistro_chair/bentwood_bistro_chair_quad.png"
+      }
+    },
+    {
+      "slug": "speakeasy_bar_back",
+      "group": "interiors/restaurant",
+      "title": "Speakeasy Walnut & Brass Bar Counter",
+      "category": "restaurant",
+      "summary": "A fluted walnut bar pairs a bullnose mahogany armrail and bracketed brass footrest with an illuminated gallery of spirits and crystal coupes.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 71,
+      "vertex_count": 16480,
+      "face_count": 21078,
+      "bbox_min": [
+        -1.2,
+        -0.38,
+        0.0
+      ],
+      "bbox_max": [
+        1.2,
+        0.38,
+        1.12
+      ],
+      "dimensions_m": [
+        2.4,
+        0.76,
+        1.12
+      ],
+      "files": {
+        "sculta": "assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back.sculta",
+        "glb": "assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back.glb",
+        "blueprint_svg": "assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back_blueprint.svg",
+        "iso_png": "assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back_iso.png",
+        "quad_png": "assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back_quad.png"
+      },
+      "glb_bytes": 4495664,
+      "pack_id": "core",
+      "collection": "restaurant",
+      "urls": {
+        "sculta": "../assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back.sculta",
+        "glb": "../assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back.glb",
+        "blueprint_svg": "../assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back_blueprint.svg",
+        "iso_png": "../assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back_iso.png",
+        "quad_png": "../assets/interiors/restaurant/speakeasy_bar_back/speakeasy_bar_back_quad.png"
+      }
+    },
+    {
+      "slug": "alley_trash_bag_cluster",
+      "group": "organic",
+      "title": "Alley Trash Bag Cluster",
+      "category": "organic",
+      "summary": "Five glossy black garbage bags slumped together with pinched red drawstring knots, beside a crushed corrugated cardboard box soaked by the rain.",
+      "source": "blender",
+      "features": [
+        "procedural_bmesh",
+        "sculpted_folds",
+        "contact_deformation",
+        "corrugated_board",
+        "pbr_nodes"
+      ],
+      "watertight": true,
+      "part_count": 4,
+      "vertex_count": 61947,
+      "face_count": 62584,
+      "dimensions_m": [
+        1.25,
+        0.8998,
+        0.78
+      ],
+      "glb_bytes": 11876520,
+      "files": {
+        "glb": "assets/organic/alley_trash_bag_cluster/alley_trash_bag_cluster.glb",
+        "iso_png": "assets/organic/alley_trash_bag_cluster/alley_trash_bag_cluster_iso.png",
+        "quad_png": "assets/organic/alley_trash_bag_cluster/alley_trash_bag_cluster_quad.png"
+      },
+      "pack_id": "core",
+      "collection": "organic",
+      "urls": {
+        "glb": "../assets/organic/alley_trash_bag_cluster/alley_trash_bag_cluster.glb",
+        "iso_png": "../assets/organic/alley_trash_bag_cluster/alley_trash_bag_cluster_iso.png",
+        "quad_png": "../assets/organic/alley_trash_bag_cluster/alley_trash_bag_cluster_quad.png"
+      }
+    },
+    {
+      "slug": "draped_trenchcoat_rack",
+      "group": "organic",
+      "title": "Draped Noir Trenchcoat Rack",
+      "category": "organic",
+      "summary": "Bentwood and brass coat stand with a belted wool detective trenchcoat hanging from its front hook in deep natural folds, and a pinched-crown fedora resting on top.",
+      "source": "blender",
+      "features": [
+        "procedural_bmesh",
+        "sculpted_cloth",
+        "vertex_color_pbr"
+      ],
+      "watertight": true,
+      "part_count": 5,
+      "vertex_count": 75946,
+      "face_count": 76354,
+      "dimensions_m": [
+        0.651,
+        0.683,
+        1.82
+      ],
+      "glb_bytes": 5353808,
+      "files": {
+        "glb": "assets/organic/draped_trenchcoat_rack/draped_trenchcoat_rack.glb",
+        "iso_png": "assets/organic/draped_trenchcoat_rack/draped_trenchcoat_rack_iso.png",
+        "quad_png": "assets/organic/draped_trenchcoat_rack/draped_trenchcoat_rack_quad.png"
+      },
+      "pack_id": "core",
+      "collection": "organic",
+      "urls": {
+        "glb": "../assets/organic/draped_trenchcoat_rack/draped_trenchcoat_rack.glb",
+        "iso_png": "../assets/organic/draped_trenchcoat_rack/draped_trenchcoat_rack_iso.png",
+        "quad_png": "../assets/organic/draped_trenchcoat_rack/draped_trenchcoat_rack_quad.png"
+      }
+    },
+    {
+      "slug": "interior_parlor_palm",
+      "group": "organic",
+      "title": "Interior Noir Parlor Palm",
+      "category": "organic",
+      "summary": "Fluted dark-emerald glazed floor pot with an aged brass collar and feet, holding fifteen arching parlor palm fronds.",
+      "source": "blender",
+      "features": [
+        "procedural_bmesh",
+        "branching",
+        "pbr_nodes"
+      ],
+      "watertight": true,
+      "part_count": 5,
+      "vertex_count": 26878,
+      "face_count": 28718,
+      "dimensions_m": [
+        0.7359,
+        0.7344,
+        1.38
+      ],
+      "glb_bytes": 8106108,
+      "files": {
+        "glb": "assets/organic/interior_parlor_palm/interior_parlor_palm.glb",
+        "iso_png": "assets/organic/interior_parlor_palm/interior_parlor_palm_iso.png",
+        "quad_png": "assets/organic/interior_parlor_palm/interior_parlor_palm_quad.png"
+      },
+      "pack_id": "core",
+      "collection": "organic",
+      "urls": {
+        "glb": "../assets/organic/interior_parlor_palm/interior_parlor_palm.glb",
+        "iso_png": "../assets/organic/interior_parlor_palm/interior_parlor_palm_iso.png",
+        "quad_png": "../assets/organic/interior_parlor_palm/interior_parlor_palm_quad.png"
+      }
+    },
+    {
+      "slug": "alley_steam_conduit",
+      "group": "street",
+      "title": "NYC Alley Steam Riser & Pressure Manifold",
+      "category": "street",
+      "summary": "A jacketed alley riser carries bolted flanges and a copper bypass with a red gate wheel and a luminous 200 PSI gauge.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "radial",
+        "extrude2d",
+        "cut",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 43,
+      "vertex_count": 14538,
+      "face_count": 17415,
+      "bbox_min": [
+        -0.43,
+        -0.24,
+        0.0
+      ],
+      "bbox_max": [
+        0.42,
+        0.24,
+        2.85
+      ],
+      "dimensions_m": [
+        0.85,
+        0.48,
+        2.85
+      ],
+      "files": {
+        "sculta": "assets/street/alley_steam_conduit/alley_steam_conduit.sculta",
+        "glb": "assets/street/alley_steam_conduit/alley_steam_conduit.glb",
+        "blueprint_svg": "assets/street/alley_steam_conduit/alley_steam_conduit_blueprint.svg",
+        "iso_png": "assets/street/alley_steam_conduit/alley_steam_conduit_iso.png",
+        "quad_png": "assets/street/alley_steam_conduit/alley_steam_conduit_quad.png"
+      },
+      "glb_bytes": 2309532,
+      "pack_id": "core",
+      "collection": "street",
+      "urls": {
+        "sculta": "../assets/street/alley_steam_conduit/alley_steam_conduit.sculta",
+        "glb": "../assets/street/alley_steam_conduit/alley_steam_conduit.glb",
+        "blueprint_svg": "../assets/street/alley_steam_conduit/alley_steam_conduit_blueprint.svg",
+        "iso_png": "../assets/street/alley_steam_conduit/alley_steam_conduit_iso.png",
+        "quad_png": "../assets/street/alley_steam_conduit/alley_steam_conduit_quad.png"
+      }
+    },
+    {
+      "slug": "diner_neon_marquee",
+      "group": "street",
+      "title": "Art-Deco 24HR Diner Neon Marquee",
+      "category": "street",
+      "summary": "A steaming neon cup crowns a double-sided midnight enamel diner blade with rolled stainless trim, stepped lacquer fins and wall-mounted flanged brackets.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "text3d",
+        "radial",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 36,
+      "vertex_count": 13996,
+      "face_count": 16017,
+      "bbox_min": [
+        -0.16,
+        -1.85,
+        0.0
+      ],
+      "bbox_max": [
+        0.16,
+        0.0,
+        1.15
+      ],
+      "dimensions_m": [
+        0.32,
+        1.85,
+        1.15
+      ],
+      "files": {
+        "sculta": "assets/street/diner_neon_marquee/diner_neon_marquee.sculta",
+        "glb": "assets/street/diner_neon_marquee/diner_neon_marquee.glb",
+        "blueprint_svg": "assets/street/diner_neon_marquee/diner_neon_marquee_blueprint.svg",
+        "iso_png": "assets/street/diner_neon_marquee/diner_neon_marquee_iso.png",
+        "quad_png": "assets/street/diner_neon_marquee/diner_neon_marquee_quad.png"
+      },
+      "glb_bytes": 3939504,
+      "pack_id": "core",
+      "collection": "street",
+      "urls": {
+        "sculta": "../assets/street/diner_neon_marquee/diner_neon_marquee.sculta",
+        "glb": "../assets/street/diner_neon_marquee/diner_neon_marquee.glb",
+        "blueprint_svg": "../assets/street/diner_neon_marquee/diner_neon_marquee_blueprint.svg",
+        "iso_png": "../assets/street/diner_neon_marquee/diner_neon_marquee_iso.png",
+        "quad_png": "../assets/street/diner_neon_marquee/diner_neon_marquee_quad.png"
+      }
+    },
+    {
+      "slug": "el_mezzanine_staircase",
+      "group": "street",
+      "title": "Uptown Mezzanine Stairs",
+      "category": "street",
+      "summary": "Covered street stairs to a 3.24 m mezzanine with oak treads, ribbed steel skirts, frosted sash windows and an Uptown entrance.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 421,
+      "vertex_count": 19358,
+      "face_count": 24874,
+      "bbox_min": [
+        -1.1805,
+        -0.20282,
+        0.0
+      ],
+      "bbox_max": [
+        1.1805,
+        5.488,
+        6.14946
+      ],
+      "dimensions_m": [
+        2.361,
+        5.69082,
+        6.14946
+      ],
+      "files": {
+        "sculta": "assets/street/el_mezzanine_staircase/el_mezzanine_staircase.sculta",
+        "glb": "assets/street/el_mezzanine_staircase/el_mezzanine_staircase.glb",
+        "blueprint_svg": "assets/street/el_mezzanine_staircase/el_mezzanine_staircase_blueprint.svg",
+        "iso_png": "assets/street/el_mezzanine_staircase/el_mezzanine_staircase_iso.png",
+        "quad_png": "assets/street/el_mezzanine_staircase/el_mezzanine_staircase_quad.png"
+      },
+      "glb_bytes": 647256,
+      "pack_id": "core",
+      "collection": "street",
+      "urls": {
+        "sculta": "../assets/street/el_mezzanine_staircase/el_mezzanine_staircase.sculta",
+        "glb": "../assets/street/el_mezzanine_staircase/el_mezzanine_staircase.glb",
+        "blueprint_svg": "../assets/street/el_mezzanine_staircase/el_mezzanine_staircase_blueprint.svg",
+        "iso_png": "../assets/street/el_mezzanine_staircase/el_mezzanine_staircase_iso.png",
+        "quad_png": "../assets/street/el_mezzanine_staircase/el_mezzanine_staircase_quad.png"
+      }
+    },
+    {
+      "slug": "el_platform_canopy_4m",
+      "group": "street",
+      "title": "Brooklyn El • 4 m Platform Canopy",
+      "category": "street",
+      "summary": "Four metres of plank platform with a riveted windscreen, cantilever roof trusses, corrugated rain hood and opal pendants.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 466,
+      "vertex_count": 24738,
+      "face_count": 29878,
+      "bbox_min": [
+        -2.0,
+        -1.44599,
+        0.0
+      ],
+      "bbox_max": [
+        2.0,
+        1.4425,
+        3.66179
+      ],
+      "dimensions_m": [
+        4.0,
+        2.88849,
+        3.66179
+      ],
+      "files": {
+        "sculta": "assets/street/el_platform_canopy_4m/el_platform_canopy_4m.sculta",
+        "glb": "assets/street/el_platform_canopy_4m/el_platform_canopy_4m.glb",
+        "blueprint_svg": "assets/street/el_platform_canopy_4m/el_platform_canopy_4m_blueprint.svg",
+        "iso_png": "assets/street/el_platform_canopy_4m/el_platform_canopy_4m_iso.png",
+        "quad_png": "assets/street/el_platform_canopy_4m/el_platform_canopy_4m_quad.png"
+      },
+      "glb_bytes": 846024,
+      "pack_id": "core",
+      "collection": "street",
+      "urls": {
+        "sculta": "../assets/street/el_platform_canopy_4m/el_platform_canopy_4m.sculta",
+        "glb": "../assets/street/el_platform_canopy_4m/el_platform_canopy_4m.glb",
+        "blueprint_svg": "../assets/street/el_platform_canopy_4m/el_platform_canopy_4m_blueprint.svg",
+        "iso_png": "../assets/street/el_platform_canopy_4m/el_platform_canopy_4m_iso.png",
+        "quad_png": "../assets/street/el_platform_canopy_4m/el_platform_canopy_4m_quad.png"
+      }
+    },
+    {
+      "slug": "el_station_sign_marquee",
+      "group": "street",
+      "title": "Broadway • J M Z Station Marquee",
+      "category": "street",
+      "summary": "White Broadway lettering and J, M, Z route medallions on green enamel with iron scrolls and twin gooseneck lamps.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 61,
+      "vertex_count": 9194,
+      "face_count": 11175,
+      "bbox_min": [
+        -1.335,
+        -0.901,
+        0.0
+      ],
+      "bbox_max": [
+        1.335,
+        0.0,
+        1.32962
+      ],
+      "dimensions_m": [
+        2.67,
+        0.901,
+        1.32962
+      ],
+      "files": {
+        "sculta": "assets/street/el_station_sign_marquee/el_station_sign_marquee.sculta",
+        "glb": "assets/street/el_station_sign_marquee/el_station_sign_marquee.glb",
+        "blueprint_svg": "assets/street/el_station_sign_marquee/el_station_sign_marquee_blueprint.svg",
+        "iso_png": "assets/street/el_station_sign_marquee/el_station_sign_marquee_iso.png",
+        "quad_png": "assets/street/el_station_sign_marquee/el_station_sign_marquee_quad.png"
+      },
+      "glb_bytes": 1130452,
+      "pack_id": "core",
+      "collection": "street",
+      "urls": {
+        "sculta": "../assets/street/el_station_sign_marquee/el_station_sign_marquee.sculta",
+        "glb": "../assets/street/el_station_sign_marquee/el_station_sign_marquee.glb",
+        "blueprint_svg": "../assets/street/el_station_sign_marquee/el_station_sign_marquee_blueprint.svg",
+        "iso_png": "../assets/street/el_station_sign_marquee/el_station_sign_marquee_iso.png",
+        "quad_png": "../assets/street/el_station_sign_marquee/el_station_sign_marquee_quad.png"
+      }
+    },
+    {
+      "slug": "el_underpass_light_fixture",
+      "group": "street",
+      "title": "Caged Sodium Underpass Light",
+      "category": "street",
+      "summary": "Cast sodium luminaire with prismatic amber glass, wire guard, junction box and a bolted cantilever I-beam.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 65,
+      "vertex_count": 5986,
+      "face_count": 6680,
+      "bbox_min": [
+        -0.216,
+        -0.834,
+        0.0
+      ],
+      "bbox_max": [
+        0.216,
+        0.0,
+        0.751
+      ],
+      "dimensions_m": [
+        0.432,
+        0.834,
+        0.751
+      ],
+      "files": {
+        "sculta": "assets/street/el_underpass_light_fixture/el_underpass_light_fixture.sculta",
+        "glb": "assets/street/el_underpass_light_fixture/el_underpass_light_fixture.glb",
+        "blueprint_svg": "assets/street/el_underpass_light_fixture/el_underpass_light_fixture_blueprint.svg",
+        "iso_png": "assets/street/el_underpass_light_fixture/el_underpass_light_fixture_iso.png",
+        "quad_png": "assets/street/el_underpass_light_fixture/el_underpass_light_fixture_quad.png"
+      },
+      "glb_bytes": 669260,
+      "pack_id": "core",
+      "collection": "street",
+      "urls": {
+        "sculta": "../assets/street/el_underpass_light_fixture/el_underpass_light_fixture.sculta",
+        "glb": "../assets/street/el_underpass_light_fixture/el_underpass_light_fixture.glb",
+        "blueprint_svg": "../assets/street/el_underpass_light_fixture/el_underpass_light_fixture_blueprint.svg",
+        "iso_png": "../assets/street/el_underpass_light_fixture/el_underpass_light_fixture_iso.png",
+        "quad_png": "../assets/street/el_underpass_light_fixture/el_underpass_light_fixture_quad.png"
+      }
+    },
+    {
+      "slug": "nyc_cast_iron_streetlamp",
+      "group": "street",
+      "title": "NYC Bishop’s Crook Streetlamp",
+      "category": "street",
+      "summary": "A fluted octagonal pedestal and scrollwork crook carry a warm opaline pendant in a six-wire bronze cage.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "extrude2d",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 67,
+      "vertex_count": 15314,
+      "face_count": 18222,
+      "bbox_min": [
+        -0.2079,
+        -0.2079,
+        0.0
+      ],
+      "bbox_max": [
+        1.098,
+        0.2079,
+        3.4052
+      ],
+      "dimensions_m": [
+        1.3059,
+        0.4157,
+        3.4052
+      ],
+      "files": {
+        "sculta": "assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp.sculta",
+        "glb": "assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp.glb",
+        "blueprint_svg": "assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp_blueprint.svg",
+        "iso_png": "assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp_iso.png",
+        "quad_png": "assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp_quad.png"
+      },
+      "glb_bytes": 2110196,
+      "pack_id": "core",
+      "collection": "street",
+      "urls": {
+        "sculta": "../assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp.sculta",
+        "glb": "../assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp.glb",
+        "blueprint_svg": "../assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp_blueprint.svg",
+        "iso_png": "../assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp_iso.png",
+        "quad_png": "../assets/street/nyc_cast_iron_streetlamp/nyc_cast_iron_streetlamp_quad.png"
+      }
+    },
+    {
+      "slug": "nyc_yellow_cab",
+      "group": "vehicles",
+      "title": "NYC Yellow Cab • 3H62",
+      "category": "vehicles",
+      "summary": "A checker-striped yellow car with a lighted TAXI roof sign, twin sealed beams, chrome bumpers and five-spoke wheels.",
+      "source": "sculta",
+      "features": [
+        "revolve",
+        "tube",
+        "bevel",
+        "text3d",
+        "radial",
+        "extrude2d",
+        "cut",
+        "grounded"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 327,
+      "vertex_count": 83518,
+      "face_count": 150883,
+      "bbox_min": [
+        -2.41,
+        -1.05,
+        0.0
+      ],
+      "bbox_max": [
+        2.41,
+        1.05,
+        1.6
+      ],
+      "dimensions_m": [
+        4.82,
+        2.1,
+        1.6
+      ],
+      "files": {
+        "sculta": "assets/vehicles/nyc_yellow_cab/nyc_yellow_cab.sculta",
+        "glb": "assets/vehicles/nyc_yellow_cab/nyc_yellow_cab.glb",
+        "blueprint_svg": "assets/vehicles/nyc_yellow_cab/nyc_yellow_cab_blueprint.svg",
+        "iso_png": "assets/vehicles/nyc_yellow_cab/nyc_yellow_cab_iso.png",
+        "quad_png": "assets/vehicles/nyc_yellow_cab/nyc_yellow_cab_quad.png"
+      },
+      "glb_bytes": 12466388,
+      "pack_id": "core",
+      "collection": "vehicles",
+      "urls": {
+        "sculta": "../assets/vehicles/nyc_yellow_cab/nyc_yellow_cab.sculta",
+        "glb": "../assets/vehicles/nyc_yellow_cab/nyc_yellow_cab.glb",
+        "blueprint_svg": "../assets/vehicles/nyc_yellow_cab/nyc_yellow_cab_blueprint.svg",
+        "iso_png": "../assets/vehicles/nyc_yellow_cab/nyc_yellow_cab_iso.png",
+        "quad_png": "../assets/vehicles/nyc_yellow_cab/nyc_yellow_cab_quad.png"
+      }
+    },
+    {
+      "slug": "noir_tape_recorder",
+      "title": "Detective Reel-to-Reel Wiretap Deck",
+      "category": "noir",
+      "summary": "Twin seven-inch reels feed a threaded tape path above warm analog meters, knurled controls and walnut side cheeks.",
+      "features": [
+        "revolve",
+        "sweep",
+        "tube",
+        "bevel",
+        "smooth_cut",
+        "text3d",
+        "radial",
+        "extrude2d",
+        "grounded",
+        "swing_clear"
+      ],
+      "watertight": true,
+      "non_manifold_edges": 0,
+      "boundary_edges": 0,
+      "part_count": 80,
+      "vertex_count": 64626,
+      "face_count": 72652,
+      "bbox_min": [
+        -0.23,
+        -0.17,
+        0.0
+      ],
+      "bbox_max": [
+        0.23,
+        0.17,
+        0.24
+      ],
+      "dimensions_m": [
+        0.46,
+        0.34,
+        0.24
+      ],
+      "files": {
+        "sculta": "assets/wave1_props/noir_tape_recorder/noir_tape_recorder.sculta",
+        "glb": "assets/wave1_props/noir_tape_recorder/noir_tape_recorder.glb",
+        "blueprint_svg": "assets/wave1_props/noir_tape_recorder/noir_tape_recorder_blueprint.svg",
+        "iso_png": "assets/wave1_props/noir_tape_recorder/noir_tape_recorder_iso.png",
+        "quad_png": "assets/wave1_props/noir_tape_recorder/noir_tape_recorder_quad.png"
+      },
+      "glb_bytes": 5443780,
+      "group": "wave1_props",
+      "source": "sculta",
+      "pack_id": "core",
+      "collection": "wave1_props",
+      "urls": {
+        "sculta": "../assets/wave1_props/noir_tape_recorder/noir_tape_recorder.sculta",
+        "glb": "../assets/wave1_props/noir_tape_recorder/noir_tape_recorder.glb",
+        "blueprint_svg": "../assets/wave1_props/noir_tape_recorder/noir_tape_recorder_blueprint.svg",
+        "iso_png": "../assets/wave1_props/noir_tape_recorder/noir_tape_recorder_iso.png",
+        "quad_png": "../assets/wave1_props/noir_tape_recorder/noir_tape_recorder_quad.png"
+      }
+    }
+  ],
+  "materials": [
+    {
+      "slug": "aged_brownstone",
+      "title": "Aged Brooklyn Brownstone",
+      "category": "exterior",
+      "summary": "Warm chocolate sandstone ashlar shows chipped bevels, fine sediment beds and mineral trails beneath a wash of soot.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/aged_brownstone/maps/aged_brownstone_albedo.png",
+        "ao": "materials/aged_brownstone/maps/aged_brownstone_ao.png",
+        "height": "materials/aged_brownstone/maps/aged_brownstone_height.png",
+        "metallic": "materials/aged_brownstone/maps/aged_brownstone_metallic.png",
+        "normal": "materials/aged_brownstone/maps/aged_brownstone_normal.png",
+        "roughness": "materials/aged_brownstone/maps/aged_brownstone_roughness.png"
+      },
+      "pat_file": "materials/aged_brownstone/aged_brownstone.pat",
+      "sheet_png": "materials/aged_brownstone/aged_brownstone_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/aged_brownstone",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/aged_brownstone/maps/aged_brownstone_albedo.png",
+          "ao": "../materials/aged_brownstone/maps/aged_brownstone_ao.png",
+          "height": "../materials/aged_brownstone/maps/aged_brownstone_height.png",
+          "metallic": "../materials/aged_brownstone/maps/aged_brownstone_metallic.png",
+          "normal": "../materials/aged_brownstone/maps/aged_brownstone_normal.png",
+          "roughness": "../materials/aged_brownstone/maps/aged_brownstone_roughness.png"
+        },
+        "sheet_png": "../materials/aged_brownstone/aged_brownstone_sheet.png",
+        "pat_file": "../materials/aged_brownstone/aged_brownstone.pat",
+        "export_json": "../materials/aged_brownstone/maps/export.json"
+      }
+    },
+    {
+      "slug": "alley_cobblestone_wet",
+      "title": "Rain-Slick Belgian Block",
+      "category": "exterior",
+      "summary": "Oil pools in worn granite hollows and rain darkens the sandy joints between uneven courses of Belgian block.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_albedo.png",
+        "ao": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_ao.png",
+        "height": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_height.png",
+        "metallic": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_metallic.png",
+        "normal": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_normal.png",
+        "roughness": "materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_roughness.png"
+      },
+      "pat_file": "materials/alley_cobblestone_wet/alley_cobblestone_wet.pat",
+      "sheet_png": "materials/alley_cobblestone_wet/alley_cobblestone_wet_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/alley_cobblestone_wet",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_albedo.png",
+          "ao": "../materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_ao.png",
+          "height": "../materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_height.png",
+          "metallic": "../materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_metallic.png",
+          "normal": "../materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_normal.png",
+          "roughness": "../materials/alley_cobblestone_wet/maps/alley_cobblestone_wet_roughness.png"
+        },
+        "sheet_png": "../materials/alley_cobblestone_wet/alley_cobblestone_wet_sheet.png",
+        "pat_file": "../materials/alley_cobblestone_wet/alley_cobblestone_wet.pat",
+        "export_json": "../materials/alley_cobblestone_wet/maps/export.json"
+      }
+    },
+    {
+      "slug": "apartment_peeling_paint",
+      "title": "Brooklyn Walk-Up Peeling Paint",
+      "category": "interior",
+      "summary": "Curled flakes of sage paint expose grey primer and worn plaster around old picture-hook repairs.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_albedo.png",
+        "ao": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_ao.png",
+        "height": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_height.png",
+        "metallic": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_metallic.png",
+        "normal": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_normal.png",
+        "roughness": "materials/apartment_peeling_paint/maps/apartment_peeling_paint_roughness.png"
+      },
+      "pat_file": "materials/apartment_peeling_paint/apartment_peeling_paint.pat",
+      "sheet_png": "materials/apartment_peeling_paint/apartment_peeling_paint_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/apartment_peeling_paint",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/apartment_peeling_paint/maps/apartment_peeling_paint_albedo.png",
+          "ao": "../materials/apartment_peeling_paint/maps/apartment_peeling_paint_ao.png",
+          "height": "../materials/apartment_peeling_paint/maps/apartment_peeling_paint_height.png",
+          "metallic": "../materials/apartment_peeling_paint/maps/apartment_peeling_paint_metallic.png",
+          "normal": "../materials/apartment_peeling_paint/maps/apartment_peeling_paint_normal.png",
+          "roughness": "../materials/apartment_peeling_paint/maps/apartment_peeling_paint_roughness.png"
+        },
+        "sheet_png": "../materials/apartment_peeling_paint/apartment_peeling_paint_sheet.png",
+        "pat_file": "../materials/apartment_peeling_paint/apartment_peeling_paint.pat",
+        "export_json": "../materials/apartment_peeling_paint/maps/export.json"
+      }
+    },
+    {
+      "slug": "brooklyn_noir_brick",
+      "title": "Brooklyn Noir Soot-Stained Brick",
+      "category": "exterior",
+      "summary": "Coal soot runs across deep red and burnt umber brick, with chalky salt bloom tracing the recessed, rain-dark lime joints.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_albedo.png",
+        "ao": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_ao.png",
+        "height": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_height.png",
+        "metallic": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_metallic.png",
+        "normal": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_normal.png",
+        "roughness": "materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_roughness.png"
+      },
+      "pat_file": "materials/brooklyn_noir_brick/brooklyn_noir_brick.pat",
+      "sheet_png": "materials/brooklyn_noir_brick/brooklyn_noir_brick_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/brooklyn_noir_brick",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_albedo.png",
+          "ao": "../materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_ao.png",
+          "height": "../materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_height.png",
+          "metallic": "../materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_metallic.png",
+          "normal": "../materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_normal.png",
+          "roughness": "../materials/brooklyn_noir_brick/maps/brooklyn_noir_brick_roughness.png"
+        },
+        "sheet_png": "../materials/brooklyn_noir_brick/brooklyn_noir_brick_sheet.png",
+        "pat_file": "../materials/brooklyn_noir_brick/brooklyn_noir_brick.pat",
+        "export_json": "../materials/brooklyn_noir_brick/maps/export.json"
+      }
+    },
+    {
+      "slug": "diner_checker_tile",
+      "title": "Late-Night Diner Checker Terrazzo Tile",
+      "category": "interior",
+      "summary": "Cream and charcoal terrazzo squares carry marble flecks, darkened grout and scuffs in the floor wax.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/diner_checker_tile/maps/diner_checker_tile_albedo.png",
+        "ao": "materials/diner_checker_tile/maps/diner_checker_tile_ao.png",
+        "height": "materials/diner_checker_tile/maps/diner_checker_tile_height.png",
+        "metallic": "materials/diner_checker_tile/maps/diner_checker_tile_metallic.png",
+        "normal": "materials/diner_checker_tile/maps/diner_checker_tile_normal.png",
+        "roughness": "materials/diner_checker_tile/maps/diner_checker_tile_roughness.png"
+      },
+      "pat_file": "materials/diner_checker_tile/diner_checker_tile.pat",
+      "sheet_png": "materials/diner_checker_tile/diner_checker_tile_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/diner_checker_tile",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/diner_checker_tile/maps/diner_checker_tile_albedo.png",
+          "ao": "../materials/diner_checker_tile/maps/diner_checker_tile_ao.png",
+          "height": "../materials/diner_checker_tile/maps/diner_checker_tile_height.png",
+          "metallic": "../materials/diner_checker_tile/maps/diner_checker_tile_metallic.png",
+          "normal": "../materials/diner_checker_tile/maps/diner_checker_tile_normal.png",
+          "roughness": "../materials/diner_checker_tile/maps/diner_checker_tile_roughness.png"
+        },
+        "sheet_png": "../materials/diner_checker_tile/diner_checker_tile_sheet.png",
+        "pat_file": "../materials/diner_checker_tile/diner_checker_tile.pat",
+        "export_json": "../materials/diner_checker_tile/maps/export.json"
+      }
+    },
+    {
+      "slug": "elevated_steel_rust",
+      "title": "Brooklyn El • Weathered Girder Steel",
+      "category": "exterior",
+      "summary": "Double-riveted forest-green splice plate with blistered paint, exposed steel, rust scales and vertical trails of rainwash.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/elevated_steel_rust/maps/elevated_steel_rust_albedo.png",
+        "ao": "materials/elevated_steel_rust/maps/elevated_steel_rust_ao.png",
+        "height": "materials/elevated_steel_rust/maps/elevated_steel_rust_height.png",
+        "metallic": "materials/elevated_steel_rust/maps/elevated_steel_rust_metallic.png",
+        "normal": "materials/elevated_steel_rust/maps/elevated_steel_rust_normal.png",
+        "roughness": "materials/elevated_steel_rust/maps/elevated_steel_rust_roughness.png"
+      },
+      "pat_file": "materials/elevated_steel_rust/elevated_steel_rust.pat",
+      "sheet_png": "materials/elevated_steel_rust/elevated_steel_rust_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/elevated_steel_rust",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/elevated_steel_rust/maps/elevated_steel_rust_albedo.png",
+          "ao": "../materials/elevated_steel_rust/maps/elevated_steel_rust_ao.png",
+          "height": "../materials/elevated_steel_rust/maps/elevated_steel_rust_height.png",
+          "metallic": "../materials/elevated_steel_rust/maps/elevated_steel_rust_metallic.png",
+          "normal": "../materials/elevated_steel_rust/maps/elevated_steel_rust_normal.png",
+          "roughness": "../materials/elevated_steel_rust/maps/elevated_steel_rust_roughness.png"
+        },
+        "sheet_png": "../materials/elevated_steel_rust/elevated_steel_rust_sheet.png",
+        "pat_file": "../materials/elevated_steel_rust/elevated_steel_rust.pat",
+        "export_json": "../materials/elevated_steel_rust/maps/export.json"
+      }
+    },
+    {
+      "slug": "office_aged_plaster",
+      "title": "Detective Office Aged Plaster",
+      "category": "interior",
+      "summary": "Nicotine warms the taupe skim coat, with fine settlement cracks and faint tide marks from a leaky ceiling.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/office_aged_plaster/maps/office_aged_plaster_albedo.png",
+        "ao": "materials/office_aged_plaster/maps/office_aged_plaster_ao.png",
+        "height": "materials/office_aged_plaster/maps/office_aged_plaster_height.png",
+        "metallic": "materials/office_aged_plaster/maps/office_aged_plaster_metallic.png",
+        "normal": "materials/office_aged_plaster/maps/office_aged_plaster_normal.png",
+        "roughness": "materials/office_aged_plaster/maps/office_aged_plaster_roughness.png"
+      },
+      "pat_file": "materials/office_aged_plaster/office_aged_plaster.pat",
+      "sheet_png": "materials/office_aged_plaster/office_aged_plaster_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/office_aged_plaster",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/office_aged_plaster/maps/office_aged_plaster_albedo.png",
+          "ao": "../materials/office_aged_plaster/maps/office_aged_plaster_ao.png",
+          "height": "../materials/office_aged_plaster/maps/office_aged_plaster_height.png",
+          "metallic": "../materials/office_aged_plaster/maps/office_aged_plaster_metallic.png",
+          "normal": "../materials/office_aged_plaster/maps/office_aged_plaster_normal.png",
+          "roughness": "../materials/office_aged_plaster/maps/office_aged_plaster_roughness.png"
+        },
+        "sheet_png": "../materials/office_aged_plaster/office_aged_plaster_sheet.png",
+        "pat_file": "../materials/office_aged_plaster/office_aged_plaster.pat",
+        "export_json": "../materials/office_aged_plaster/maps/export.json"
+      }
+    },
+    {
+      "slug": "oxidized_cast_iron",
+      "title": "Oxidized NYC Cast Iron",
+      "category": "exterior",
+      "summary": "Charcoal-green enamel lifts off pitted cast iron in flakes, exposing layered iron oxide and flecks of bare metal.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_albedo.png",
+        "ao": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_ao.png",
+        "height": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_height.png",
+        "metallic": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_metallic.png",
+        "normal": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_normal.png",
+        "roughness": "materials/oxidized_cast_iron/maps/oxidized_cast_iron_roughness.png"
+      },
+      "pat_file": "materials/oxidized_cast_iron/oxidized_cast_iron.pat",
+      "sheet_png": "materials/oxidized_cast_iron/oxidized_cast_iron_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/oxidized_cast_iron",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/oxidized_cast_iron/maps/oxidized_cast_iron_albedo.png",
+          "ao": "../materials/oxidized_cast_iron/maps/oxidized_cast_iron_ao.png",
+          "height": "../materials/oxidized_cast_iron/maps/oxidized_cast_iron_height.png",
+          "metallic": "../materials/oxidized_cast_iron/maps/oxidized_cast_iron_metallic.png",
+          "normal": "../materials/oxidized_cast_iron/maps/oxidized_cast_iron_normal.png",
+          "roughness": "../materials/oxidized_cast_iron/maps/oxidized_cast_iron_roughness.png"
+        },
+        "sheet_png": "../materials/oxidized_cast_iron/oxidized_cast_iron_sheet.png",
+        "pat_file": "../materials/oxidized_cast_iron/oxidized_cast_iron.pat",
+        "export_json": "../materials/oxidized_cast_iron/maps/export.json"
+      }
+    },
+    {
+      "slug": "precinct_concrete_grime",
+      "title": "Precinct Grimy Concrete",
+      "category": "interior",
+      "summary": "Damp soot streaks run from form ties and a chipped cold joint down to a band of cart and boot scuffs.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_albedo.png",
+        "ao": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_ao.png",
+        "height": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_height.png",
+        "metallic": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_metallic.png",
+        "normal": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_normal.png",
+        "roughness": "materials/precinct_concrete_grime/maps/precinct_concrete_grime_roughness.png"
+      },
+      "pat_file": "materials/precinct_concrete_grime/precinct_concrete_grime.pat",
+      "sheet_png": "materials/precinct_concrete_grime/precinct_concrete_grime_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/precinct_concrete_grime",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/precinct_concrete_grime/maps/precinct_concrete_grime_albedo.png",
+          "ao": "../materials/precinct_concrete_grime/maps/precinct_concrete_grime_ao.png",
+          "height": "../materials/precinct_concrete_grime/maps/precinct_concrete_grime_height.png",
+          "metallic": "../materials/precinct_concrete_grime/maps/precinct_concrete_grime_metallic.png",
+          "normal": "../materials/precinct_concrete_grime/maps/precinct_concrete_grime_normal.png",
+          "roughness": "../materials/precinct_concrete_grime/maps/precinct_concrete_grime_roughness.png"
+        },
+        "sheet_png": "../materials/precinct_concrete_grime/precinct_concrete_grime_sheet.png",
+        "pat_file": "../materials/precinct_concrete_grime/precinct_concrete_grime.pat",
+        "export_json": "../materials/precinct_concrete_grime/maps/export.json"
+      }
+    },
+    {
+      "slug": "precinct_wainscot_green",
+      "title": "Precinct Sage Beadboard",
+      "category": "interior",
+      "summary": "Chips and dents expose pine beneath sage oil paint. Boot scuffs and mop water stain the darker baseboard below the chair rail.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_albedo.png",
+        "ao": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_ao.png",
+        "height": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_height.png",
+        "metallic": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_metallic.png",
+        "normal": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_normal.png",
+        "roughness": "materials/precinct_wainscot_green/maps/precinct_wainscot_green_roughness.png"
+      },
+      "pat_file": "materials/precinct_wainscot_green/precinct_wainscot_green.pat",
+      "sheet_png": "materials/precinct_wainscot_green/precinct_wainscot_green_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/precinct_wainscot_green",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/precinct_wainscot_green/maps/precinct_wainscot_green_albedo.png",
+          "ao": "../materials/precinct_wainscot_green/maps/precinct_wainscot_green_ao.png",
+          "height": "../materials/precinct_wainscot_green/maps/precinct_wainscot_green_height.png",
+          "metallic": "../materials/precinct_wainscot_green/maps/precinct_wainscot_green_metallic.png",
+          "normal": "../materials/precinct_wainscot_green/maps/precinct_wainscot_green_normal.png",
+          "roughness": "../materials/precinct_wainscot_green/maps/precinct_wainscot_green_roughness.png"
+        },
+        "sheet_png": "../materials/precinct_wainscot_green/precinct_wainscot_green_sheet.png",
+        "pat_file": "../materials/precinct_wainscot_green/precinct_wainscot_green.pat",
+        "export_json": "../materials/precinct_wainscot_green/maps/export.json"
+      }
+    },
+    {
+      "slug": "rain_wet_asphalt",
+      "title": "Rain-Wet NYC Asphalt",
+      "category": "exterior",
+      "summary": "Two polished wheel paths cross cracked charcoal asphalt, where rain pools in ruts between exposed chips of stone.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_albedo.png",
+        "ao": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_ao.png",
+        "height": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_height.png",
+        "metallic": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_metallic.png",
+        "normal": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_normal.png",
+        "roughness": "materials/rain_wet_asphalt/maps/rain_wet_asphalt_roughness.png"
+      },
+      "pat_file": "materials/rain_wet_asphalt/rain_wet_asphalt.pat",
+      "sheet_png": "materials/rain_wet_asphalt/rain_wet_asphalt_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/rain_wet_asphalt",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/rain_wet_asphalt/maps/rain_wet_asphalt_albedo.png",
+          "ao": "../materials/rain_wet_asphalt/maps/rain_wet_asphalt_ao.png",
+          "height": "../materials/rain_wet_asphalt/maps/rain_wet_asphalt_height.png",
+          "metallic": "../materials/rain_wet_asphalt/maps/rain_wet_asphalt_metallic.png",
+          "normal": "../materials/rain_wet_asphalt/maps/rain_wet_asphalt_normal.png",
+          "roughness": "../materials/rain_wet_asphalt/maps/rain_wet_asphalt_roughness.png"
+        },
+        "sheet_png": "../materials/rain_wet_asphalt/rain_wet_asphalt_sheet.png",
+        "pat_file": "../materials/rain_wet_asphalt/rain_wet_asphalt.pat",
+        "export_json": "../materials/rain_wet_asphalt/maps/export.json"
+      }
+    },
+    {
+      "slug": "restaurant_wainscot_oak",
+      "title": "Speakeasy Dark Wainscot Oak",
+      "category": "interior",
+      "summary": "Walnut stain deepens the cathedral grain and recessed joints of upright oak boards under hand-rubbed satin varnish.",
+      "resolution": 1024,
+      "maps": {
+        "albedo": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_albedo.png",
+        "ao": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_ao.png",
+        "height": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_height.png",
+        "metallic": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_metallic.png",
+        "normal": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_normal.png",
+        "roughness": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_roughness.png"
+      },
+      "pat_file": "materials/restaurant_wainscot_oak/restaurant_wainscot_oak.pat",
+      "sheet_png": "materials/restaurant_wainscot_oak/restaurant_wainscot_oak_sheet.png",
+      "pack_id": "core",
+      "folder": "materials/restaurant_wainscot_oak",
+      "urls": {
+        "maps": {
+          "albedo": "../materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_albedo.png",
+          "ao": "../materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_ao.png",
+          "height": "../materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_height.png",
+          "metallic": "../materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_metallic.png",
+          "normal": "../materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_normal.png",
+          "roughness": "../materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_roughness.png"
+        },
+        "sheet_png": "../materials/restaurant_wainscot_oak/restaurant_wainscot_oak_sheet.png",
+        "pat_file": "../materials/restaurant_wainscot_oak/restaurant_wainscot_oak.pat",
+        "export_json": "../materials/restaurant_wainscot_oak/maps/export.json"
+      }
+    }
+  ],
+  "skyboxes": [
+    {
+      "slug": "arcane_aurora",
+      "title": "Arcane Aurora",
+      "pack_id": "core",
+      "url": "../assets/skyboxes/arcane_aurora.png",
+      "strength": 0.95
+    },
+    {
+      "slug": "blood_eclipse",
+      "title": "Blood Eclipse",
+      "pack_id": "core",
+      "url": "../assets/skyboxes/blood_eclipse.png",
+      "strength": 0.9
+    },
+    {
+      "slug": "golden_dusk",
+      "title": "Golden Dusk",
+      "pack_id": "core",
+      "url": "../assets/skyboxes/golden_dusk.png",
+      "strength": 1.15
+    },
+    {
+      "slug": "noir_night",
+      "title": "Noir Night",
+      "pack_id": "core",
+      "url": "../assets/skyboxes/noir_night.png",
+      "strength": 0.75
+    },
+    {
+      "slug": "overcast_day",
+      "title": "Overcast Day",
+      "pack_id": "core",
+      "url": "../assets/skyboxes/overcast_day.png",
+      "strength": 1.85
+    },
+    {
+      "slug": "sunny_day",
+      "title": "Sunny Day",
+      "pack_id": "core",
+      "url": "../assets/skyboxes/sunny_day.png",
+      "strength": 2.0
+    }
+  ],
+  "backdrops": [
+    {
+      "slug": "brooklyn_night",
+      "title": "Brooklyn Night",
+      "pack_id": "core",
+      "url": "../assets/backdrops/brooklyn_night.png"
+    },
+    {
+      "slug": "city_park_dusk",
+      "title": "City Park Dusk",
+      "pack_id": "core",
+      "url": "../assets/backdrops/city_park_dusk.png"
+    },
+    {
+      "slug": "midtown_rain",
+      "title": "Midtown Rain",
+      "pack_id": "core",
+      "url": "../assets/backdrops/midtown_rain.png"
+    },
+    {
+      "slug": "rural_upstate_fog",
+      "title": "Rural Upstate Fog",
+      "pack_id": "core",
+      "url": "../assets/backdrops/rural_upstate_fog.png"
+    },
+    {
+      "slug": "stormy_aurora_sky",
+      "title": "Stormy Aurora Sky",
+      "pack_id": "core",
+      "url": "../assets/backdrops/stormy_aurora_sky.png"
+    },
+    {
+      "slug": "waterfront_docks",
+      "title": "Waterfront Docks",
+      "pack_id": "core",
+      "url": "../assets/backdrops/waterfront_docks.png"
+    }
+  ],
+  "templates": [
+    {
+      "id": "empty",
+      "title": "Empty 8×8m",
+      "group": "Starter Sets",
+      "pack_id": "core",
+      "scene": {
+        "name": "empty_scene",
+        "shell": {
+          "width_m": 8,
+          "depth_m": 8,
+          "height_m": 3.2,
+          "open_front": true,
+          "outdoor": false,
+          "has_ceiling": true,
+          "extended_floor": false,
+          "walls": {
+            "back": true,
+            "left": true,
+            "right": true,
+            "front": false
+          },
+          "skybox": "mood_auto",
+          "backdrop": "none",
+          "backdrop_rot_deg": 0,
+          "backdrop_height_m": 0,
+          "backdrop_scale": 1,
+          "materials": {
+            "wall_interior": "office_aged_plaster",
+            "wall_exterior": "brooklyn_noir_brick",
+            "floor_main": "restaurant_wainscot_oak",
+            "ceiling_main": "office_aged_plaster",
+            "trim_wood": "native"
+          }
+        },
+        "lighting": {
+          "mood": "noir_night",
+          "exposure": 0.35,
+          "key_angle_deg": 240,
+          "key_elevation_deg": 38,
+          "key_color": null,
+          "key_strength": 1,
+          "fill_softness": 0.45,
+          "haze": 0,
+          "hide_actors": false
+        },
+        "camera": {
+          "pos": [
+            2.8,
+            -2.9,
+            1.58
+          ],
+          "target": [
+            -0.4,
+            1.5,
+            1.06
+          ],
+          "lens_mm": 28,
+          "motion": "static"
+        },
+        "items": [],
+        "lights": []
+      }
+    },
+    {
+      "id": "office",
+      "title": "Detective Office",
+      "group": "Starter Sets",
+      "pack_id": "core",
+      "scene": {
+        "name": "office_scene",
+        "shell": {
+          "width_m": 8,
+          "depth_m": 8,
+          "height_m": 3.2,
+          "open_front": true,
+          "outdoor": false,
+          "has_ceiling": true,
+          "extended_floor": false,
+          "walls": {
+            "back": true,
+            "left": true,
+            "right": true,
+            "front": false
+          },
+          "skybox": "mood_auto",
+          "backdrop": "none",
+          "backdrop_rot_deg": 0,
+          "backdrop_height_m": 0,
+          "backdrop_scale": 1,
+          "materials": {
+            "wall_interior": "office_aged_plaster",
+            "wall_exterior": "brooklyn_noir_brick",
+            "floor_main": "restaurant_wainscot_oak",
+            "ceiling_main": "office_aged_plaster",
+            "trim_wood": "native"
+          }
+        },
+        "lighting": {
+          "mood": "noir_night",
+          "exposure": 0.35,
+          "key_angle_deg": 240,
+          "key_elevation_deg": 38,
+          "key_color": null,
+          "key_strength": 1,
+          "fill_softness": 0.45,
+          "haze": 0,
+          "hide_actors": false
+        },
+        "camera": {
+          "pos": [
+            2.8,
+            -2.9,
+            1.58
+          ],
+          "target": [
+            -0.4,
+            1.5,
+            1.06
+          ],
+          "lens_mm": 28,
+          "motion": "static"
+        },
+        "items": [
+          {
+            "id": "item_1",
+            "slug": "executive_oak_desk",
+            "pos": [
+              0.6,
+              1.2,
+              0
+            ],
+            "rot_z_deg": 200,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_2",
+            "slug": "swivel_banker_chair",
+            "pos": [
+              0.29,
+              2.05,
+              0
+            ],
+            "rot_z_deg": 20,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_3",
+            "slug": "noir_tape_recorder",
+            "pos": [
+              1.01,
+              1.24,
+              0.78
+            ],
+            "rot_z_deg": 20,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_4",
+            "slug": "rolling_casefile_cart",
+            "pos": [
+              -1.18,
+              1.85,
+              0
+            ],
+            "rot_z_deg": 35,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_5",
+            "slug": "venetian_blind_window",
+            "pos": [
+              -2.75,
+              3.95,
+              0.78
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_6",
+            "slug": "venetian_blind_window",
+            "pos": [
+              -1.15,
+              3.95,
+              0.78
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_7",
+            "slug": "brass_floor_lamp",
+            "pos": [
+              -2.35,
+              2.2,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_8",
+            "slug": "chesterfield_noir_sofa",
+            "pos": [
+              -3.28,
+              0,
+              0
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_9",
+            "slug": "interior_parlor_palm",
+            "pos": [
+              -3.32,
+              3.28,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_10",
+            "slug": "draped_trenchcoat_rack",
+            "pos": [
+              1.95,
+              3.37,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          }
+        ],
+        "lights": []
+      }
+    },
+    {
+      "id": "diner",
+      "title": "Late-Night Diner",
+      "group": "Starter Sets",
+      "pack_id": "core",
+      "scene": {
+        "name": "diner_scene",
+        "shell": {
+          "width_m": 8,
+          "depth_m": 8,
+          "height_m": 3.2,
+          "open_front": true,
+          "outdoor": false,
+          "has_ceiling": true,
+          "extended_floor": false,
+          "walls": {
+            "back": true,
+            "left": true,
+            "right": true,
+            "front": false
+          },
+          "skybox": "mood_auto",
+          "backdrop": "none",
+          "backdrop_rot_deg": 0,
+          "backdrop_height_m": 0,
+          "backdrop_scale": 1,
+          "materials": {
+            "wall_interior": "office_aged_plaster",
+            "wall_exterior": "brooklyn_noir_brick",
+            "floor_main": "diner_checker_tile",
+            "ceiling_main": "office_aged_plaster",
+            "trim_wood": "oxidized_cast_iron"
+          }
+        },
+        "lighting": {
+          "mood": "tungsten_interior",
+          "exposure": 0.35,
+          "key_angle_deg": 240,
+          "key_elevation_deg": 38,
+          "key_color": null,
+          "key_strength": 1,
+          "fill_softness": 0.45,
+          "haze": 0,
+          "hide_actors": false
+        },
+        "camera": {
+          "pos": [
+            2.8,
+            -2.9,
+            1.58
+          ],
+          "target": [
+            -0.4,
+            1.5,
+            1.06
+          ],
+          "lens_mm": 28,
+          "motion": "static"
+        },
+        "items": [
+          {
+            "id": "item_1",
+            "slug": "diner_tufted_booth",
+            "pos": [
+              -3.12,
+              2.75,
+              0
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_2",
+            "slug": "diner_tufted_booth",
+            "pos": [
+              -3.12,
+              0.65,
+              0
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_3",
+            "slug": "diner_tufted_booth",
+            "pos": [
+              -3.12,
+              -1.45,
+              0
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_4",
+            "slug": "diner_pie_display",
+            "pos": [
+              -3.15,
+              0.65,
+              0.752
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_5",
+            "slug": "speakeasy_bar_back",
+            "pos": [
+              0.2,
+              2.65,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_6",
+            "slug": "chrome_swivel_stool",
+            "pos": [
+              -0.6,
+              1.82,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_7",
+            "slug": "chrome_swivel_stool",
+            "pos": [
+              0.2,
+              1.82,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_8",
+            "slug": "chrome_swivel_stool",
+            "pos": [
+              1,
+              1.82,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_9",
+            "slug": "diner_neon_marquee",
+            "pos": [
+              1.1,
+              3.84,
+              1.6
+            ],
+            "rot_z_deg": -90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_10",
+            "slug": "bodega_glass_cooler",
+            "pos": [
+              2.54,
+              3.36,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          }
+        ],
+        "lights": []
+      }
+    },
+    {
+      "id": "alley",
+      "title": "Noir Back Alley",
+      "group": "Starter Sets",
+      "pack_id": "core",
+      "scene": {
+        "name": "alley_scene",
+        "shell": {
+          "width_m": 6,
+          "depth_m": 12,
+          "height_m": 7,
+          "open_front": true,
+          "outdoor": true,
+          "has_ceiling": false,
+          "extended_floor": true,
+          "walls": {
+            "back": false,
+            "left": true,
+            "right": true,
+            "front": false
+          },
+          "skybox": "noir_night",
+          "backdrop": "brooklyn_night",
+          "backdrop_rot_deg": 0,
+          "backdrop_height_m": 0,
+          "backdrop_scale": 1,
+          "materials": {
+            "wall_interior": "brooklyn_noir_brick",
+            "wall_exterior": "brooklyn_noir_brick",
+            "floor_main": "alley_cobblestone_wet",
+            "ceiling_main": "office_aged_plaster",
+            "trim_wood": "oxidized_cast_iron"
+          }
+        },
+        "lighting": {
+          "mood": "sodium_street",
+          "exposure": 0.35,
+          "key_angle_deg": 240,
+          "key_elevation_deg": 38,
+          "key_color": null,
+          "key_strength": 1,
+          "fill_softness": 0.45,
+          "haze": 0,
+          "hide_actors": false
+        },
+        "camera": {
+          "pos": [
+            0.7,
+            -4.65,
+            1.47
+          ],
+          "target": [
+            -0.4,
+            1.5,
+            1.06
+          ],
+          "lens_mm": 28,
+          "motion": "static"
+        },
+        "items": [
+          {
+            "id": "item_1",
+            "slug": "alley_chainlink_gate",
+            "pos": [
+              0,
+              5.67,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_2",
+            "slug": "alley_steel_dumpster",
+            "pos": [
+              -1.85,
+              1,
+              0
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_3",
+            "slug": "alley_trash_bag_cluster",
+            "pos": [
+              -1.6,
+              -0.9,
+              0
+            ],
+            "rot_z_deg": 18,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_4",
+            "slug": "alley_wooden_pallet_stack",
+            "pos": [
+              1.96,
+              0,
+              0
+            ],
+            "rot_z_deg": -12,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_5",
+            "slug": "alley_wall_steam_vent",
+            "pos": [
+              2.74,
+              2,
+              0.4
+            ],
+            "rot_z_deg": -90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_6",
+            "slug": "nyc_cast_iron_streetlamp",
+            "pos": [
+              1.86,
+              3.8,
+              0
+            ],
+            "rot_z_deg": 180,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_7",
+            "slug": "alley_steam_conduit",
+            "pos": [
+              -2.58,
+              3.74,
+              0
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          }
+        ],
+        "lights": []
+      }
+    },
+    {
+      "id": "el_underpass",
+      "title": "Brooklyn El Underpass",
+      "group": "Starter Sets",
+      "pack_id": "core",
+      "scene": {
+        "name": "el_underpass_scene",
+        "shell": {
+          "width_m": 14,
+          "depth_m": 12,
+          "height_m": 7,
+          "open_front": true,
+          "outdoor": true,
+          "has_ceiling": false,
+          "extended_floor": true,
+          "walls": {
+            "back": false,
+            "left": false,
+            "right": false,
+            "front": false
+          },
+          "skybox": "noir_night",
+          "backdrop": "brooklyn_night",
+          "backdrop_rot_deg": 0,
+          "backdrop_height_m": 0,
+          "backdrop_scale": 1,
+          "materials": {
+            "wall_interior": "brooklyn_noir_brick",
+            "wall_exterior": "brooklyn_noir_brick",
+            "floor_main": "rain_wet_asphalt",
+            "ceiling_main": "elevated_steel_rust",
+            "trim_wood": "elevated_steel_rust"
+          }
+        },
+        "lighting": {
+          "mood": "sodium_street",
+          "exposure": -0.55,
+          "key_angle_deg": 142,
+          "key_elevation_deg": 24,
+          "key_color": "#85c8ff",
+          "key_strength": 1,
+          "fill_softness": 0.23,
+          "haze": 0.09,
+          "hide_actors": false
+        },
+        "camera": {
+          "pos": [
+            0.25,
+            -6.96,
+            1.14
+          ],
+          "target": [
+            0.12,
+            1.5,
+            2.42
+          ],
+          "lens_mm": 21,
+          "motion": "static"
+        },
+        "items": [
+          {
+            "id": "item_1",
+            "slug": "nyc_yellow_cab",
+            "pos": [
+              -0.08,
+              0.85,
+              0
+            ],
+            "rot_z_deg": -78,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_2",
+            "slug": "nyc_cast_iron_streetlamp",
+            "pos": [
+              -2.9,
+              0.1,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_3",
+            "slug": "alley_trash_bag_cluster",
+            "pos": [
+              -2.48,
+              -1.06,
+              0
+            ],
+            "rot_z_deg": 18,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_4",
+            "slug": "el_steel_bent_column",
+            "pos": [
+              -2.2,
+              -2,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_5",
+            "slug": "el_steel_bent_column",
+            "pos": [
+              -2.2,
+              2,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_6",
+            "slug": "el_viaduct_span_4m",
+            "pos": [
+              -2.2,
+              -4,
+              4.4
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_7",
+            "slug": "el_viaduct_span_4m",
+            "pos": [
+              -2.2,
+              0,
+              4.4
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_8",
+            "slug": "el_viaduct_span_4m",
+            "pos": [
+              -2.2,
+              4,
+              4.4
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_9",
+            "slug": "el_underpass_light_fixture",
+            "pos": [
+              -1.02,
+              -2.285,
+              3.6
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_10",
+            "slug": "el_steel_bent_column",
+            "pos": [
+              2.2,
+              -2,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_11",
+            "slug": "el_steel_bent_column",
+            "pos": [
+              2.2,
+              2,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_12",
+            "slug": "el_viaduct_span_4m",
+            "pos": [
+              2.2,
+              -4,
+              4.4
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_13",
+            "slug": "el_viaduct_span_4m",
+            "pos": [
+              2.2,
+              0,
+              4.4
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_14",
+            "slug": "el_viaduct_span_4m",
+            "pos": [
+              2.2,
+              4,
+              4.4
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_15",
+            "slug": "el_underpass_light_fixture",
+            "pos": [
+              1.02,
+              -2.285,
+              3.6
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_16",
+            "slug": "el_mezzanine_staircase",
+            "pos": [
+              5.15,
+              -3.4,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_17",
+            "slug": "el_platform_canopy_4m",
+            "pos": [
+              5.15,
+              4,
+              2.98
+            ],
+            "rot_z_deg": -90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_18",
+            "slug": "el_steel_bent_column",
+            "pos": [
+              5.15,
+              2.64,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 0.6772727272727272,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_19",
+            "slug": "el_steel_bent_column",
+            "pos": [
+              5.15,
+              5.36,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 0.6772727272727272,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_20",
+            "slug": "el_station_sign_marquee",
+            "pos": [
+              0,
+              6,
+              2.6
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          }
+        ],
+        "lights": [
+          {
+            "id": "light_1",
+            "kind": "point",
+            "label": "Streetlamp",
+            "pos": [
+              -2.02,
+              0.1,
+              2.55
+            ],
+            "target": [
+              -2.02,
+              0.1,
+              0
+            ],
+            "color": "#ffb85f",
+            "watts": 185,
+            "radius": 0.16,
+            "spot_angle_deg": 55
+          },
+          {
+            "id": "light_2",
+            "kind": "spot",
+            "label": "Sodium pool",
+            "pos": [
+              1.02,
+              -2.9,
+              3.55
+            ],
+            "target": [
+              0.18,
+              -1.42,
+              0
+            ],
+            "color": "#ff9b40",
+            "watts": 460,
+            "radius": 0.18,
+            "spot_angle_deg": 74
+          },
+          {
+            "id": "light_3",
+            "kind": "point",
+            "label": "Sodium lantern",
+            "pos": [
+              -1.02,
+              -2.9,
+              3.5
+            ],
+            "target": [
+              -1.02,
+              -2.9,
+              0
+            ],
+            "color": "#ff9747",
+            "watts": 135,
+            "radius": 0.14,
+            "spot_angle_deg": 55
+          },
+          {
+            "id": "light_4",
+            "kind": "point",
+            "label": "Sodium lantern",
+            "pos": [
+              1.02,
+              -2.9,
+              3.5
+            ],
+            "target": [
+              1.02,
+              -2.9,
+              0
+            ],
+            "color": "#ff9747",
+            "watts": 135,
+            "radius": 0.14,
+            "spot_angle_deg": 55
+          }
+        ]
+      }
+    },
+    {
+      "id": "precinct",
+      "title": "Precinct Interrogation",
+      "group": "Starter Sets",
+      "pack_id": "core",
+      "scene": {
+        "name": "precinct_scene",
+        "shell": {
+          "width_m": 6,
+          "depth_m": 6,
+          "height_m": 3.2,
+          "open_front": true,
+          "outdoor": false,
+          "has_ceiling": true,
+          "extended_floor": false,
+          "walls": {
+            "back": true,
+            "left": true,
+            "right": true,
+            "front": false
+          },
+          "skybox": "mood_auto",
+          "backdrop": "none",
+          "backdrop_rot_deg": 0,
+          "backdrop_height_m": 0,
+          "backdrop_scale": 1,
+          "materials": {
+            "wall_interior": "precinct_wainscot_green",
+            "wall_exterior": "brooklyn_noir_brick",
+            "floor_main": "precinct_concrete_grime",
+            "ceiling_main": "office_aged_plaster",
+            "trim_wood": "oxidized_cast_iron"
+          }
+        },
+        "lighting": {
+          "mood": "rain_dusk",
+          "exposure": 0.35,
+          "key_angle_deg": 240,
+          "key_elevation_deg": 38,
+          "key_color": null,
+          "key_strength": 1,
+          "fill_softness": 0.45,
+          "haze": 0,
+          "hide_actors": false
+        },
+        "camera": {
+          "pos": [
+            2.22,
+            -2.63,
+            1.47
+          ],
+          "target": [
+            0,
+            0.58,
+            1.02
+          ],
+          "lens_mm": 28,
+          "motion": "static"
+        },
+        "items": [
+          {
+            "id": "item_1",
+            "slug": "interrogation_steel_table",
+            "pos": [
+              0,
+              0.52,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_2",
+            "slug": "noir_tape_recorder",
+            "pos": [
+              0.35,
+              0.53,
+              0.76
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_3",
+            "slug": "bentwood_bistro_chair",
+            "pos": [
+              0,
+              1.39,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_4",
+            "slug": "bentwood_bistro_chair",
+            "pos": [
+              -0.22,
+              -0.44,
+              0
+            ],
+            "rot_z_deg": 155,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_5",
+            "slug": "precinct_evidence_locker",
+            "pos": [
+              -2.28,
+              2.6,
+              0
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_6",
+            "slug": "precinct_cork_evidence_board",
+            "pos": [
+              -0.45,
+              2.94,
+              0.98
+            ],
+            "rot_z_deg": 0,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          },
+          {
+            "id": "item_7",
+            "slug": "precinct_holding_cell_bars",
+            "pos": [
+              -2.56,
+              -0.34,
+              0
+            ],
+            "rot_z_deg": 90,
+            "scale": 1,
+            "pose": "standing_idle",
+            "head_yaw_deg": 0,
+            "head_pitch_deg": 0
+          }
+        ],
+        "lights": []
+      }
+    }
+  ],
+  "stage": {
+    "blend_ready": false,
+    "renders": [
+      "stage/renders/preset_office.png",
+      "stage/renders/preset_apartment.png",
+      "stage/renders/preset_diner.png",
+      "stage/renders/preset_restaurant.png",
+      "stage/renders/preset_precinct.png",
+      "stage/renders/preset_alley.png",
+      "stage/renders/preset_el_underpass.png"
+    ],
+    "comparison_png": null,
+    "comparison_url": null,
+    "presets": [
+      {
+        "slug": "office",
+        "title": "Detective Office",
+        "pack_id": "core",
+        "materials": {
+          "wall_interior": "office_aged_plaster",
+          "wall_exterior": "brooklyn_noir_brick",
+          "floor_main": "restaurant_wainscot_oak",
+          "ceiling_main": "office_aged_plaster",
+          "trim_wood": null
+        },
+        "render_png": "stage/renders/preset_office.png",
+        "render_url": "../stage/renders/preset_office.png"
+      },
+      {
+        "slug": "apartment",
+        "title": "Brooklyn Apartment",
+        "pack_id": "core",
+        "materials": {
+          "wall_interior": "apartment_peeling_paint",
+          "wall_exterior": "aged_brownstone",
+          "floor_main": "restaurant_wainscot_oak",
+          "ceiling_main": "apartment_peeling_paint",
+          "trim_wood": null
+        },
+        "render_png": "stage/renders/preset_apartment.png",
+        "render_url": "../stage/renders/preset_apartment.png"
+      },
+      {
+        "slug": "diner",
+        "title": "Late-Night Diner",
+        "pack_id": "core",
+        "materials": {
+          "wall_interior": "office_aged_plaster",
+          "wall_exterior": "brooklyn_noir_brick",
+          "floor_main": "diner_checker_tile",
+          "ceiling_main": "office_aged_plaster",
+          "trim_wood": "oxidized_cast_iron"
+        },
+        "render_png": "stage/renders/preset_diner.png",
+        "render_url": "../stage/renders/preset_diner.png"
+      },
+      {
+        "slug": "restaurant",
+        "title": "Speakeasy Restaurant",
+        "pack_id": "core",
+        "materials": {
+          "wall_interior": "restaurant_wainscot_oak",
+          "wall_exterior": "aged_brownstone",
+          "floor_main": "restaurant_wainscot_oak",
+          "ceiling_main": "office_aged_plaster",
+          "trim_wood": "oxidized_cast_iron"
+        },
+        "render_png": "stage/renders/preset_restaurant.png",
+        "render_url": "../stage/renders/preset_restaurant.png"
+      },
+      {
+        "slug": "precinct",
+        "title": "NYPD Precinct Bullpen",
+        "pack_id": "core",
+        "materials": {
+          "wall_interior": "precinct_wainscot_green",
+          "wall_exterior": "brooklyn_noir_brick",
+          "floor_main": "precinct_concrete_grime",
+          "ceiling_main": "office_aged_plaster",
+          "trim_wood": "oxidized_cast_iron"
+        },
+        "render_png": "stage/renders/preset_precinct.png",
+        "render_url": "../stage/renders/preset_precinct.png"
+      },
+      {
+        "slug": "alley",
+        "title": "Noir Back Alley",
+        "pack_id": "core",
+        "materials": {
+          "wall_interior": "brooklyn_noir_brick",
+          "wall_exterior": "brooklyn_noir_brick",
+          "floor_main": "alley_cobblestone_wet",
+          "ceiling_main": "precinct_concrete_grime",
+          "trim_wood": "oxidized_cast_iron"
+        },
+        "render_png": "stage/renders/preset_alley.png",
+        "render_url": "../stage/renders/preset_alley.png"
+      },
+      {
+        "slug": "el_underpass",
+        "title": "Brooklyn El Underpass",
+        "pack_id": "core",
+        "materials": {
+          "wall_interior": "precinct_concrete_grime",
+          "wall_exterior": "brooklyn_noir_brick",
+          "floor_main": "rain_wet_asphalt",
+          "ceiling_main": "elevated_steel_rust",
+          "trim_wood": "elevated_steel_rust"
+        },
+        "render_png": "stage/renders/preset_el_underpass.png",
+        "render_url": "../stage/renders/preset_el_underpass.png"
+      }
+    ]
+  },
+  "voices": [
+    {
+      "id": "detective",
+      "label": "Lead Detective",
+      "env": "VEIL_VOICE_DETECTIVE",
+      "pack_id": "core"
+    },
+    {
+      "id": "witness",
+      "label": "Key Witness",
+      "env": "VEIL_VOICE_WITNESS",
+      "pack_id": "core"
+    },
+    {
+      "id": "narrator",
+      "label": "Noir Narrator",
+      "env": "VEIL_VOICE_NARRATOR",
+      "pack_id": "core"
+    }
+  ]
+}

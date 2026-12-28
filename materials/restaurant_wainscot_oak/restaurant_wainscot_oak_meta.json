@@ -1,0 +1,17 @@
+{
+  "slug": "restaurant_wainscot_oak",
+  "title": "Speakeasy Dark Wainscot Oak",
+  "category": "interior",
+  "summary": "Walnut stain deepens the cathedral grain and recessed joints of upright oak boards under hand-rubbed satin varnish.",
+  "resolution": 1024,
+  "pat_file": "materials/restaurant_wainscot_oak/restaurant_wainscot_oak.pat",
+  "sheet_png": "materials/restaurant_wainscot_oak/restaurant_wainscot_oak_sheet.png",
+  "maps": {
+    "albedo": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_albedo.png",
+    "ao": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_ao.png",
+    "height": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_height.png",
+    "metallic": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_metallic.png",
+    "normal": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_normal.png",
+    "roughness": "materials/restaurant_wainscot_oak/maps/restaurant_wainscot_oak_roughness.png"
+  }
+}
