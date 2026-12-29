@@ -45,6 +45,7 @@ from .providers.registry import ProviderRegistry
 from .settings import SettingsStore
 from .security import DOWNLOAD_TYPES, INLINE_TYPES, MissingTool, cli_text, integer, number, static_path, valid_request
 
+from . import pack_builder
 from .packs import PackRegistry, SLUG as PACK_SLUG
 from .projects import IMPORTS_DIR, ProjectError, plain_dir, projects
 from .dungeondraft import (
@@ -981,6 +982,23 @@ class StudioHandler(BaseHTTPRequestHandler):
             if target is None:
                 return self._send_error_json(404, "Not found")
             return self._serve_file(target, cache_control="private, no-cache")
+        if path == "/api/packs/export-candidates":
+            return self._send_json(200, pack_builder.list_export_candidates())
+        if path == "/api/packs/download-zip":
+            tokens = qs.get("token", [])
+            result = pack_builder.resolve_export_zip(tokens[0]) if len(tokens) == 1 else None
+            if result is None:
+                return self._send_error_json(404, "Unknown or expired export")
+            data, filename = result
+            self.send_response(200)
+            self.send_header("Content-Type", "application/zip")
+            self.send_header("Content-Disposition", f'attachment; filename="{filename}"')
+            self.send_header("Content-Length", str(len(data)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            if self.command != "HEAD":
+                self.wfile.write(data)
+            return
         if path == "/api/packs":
             return self._send_json(200, {"ok": True, "packs": packs.list_packs()})
         if path == "/api/capabilities":
@@ -1205,6 +1223,8 @@ class StudioHandler(BaseHTTPRequestHandler):
             else:
                 store.delete_pose(body["id"])
             return self._send_json(200, {**result, "custom_poses": store.list_poses()})
+        if path == "/api/packs/build-zip":
+            return self._send_json(200, pack_builder.build_pack_zip(body))
         if path in ("/api/packs/add", "/api/packs/remove", "/api/packs/toggle"):
             result = packs.change(path.split("/")[-1], body)
             self._remember()

@@ -3,7 +3,7 @@ import { GLTFLoader } from './vendor/loaders/GLTFLoader.js'
 import { OrbitControls } from './vendor/controls/OrbitControls.js'
 import { RoomEnvironment } from './vendor/environments/RoomEnvironment.js'
 import {
-  cleanGrips, cleanRotations, cloneActor, poses, setItemPose,
+  cleanGrips, cleanRotations, cloneActor, poses, setItemPose, withoutLimbs,
 } from './poses.js'
 import { createPoseGizmo, createPosePanel } from './pose_gizmo.js'
 import {
@@ -97,6 +97,36 @@ export function cleanBattlemap(value) {
   return map
 }
 
+// ---- Top-down battlemap camera ----
+const shotAspect = 1.5 // Render Shot is always 3:2.
+const squareSize = 1.5 // One 5 ft grid square, in metres.
+const spanLimits = [1, 100], topdownHeights = [4, 80]
+const battlecamFlags = ['hide_ceiling', 'grid_overlay']
+/** The narrowest 3:2 view that shows the whole floor, in half-metre steps. */
+export const roomSpan = ({ width_m: w, depth_m: d }) =>
+  THREE.MathUtils.clamp(Math.ceil(2 * Math.max(w, d * shotAspect)) / 2, 2, spanLimits[1])
+/** Drop unusable top-down fields. A top-down camera gets all of them, and other cameras stay as they are. */
+export function cleanBattlecam(camera, shell) {
+  if (!isRecord(camera)) return
+  if ('mode' in camera && !['perspective', 'topdown'].includes(camera.mode)) delete camera.mode
+  for (const [key, limits] of [['ortho_scale', spanLimits], ['topdown_height', topdownHeights]]) {
+    if (!(key in camera)) continue
+    if (Number.isFinite(camera[key])) camera[key] = round(THREE.MathUtils.clamp(camera[key], ...limits))
+    else delete camera[key]
+  }
+  for (const key of battlecamFlags) if (key in camera && typeof camera[key] !== 'boolean') delete camera[key]
+  if (camera.mode !== 'topdown') return
+  camera.ortho_scale ??= roomSpan(shell)
+  camera.hide_ceiling ??= true
+  camera.grid_overlay ??= false
+  camera.topdown_height ??= THREE.MathUtils.clamp(round(shell.height_m + 4), 14, topdownHeights[1])
+}
+/** Grid squares across and down the rendered picture. */
+export function gridReadout(span) {
+  const count = metres => String(Math.round(metres / squareSize * 10) / 10)
+  return `${count(span)} × ${count(span / shotAspect)} squares @ 1.5m (5 ft)`
+}
+
 /** Build a complete scene from a template, using only what the catalog has. */
 export function starter(key, manifest) {
   const template = templatesFor(manifest).find(t => t.id === key) ?? fallbackTemplates[0]
@@ -133,7 +163,7 @@ export function starter(key, manifest) {
   }
 }
 
-function createView({ $, assets, packs, imageUrl, select, move, lift, spin, message, showRig, poseTools }) {
+function createView({ $, assets, packs, imageUrl, select, move, lift, spin, message, showRig, poseTools, zoomSpan }) {
   const canvas = $('canvas')
   const panel = canvas.closest('[role=tabpanel]')
   const defaultHint = $('hint').textContent
@@ -150,6 +180,9 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
   pmrem.dispose()
   room.dispose()
   const camera = new THREE.PerspectiveCamera(42, 1, 0.01, 2000)
+  // The battlemap view: north up, straight down on the room centre, exactly as Blender frames it.
+  const overhead = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.01, 2000)
+  overhead.up.set(0, 0, -1)
   const orbit = new OrbitControls(camera, canvas)
   orbit.minDistance = 0.15
   orbit.maxDistance = 300
@@ -182,6 +215,12 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
   const skyboxTextures = new Map()
   const nodes = new Map()
   let pendingFrame, grid, spec, selected, shot = false, drag, gesture = 0, backdropMesh, skyboxMesh
+  let ceiling = null, squares = null, glide = null
+  const topdown = () => spec?.camera.mode === 'topdown'
+  const activeCamera = () => topdown() && !glide ? overhead : camera
+  const restHint = () => topdown()
+    ? 'Battlemap view · Drag to move · Shift + drag to raise or lower · Alt + drag or Q / E to turn · Scroll to change the span'
+    : defaultHint
 
   // Cached vertical alpha gradient (opaque 0..80%, softly feathered to 0% at top) so backdrops blend into the 360° skybox.
   const featherCanvas = document.createElement('canvas')
@@ -196,10 +235,11 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
   fctx.fillRect(0, 0, 4, 256)
   const featherAlpha = new THREE.CanvasTexture(featherCanvas)
   const poser = createPoseGizmo({
-    world, camera, canvas, orbit, draw,
+    world, getCamera: activeCamera, canvas, orbit, draw,
     onPick: poseTools.pick, onRotate: poseTools.rotate, onRelease: poseTools.release,
+    onPickLimb: poseTools.pickLimb, onSolve: poseTools.solve,
   })
-  let posing = false, joint = null
+  let posing = false, joint = null, limb = null
   let mapMesh = null, mapUrl = null
   const materials = Object.fromEntries(Object.keys(slots).map(slot => [slot, new THREE.MeshStandardMaterial()]))
 
@@ -207,12 +247,14 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     if (panel.hidden) return
     const model = nodes.get(selected)
     const actor = posing && !shot && model?.visible ? model.actor : null
-    poser.update(actor ?? null, joint, model?.userData.item.bone_rotations)
+    poser.update(actor ?? null, joint, model?.userData.item.bone_rotations, limb)
     outline.visible = !!model?.visible && !!model.children.length && !shot && !actor
     if (outline.visible) outline.box.setFromObject(model)
     if (mapMesh) mapMesh.visible = !shot || spec.battlemap?.show_in_render !== false
-    if (grid) grid.visible = !shot && $('grid').getAttribute('aria-pressed') === 'true'
-    renderer.render(world, camera)
+    const mapGrid = topdown() && !!spec.camera.grid_overlay
+    if (squares) squares.visible = mapGrid && !glide
+    if (grid) grid.visible = !shot && !mapGrid && $('grid').getAttribute('aria-pressed') === 'true'
+    renderer.render(world, activeCamera())
   }
   function draw() {
     if (pendingFrame || panel.hidden) return
@@ -226,25 +268,110 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
   function resize() {
     let { clientWidth: w, clientHeight: h } = canvas.parentElement
     if (!w || !h) return
-    if (shot) {
-      w = Math.min(w, h * 1.5)
-      h = w / 1.5
+    if (shot || topdown()) {
+      w = Math.min(w, h * shotAspect)
+      h = w / shotAspect
     }
     renderer.setSize(Math.floor(w), Math.floor(h))
     camera.aspect = w / h
     camera.fov = shot ? THREE.MathUtils.radToDeg(2 * Math.atan(12 / spec.camera.lens_mm)) : 42
     camera.updateProjectionMatrix()
+    if (topdown()) aimOverhead()
     // Resizing clears the canvas. Repaint now so opening a sidebar never flashes an empty stage.
     render()
   }
   new ResizeObserver(resize).observe(canvas.parentElement)
 
+  /** Fit the overhead camera, its ceiling and its grid to the scene. */
+  function aimOverhead() {
+    const { ortho_scale: span, topdown_height: height } = spec.camera
+    const halfW = span / 2, halfH = halfW / shotAspect
+    Object.assign(overhead, { left: -halfW, right: halfW, top: halfH, bottom: -halfH })
+    overhead.position.set(0, height, 0)
+    overhead.lookAt(0, 0, 0)
+    overhead.updateProjectionMatrix()
+    overhead.updateMatrixWorld()
+    if (squares?.userData.span === span) return
+    dropSquares()
+    // Foundry counts squares from the top left corner of the picture.
+    const lines = []
+    for (let x = -halfW; x <= halfW + 1e-6; x += squareSize) lines.push(x, 0.02, -halfH, x, 0.02, halfH)
+    for (let z = -halfH; z <= halfH + 1e-6; z += squareSize) lines.push(-halfW, 0.02, z, halfW, 0.02, z)
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3))
+    squares = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
+      color: 0xffffff, transparent: true, opacity: 0.45, depthTest: false, depthWrite: false, fog: false, toneMapped: false,
+    }))
+    squares.name = 'battlecam-grid'
+    squares.renderOrder = 5
+    squares.userData.span = span
+    world.add(squares)
+  }
+  function dropSquares() {
+    if (!squares) return
+    squares.geometry.dispose()
+    squares.material.dispose()
+    squares.removeFromParent()
+    squares = null
+  }
+  // The cutaway roof only has its underside. Seen from above it needs its top as well.
+  function syncCeiling() {
+    if (!ceiling) return
+    ceiling.visible = !topdown() || !spec.camera.hide_ceiling
+    ceiling.geometry.groups = ceiling.userData.groups.filter(group => topdown() || group.materialIndex === 3)
+  }
+
+  /** End a camera move at once, with the orbit camera back where the user left it. */
+  function settle() {
+    if (!glide) return
+    camera.position.copy(glide.position)
+    camera.quaternion.copy(glide.quaternion)
+    glide = null
+    orbit.enabled = !topdown()
+  }
+  /** Follow a change of camera mode, swinging between the orbit view and the overhead one. */
+  function switchCamera() {
+    settle()
+    poser.stop()
+    endDrag()
+    shot = false
+    for (const node of nodes.values()) if (node.gizmo) node.gizmo.visible = true
+    cursor.visible = false
+    $('shot').setAttribute('aria-pressed', false)
+    $('hint').textContent = restHint()
+    syncCeiling()
+    resize()
+    const down = topdown()
+    if (!down) dropSquares()
+    if (panel.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return draw()
+    const run = glide = { position: camera.position.clone(), quaternion: camera.quaternion.clone() }
+    orbit.enabled = false
+    // From this height the perspective camera sees the same stretch of floor.
+    const above = new THREE.Vector3(0, overhead.top / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)), 0)
+    const start = performance.now()
+    const step = () => {
+      if (glide !== run) return
+      const t = THREE.MathUtils.smoothstep((performance.now() - start) / 380, 0, 1)
+      const k = down ? t : 1 - t
+      camera.position.lerpVectors(run.position, above, k)
+      camera.quaternion.slerpQuaternions(run.quaternion, overhead.quaternion, k)
+      if (t === 1) settle()
+      render()
+      if (glide) requestAnimationFrame(step)
+    }
+    step()
+  }
+
   function frame(asShot = false) {
-    shot = asShot
+    settle()
+    // Overhead, the view already is the shot.
+    shot = asShot && !topdown()
+    orbit.enabled = !topdown()
     for (const node of nodes.values()) if (node.gizmo) node.gizmo.visible = !shot
     cursor.visible = false
-    $('hint').textContent = shot ? 'Shot preview · Orbit to reframe, then use the current view to save the camera' : defaultHint
+    $('hint').textContent = shot ? 'Shot preview · Orbit to reframe, then use the current view to save the camera' : restHint()
     $('shot').setAttribute('aria-pressed', shot)
+    syncCeiling()
     resize()
     if (shot) {
       camera.position.copy(toView(spec.camera.pos))
@@ -463,14 +590,16 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     for (const child of shell.children) child.geometry.dispose()
     grid?.material.dispose()
     shell.clear()
+    ceiling = null
     const { width_m: w, depth_m: d, height_m: h, has_ceiling, extended_floor, walls } = spec.shell
     const fw = extended_floor ? Math.max(w, 60) : w
     const fd = extended_floor ? Math.max(d, 60) : d
     box(0, 0, -0.06, fw, fd, 0.12, 'floor_main')
     if (has_ceiling) {
       // The cutaway roof is visible from below, just as in the Blender shot.
-      const ceiling = box(0, 0, h + 0.06, w, d, 0.12, 'ceiling_main')
-      ceiling.geometry.groups = ceiling.geometry.groups.filter(g => g.materialIndex === 3)
+      ceiling = box(0, 0, h + 0.06, w, d, 0.12, 'ceiling_main')
+      ceiling.userData.groups = ceiling.geometry.groups
+      syncCeiling()
     }
     const wallDefs = [[-1, 0, 1, 'left'], [1, 0, 0, 'right'], [0, 1, 5, 'back'], [0, -1, 4, 'front']]
     for (const [x, y, face, key] of wallDefs) {
@@ -663,7 +792,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     ray.setFromCamera(new THREE.Vector2(
       2 * (event.clientX - rect.left) / rect.width - 1,
       1 - 2 * (event.clientY - rect.top) / rect.height,
-    ), camera)
+    ), activeCamera())
     return ray.ray.intersectPlane(floor, new THREE.Vector3())
   }
   // Take ownership before OrbitControls only when the pointer hits a prop.
@@ -671,7 +800,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     floorPress = null
     // Commit a half-typed value before the selection moves, and free the keyboard shortcuts.
     if (isFormField(document.activeElement)) document.activeElement.blur()
-    if (e.button || !e.isPrimary || drag || shot) return
+    if (e.button || !e.isPrimary || drag || shot || glide) return
     if (posing && poser.press(e)) {
       e.stopImmediatePropagation()
       return
@@ -694,11 +823,12 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     canvas.setPointerCapture(e.pointerId)
     // Shift raises or lowers, Alt turns, a plain drag slides along the floor.
     const mode = e.shiftKey ? 'lift' : e.altKey && !item.kind ? 'spin' : 'move'
-    const reach = camera.position.distanceTo(root.position)
+    const across = topdown() ? overhead.top - overhead.bottom
+      : 2 * camera.position.distanceTo(root.position) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
     drag = {
       item, mode, pointer: e.pointerId, offset: root.position.clone().sub(hit), key: mode + ++gesture,
       x: e.clientX, y: e.clientY, height: item.pos[2], turn: item.rot_z_deg,
-      metres: 2 * reach * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / canvas.clientHeight,
+      metres: across / canvas.clientHeight,
     }
     canvas.dataset.drag = mode
     orbit.enabled = false
@@ -709,7 +839,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     const { width_m, depth_m } = spec.shell
     cursor.visible = !!hit && Math.abs(hit.x) <= width_m/2 && Math.abs(hit.z) <= depth_m/2
     if (cursor.visible) cursor.position.set(hit.x, 0.012, hit.z)
-    $('hint').textContent = cursor.visible ? 'Drop point set · Choose a prop, actor or light' : defaultHint
+    $('hint').textContent = cursor.visible ? 'Drop point set · Choose a prop, actor or light' : restHint()
     select(null)
   })
   canvas.addEventListener('pointermove', e => {
@@ -729,17 +859,24 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     drag = null
     delete canvas.dataset.drag
     floor.constant = 0
-    orbit.enabled = true
+    orbit.enabled = !topdown() && !glide
   }
   function release(e) {
     if (e.pointerId === drag?.pointer) endDrag()
   }
   for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(event, release)
+  canvas.addEventListener('wheel', e => {
+    if (!topdown()) return
+    e.preventDefault()
+    if (e.deltaY && !drag && !glide && !poser.dragging) zoomSpan(Math.sign(e.deltaY))
+  }, { passive: false })
 
   return {
     reset(scene) {
       for (const node of [...props.children]) remove(node.userData.item)
+      settle()
       spec = scene
+      if (!topdown()) dropSquares()
       buildShell()
       buildBattlemap()
       frame()
@@ -768,6 +905,11 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       else buildShell()
       buildBattlemap()
       const resized = ['width_m', 'depth_m', 'height_m'].some(key => oldShell[key] !== next.shell[key])
+      if ((oldCamera.mode === 'topdown') !== topdown()) switchCamera()
+      else if (topdown()) {
+        syncCeiling()
+        resize()
+      }
       if (shot ? JSON.stringify(oldCamera) !== JSON.stringify(next.camera) : resized) frame(shot)
     },
     // A rescan can move a model or texture to another pack.
@@ -784,7 +926,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     dropPoint() {
       if (!cursor.visible) return [0, 0, 0]
       cursor.visible = false
-      $('hint').textContent = defaultHint
+      $('hint').textContent = restHint()
       return [round(cursor.position.x), round(-cursor.position.z), 0]
     },
     highlight(item) {
@@ -792,15 +934,22 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       if (isCast(assets.get(item?.slug))) showRig(nodes.get(selected)?.rig)
       draw()
     },
-    /** Show the joint handles on the selected actor, with rings on one joint. */
-    pose(active, name) {
+    /** Show the joint handles on the selected actor, with rings on one joint, or its limb targets when given a limb. */
+    pose(active, name, grabbed = null) {
       if (!active) {
         poser.stop()
         poser.rest()
       } else if (shot && !posing) frame()
       posing = active
       joint = name
+      limb = grabbed
       draw()
+    },
+    switchCamera,
+    /** Apply new top-down settings without moving between modes. */
+    refreshBattlecam() {
+      syncCeiling()
+      resize()
     },
     capture() {
       spec.camera.pos = toScene(camera.position)
@@ -839,9 +988,11 @@ export function initComposer({
     pick: name => pickJoint(name),
     rotate: (name, degrees, gesture) => rotateJoint(name, degrees, gesture),
     release: () => history.endGesture(),
+    pickLimb: name => pickLimb(name),
+    solve: (name, solved, gesture) => solveLimb(name, solved, gesture),
   }
   try {
-    view = createView({ $, assets, packs, imageUrl, select, move, lift, spin, message, showRig, poseTools })
+    view = createView({ $, assets, packs, imageUrl, select, move, lift, spin, message, showRig, poseTools, zoomSpan })
   } catch (error) {
     console.warn('Composer WebGL unavailable', error)
     $('progress').hidden = false
@@ -918,7 +1069,7 @@ export function initComposer({
   })
 
   // ---- Joint posing ----
-  let posing = false, joint = 'Head', rig, customPoses = []
+  let posing = false, joint = 'Head', poseMode = 'fk', limb = 'left_hand', rig, customPoses = []
   const customGroup = el('optgroup')
   customGroup.label = 'Custom Poses'
   for (const [key, label] of Object.entries(poses)) $('pose').add(new Option(label, key))
@@ -976,13 +1127,30 @@ export function initComposer({
   }
   function setPosing(active) {
     posing = active && isCast(assets.get(selected?.slug))
-    view?.pose(posing, joint)
+    showPosing()
+  }
+  function showPosing() {
+    if (poseMode === 'ik' && rig && !rig.limbs?.length) poseMode = 'fk'
+    view?.pose(posing, joint, poseMode === 'ik' ? limb : null)
     syncPosePanel()
   }
   function pickJoint(name) {
     joint = name
-    view?.pose(posing, joint)
-    syncPosePanel()
+    showPosing()
+  }
+  function pickLimb(name) {
+    limb = name
+    showPosing()
+  }
+  // Solved limbs are ordinary joint degrees, so grips, saved poses and Blender need nothing new.
+  function solveLimb(name, solved, gesture) {
+    limb = name
+    setItemPose(selected, { ...selected.bone_rotations, ...solved }, selected.hand_grips)
+    changeProp(gesture)
+  }
+  function resetLimbs(...limbs) {
+    setItemPose(selected, withoutLimbs(selected.bone_rotations, ...limbs), selected.hand_grips)
+    changeProp()
   }
   function rotateJoint(name, degrees, gesture) {
     setItemPose(selected, { ...selected.bone_rotations, [name]: degrees }, selected.hand_grips)
@@ -991,6 +1159,13 @@ export function initComposer({
   const posePanel = createPosePanel({
     onToggle: () => setPosing(!posing),
     onPick: pickJoint,
+    onMode(mode) {
+      poseMode = mode
+      setPosing(true)
+    },
+    onPickLimb: pickLimb,
+    onResetLimb: () => resetLimbs([limb]),
+    onResetLimbs: () => resetLimbs(),
     onRotate: degrees => rotateJoint(joint, degrees),
     onReset: () => rotateJoint(joint, null),
     onResetAll() {
@@ -1030,7 +1205,7 @@ export function initComposer({
     posePanel.root.hidden = $('actor').hidden
     if (posePanel.root.hidden) return
     posePanel.sync({
-      active: posing, joint, rig, rotations: selected.bone_rotations, grips: selected.hand_grips, custom: currentCustom(),
+      active: posing, joint, mode: poseMode, limb, rig, rotations: selected.bone_rotations, grips: selected.hand_grips, custom: currentCustom(),
     })
   }
   for (const id of ['yaw', 'pitch']) {
@@ -1049,7 +1224,8 @@ export function initComposer({
     $('rig-note').textContent = head ? 'Creature rig · Head and body only' : 'Single root · Body placement only'
     $('yaw').disabled = $('pitch').disabled = !head
     limitPoses()
-    syncPosePanel()
+    if (rig && posing) showPosing()
+    else syncPosePanel()
   }
 
   function select(item) {
@@ -1532,6 +1708,101 @@ export function initComposer({
     layBattlemap(isRecord(detail?.battlemap) ? detail.battlemap : isRecord(detail) ? detail : {})
   })
 
+  // ---- Top-down battlemap camera ----
+  const camButton = el('button', null, 'btn-ghost battlecam-toggle')
+  camButton.type = 'button'
+  camButton.id = 'composer-battlecam-btn'
+  camButton.title = 'Look straight down on the lit room and render it as a battlemap'
+  camButton.append(icon('grid'), 'Battlemap Cam')
+  $('shot').after(camButton)
+
+  const camPanel = el('div', null, 'battlecam-panel')
+  camPanel.id = 'composer-battlecam-panel'
+  camPanel.setAttribute('role', 'group')
+  camPanel.setAttribute('aria-label', 'Battlemap camera')
+  const camSpan = el('input')
+  Object.assign(camSpan, { type: 'range', min: 2, max: 40, step: 0.5, id: 'composer-battlecam-span' })
+  const camSpanValue = el('output')
+  const camCaption = el('span', 'Ortho Span / Width (m) ')
+  camCaption.append(camSpanValue)
+  const camField = el('label', null, 'field battlecam-field')
+  camField.append(camCaption, camSpan)
+  const camChecks = el('div', null, 'battlecam-checks')
+  const camFlags = [['hide_ceiling', 'Hide Ceiling'], ['grid_overlay', 'Show TTRPG Grid']].map(([key, text]) => {
+    const input = el('input')
+    input.type = 'checkbox'
+    input.id = 'composer-battlecam-' + key.replace('_', '-')
+    input.onchange = () => {
+      scene.camera[key] = input.checked
+      changeBattlecam()
+    }
+    const row = el('label', null, 'check-inline')
+    row.append(input, text)
+    camChecks.append(row)
+    return { key, input }
+  })
+  const camReadout = el('output', null, 'battlecam-readout')
+  camReadout.id = 'composer-battlecam-readout'
+  const camReturn = el('button', 'Return to 3D Orbit', 'btn-ghost')
+  camReturn.type = 'button'
+  camReturn.id = 'composer-battlecam-return'
+  const camActions = el('div', null, 'battlecam-actions')
+  camActions.append(camReturn)
+  camPanel.append(el('h3', 'Battlemap camera'), camField, camChecks, camReadout,
+    el('small', 'Render Cycles Still uses this view. The grid is only a guide and stays out of the picture.', 'battlecam-note'), camActions)
+  $('side').querySelector('section').prepend(camPanel)
+
+  const overheadOn = () => scene.camera.mode === 'topdown'
+  function syncBattlecam() {
+    const { camera } = scene
+    const on = overheadOn()
+    camButton.setAttribute('aria-pressed', on)
+    camPanel.hidden = !on
+    // These act on the perspective shot, which is not in use while overhead.
+    for (const id of ['shot', 'use-camera']) $(id).disabled = on || !view
+    for (const id of ['lens', 'motion']) $(id).disabled = on
+    if (!on) return
+    // A saved span can be larger or smaller than the slider's usual reach.
+    camSpan.min = Math.min(2, camera.ortho_scale)
+    camSpan.max = Math.max(40, camera.ortho_scale)
+    camSpan.value = camera.ortho_scale
+    camSpanValue.value = camera.ortho_scale + ' m'
+    for (const { key, input } of camFlags) input.checked = camera[key]
+    camReadout.value = gridReadout(camera.ortho_scale)
+  }
+  function changeBattlecam(gesture) {
+    syncBattlecam()
+    view?.refreshBattlecam()
+    mark(gesture)
+  }
+  function setBattlecam(on) {
+    if (on === overheadOn()) return
+    const { camera, shell } = scene
+    if (on) camera.grid_overlay ??= true
+    camera.mode = on ? 'topdown' : 'perspective'
+    cleanBattlecam(camera, shell)
+    syncBattlecam()
+    view?.switchCamera()
+    mark()
+  }
+  function setSpan(span, gesture) {
+    scene.camera.ortho_scale = span
+    changeBattlecam(gesture)
+  }
+  let spanRest
+  function zoomSpan(direction) {
+    const { ortho_scale: span } = scene.camera
+    setSpan(THREE.MathUtils.clamp(round(span + direction * (span >= 20 ? 1 : 0.5)), +camSpan.min, +camSpan.max), 'battlecam-wheel')
+    clearTimeout(spanRest)
+    spanRest = setTimeout(() => history.endGesture(), 400)
+  }
+  camButton.onclick = () => setBattlecam(!overheadOn())
+  camReturn.onclick = () => {
+    setBattlecam(false)
+    camButton.focus()
+  }
+  camSpan.oninput = () => setSpan(Number(camSpan.value), 'battlecam-span')
+
   function syncSettings() {
     const { shell, camera, lighting } = scene
     shell.walls ??= shell.outdoor
@@ -1575,10 +1846,15 @@ export function initComposer({
     }
     $('lens').value = camera.lens_mm
     syncBattlemap()
+    syncBattlecam()
   }
   for (const key of ['width', 'depth', 'height']) {
     numeric(key, value => {
-      scene.shell[key + '_m'] = value
+      const { shell, camera } = scene
+      const fitted = overheadOn() && camera.ortho_scale === roomSpan(shell)
+      shell[key + '_m'] = value
+      if (fitted) camera.ortho_scale = roomSpan(shell)
+      syncBattlecam()
       view?.buildShell()
       view?.frame()
       mark()
@@ -1672,7 +1948,10 @@ export function initComposer({
     mark()
   }
   $('motion').onchange = () => { scene.camera.motion = $('motion').value; mark() }
-  $('frame').onclick = () => view.frame()
+  $('frame').onclick = () => {
+    if (overheadOn()) setSpan(roomSpan(scene.shell))
+    else view.frame()
+  }
   $('shot').onclick = () => view.frame($('shot').getAttribute('aria-pressed') !== 'true')
   $('grid').onclick = () => {
     $('grid').setAttribute('aria-pressed', $('grid').getAttribute('aria-pressed') !== 'true')
@@ -1693,6 +1972,7 @@ export function initComposer({
     doc.items.forEach(cleanTint)
     doc.items.forEach(cleanItemPose)
     const map = cleanBattlemap(doc.battlemap)
+    cleanBattlecam(doc.camera, doc.shell)
     if (map) doc.battlemap = map
     else delete doc.battlemap
     setPosing(false)

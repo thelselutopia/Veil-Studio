@@ -12,6 +12,7 @@
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
   <script type="module" src="./plugins_api.js"></script>
   <script type="module" src="./home.js"></script>
+  <script type="module" src="./pack_builder_ui.js"></script>
   <script type="module" src="./app.js"></script>
 </head>
 <body>
@@ -1275,6 +1276,13 @@
         <div id="packs-dialog-status" class="mini-status" role="status"></div>
       </section>
       <div id="packs-tools" class="packs-tools" hidden>
+        <section class="pack-builder-promo">
+          <div>
+            <h3>Share your own content</h3>
+            <p class="hint">Bundle this project's props, cast, materials, portraits and scenes into one file anyone can import.</p>
+          </div>
+          <button id="packs-build-btn" class="btn-primary" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><use href="#download"/></svg>Build Pack (.zip)</button>
+        </section>
         <section>
           <h3>Import a .zip pack</h3>
           <label class="field"><span>Pack name (optional)</span><input id="packs-title" type="text" maxlength="80" autocomplete="off" placeholder="Uses the name inside the pack"></label>
@@ -1303,6 +1311,61 @@
         </section>
       </div>
     </div>
+  </dialog>
+  <dialog id="pack-builder-dialog" aria-labelledby="pack-builder-heading">
+    <div class="panel-head">
+      <h2 id="pack-builder-heading">Pack Builder</h2>
+      <button class="icon" data-close type="button" aria-label="Close Pack Builder"><svg viewBox="0 0 24 24"><use href="#close"/></svg></button>
+    </div>
+    <form id="pack-builder-form" class="pack-builder-form" novalidate>
+      <div class="pack-builder-body">
+        <fieldset id="pack-builder-info" class="pack-builder-info">
+          <h3><span class="pack-builder-step">1</span>Pack Info</h3>
+          <label class="field"><span>Title</span><input id="pack-builder-title" type="text" maxlength="80" autocomplete="off" autofocus placeholder="My Fantasy Pack" aria-describedby="pack-builder-title-hint"><small id="pack-builder-title-hint" class="pack-builder-hint" aria-live="polite"></small></label>
+          <label class="field"><span>Pack Slug</span><input id="pack-builder-id" class="pack-builder-code" type="text" maxlength="48" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="my-fantasy-pack" aria-describedby="pack-builder-id-hint"><small id="pack-builder-id-hint" class="pack-builder-hint" aria-live="polite" data-idle="Filled in from the title. Lowercase letters, numbers, - and _."></small></label>
+          <div class="pack-builder-pair">
+            <label class="field"><span>Version</span><input id="pack-builder-version" class="pack-builder-code" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="1.0.0" aria-describedby="pack-builder-version-hint"></label>
+            <label class="field"><span>Author</span><input id="pack-builder-author" type="text" maxlength="60" autocomplete="off" placeholder="Optional"></label>
+            <small id="pack-builder-version-hint" class="pack-builder-hint" aria-live="polite"></small>
+          </div>
+          <label class="field"><span>Description</span><textarea id="pack-builder-description" rows="3" maxlength="400" placeholder="What is inside, and what it is good for"></textarea></label>
+          <label class="pack-builder-privacy"><input id="pack-builder-strip" type="checkbox" checked><span><strong>Strip PNG metadata for privacy</strong><small>Removes hidden notes, such as prompts and file paths, from every picture in the pack.</small></span></label>
+        </fieldset>
+        <fieldset id="pack-builder-content" class="pack-builder-content">
+          <h3><span class="pack-builder-step">2</span>Select Content</h3>
+          <p class="hint">Only your own imports and scenes from <strong id="pack-builder-project">this project</strong> are listed. Share only what you have the right to share.</p>
+          <div class="pack-builder-wait"><p id="pack-builder-loading" role="status"></p><button id="pack-builder-retry" class="btn-ghost" type="button" hidden>Try Again</button></div>
+          <div id="pack-builder-empty" class="pack-builder-empty" hidden>
+            <svg viewBox="0 0 24 24"><use href="#layers"/></svg>
+            <strong>Nothing to pack yet</strong>
+            <p>A pack is made from things you add to this project. Import a prop, character, material or portrait, or save a scene in Scene Composer. Then come back here.</p>
+            <button id="pack-builder-import" class="btn-secondary" type="button"><svg viewBox="0 0 24 24"><use href="#plus"/></svg>Import Something</button>
+          </div>
+          <div id="pack-builder-chooser" class="pack-builder-chooser" hidden>
+            <div id="pack-builder-tabs" class="pack-builder-tabs" role="tablist" aria-label="Content type"></div>
+            <div class="pack-builder-bar"><small id="pack-builder-group-count"></small><button id="pack-builder-all" class="btn-ghost" type="button">Select All</button><button id="pack-builder-clear" class="btn-ghost" type="button">Clear</button></div>
+            <div id="pack-builder-list" class="pack-builder-list" role="tabpanel"></div>
+          </div>
+        </fieldset>
+      </div>
+      <div class="pack-builder-foot">
+        <h3><span class="pack-builder-step">3</span>Build &amp; Download</h3>
+        <div id="pack-builder-error" class="import-error" role="alert" hidden></div>
+        <div id="pack-builder-result" class="pack-builder-result" role="status" hidden>
+          <svg viewBox="0 0 24 24"><use href="#check"/></svg>
+          <div><strong id="pack-builder-result-title"></strong><small id="pack-builder-result-facts"></small></div>
+          <a id="pack-builder-download" class="btn-primary pack-builder-download"><svg viewBox="0 0 24 24"><use href="#download"/></svg><span id="pack-builder-download-label"></span></a>
+        </div>
+        <div id="pack-builder-summary" class="pack-builder-summary">
+          <div class="pack-builder-totals">
+            <p><strong id="pack-builder-count"></strong><span id="pack-builder-total" class="pack-builder-size"></span><small id="pack-builder-breakdown"></small></p>
+            <progress id="pack-builder-meter" max="262144000" value="0" aria-label="Pack size out of 250 MB"></progress>
+            <small id="pack-builder-blocker" class="pack-builder-blocker" aria-live="polite"></small>
+          </div>
+          <button id="pack-builder-build" class="btn-primary" type="submit" disabled><svg viewBox="0 0 24 24"><use href="#layers"/></svg><span id="pack-builder-build-label">Build Pack</span></button>
+        </div>
+      </div>
+    </form>
   </dialog>
   <input id="packs-import-dd-file" type="file" accept=".dungeondraft_pack" hidden>
   <dialog id="settings-dialog" role="dialog" aria-labelledby="settings-heading">

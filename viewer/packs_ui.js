@@ -16,7 +16,7 @@ const count = value => Number.isFinite(value) ? Math.max(0, value) : 0
 const explain = (error, advice) => error.status === 400 && /^invalid request parameters$/i.test(error.message)
   ? Object.assign(new Error(advice), { status: 400 }) : error
 
-export function initPacks({ $, message, manifest, onChange }) {
+export function initPacks({ $, message, manifest, onChange, onBuild }) {
   const dialog = $('packs-dialog')
   const zone = $('packs-zone')
   const input = $('packs-file')
@@ -118,7 +118,7 @@ export function initPacks({ $, message, manifest, onChange }) {
   }
 
   function lock() {
-    for (const node of [zone, $('packs-import-dd-btn'), $('packs-title'), $('packs-path'), $('packs-mount'), $('packs-rescan'), $('btn-packs-rescan'),
+    for (const node of [zone, $('packs-build-btn'), $('packs-import-dd-btn'), $('packs-title'), $('packs-path'), $('packs-mount'), $('packs-rescan'), $('btn-packs-rescan'),
       ...document.querySelectorAll('#packs-list [data-action=remove], #engine-packs [data-action=remove]')]) node.disabled = busy
     zone.classList.toggle('busy', busy)
   }
@@ -182,6 +182,7 @@ export function initPacks({ $, message, manifest, onChange }) {
     return `${plural(rows.length, 'pack')} found · ${plural(manifest.assets.length, 'asset')} in the catalog`
   })
   $('packs-rescan').onclick = $('btn-packs-rescan').onclick = rescan
+  $('packs-build-btn').onclick = () => onBuild()
 
   $('packs-add').onsubmit = event => {
     event.preventDefault()
