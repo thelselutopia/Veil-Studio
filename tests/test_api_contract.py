@@ -3,7 +3,7 @@ def test_review_desk_health(studio):
     counts = ["assets", "cast", "materials", "presets", "packs", "queued_jobs"]
     assert set(data) == {*counts, "ok", "service", "version", "port", "active_job"}
     assert data["ok"] is True
-    assert (data["service"], data["version"]) == ("veil-studio", "2.0.0")
+    assert (data["service"], data["version"]) == ("veil-studio", "2.1.0")
     assert type(data["port"]) is int and data["port"] == studio.port
     assert all(type(data[k]) is int and data[k] >= 0 for k in counts)
     assert data["active_job"] is None and data["queued_jobs"] == 0
@@ -47,7 +47,7 @@ def test_core_manifest(studio):
     assert {
         "id": "core",
         "title": "Veil Studio Starter",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "assets": 35,
         "materials": 12,
     }.items() <= m["packs"][0].items()

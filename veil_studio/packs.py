@@ -48,7 +48,7 @@ SKYBOX_STRENGTHS = {
 }
 CORE_META: dict[str, Any] = {
     "title": "Veil Studio Starter",
-    "version": "2.0.0",
+    "version": "2.1.0",
     "branding": {"title": "Veil Studio", "subtitle": "Modular 3D Soundstage"},
     "voices": [
         {"id": "detective", "label": "Lead Detective", "env": "VEIL_VOICE_DETECTIVE"},

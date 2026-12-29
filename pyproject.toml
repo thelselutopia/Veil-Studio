@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "veil-studio"
-version = "2.0.0"
+version = "2.1.0"
 description = "Veil Studio requires a source checkout or editable install with sibling viewer and assets."
 requires-python = ">=3.10"
 dependencies = []

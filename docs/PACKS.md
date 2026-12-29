@@ -4,6 +4,34 @@ Veil Studio separates its open-source **Core Starter Pack** from private, studio
 
 ---
 
+## Optional Content Packs & Reference Example
+
+Download [`veil-pack-fantasy-tavern-dungeon-v1.0.zip` from the v2.1.0 release](https://github.com/thelselutopia/Veil-Studio/releases/tag/v2.1.0). The optional pack includes **12 watertight fantasy props, 6 seamless PBR materials, 2 lighting presets and 2 staged room templates**.
+
+Use **Packs → Import `.zip`** for one-click import, then open the tavern template in Scene Composer. To build your own pack, unzip the archive and use its `pack.json`, folder layout and room templates as a working blueprint.
+
+![Fantasy tavern template loaded in Scene Composer](screenshots/fantasy_pack_preview.png)
+
+## Building and staging packs in v2.1.0
+
+### 1-Click Pack Builder Wizard
+
+Open **Packs → Build Pack (.zip)**, select the items to share and give the pack a name. The wizard builds a downloadable archive with its manifest.
+
+![Pack Builder with selectable project content](screenshots/pack_builder.png)
+
+### Grab Limbs (Level 2 IK)
+
+In Scene Composer, choose **Grab Limbs (IK)** and drag a hand or foot into place. The elbow or knee bends with it. Save the pose to reuse it in another scene.
+
+![Posing a mannequin with limb controls](screenshots/composer_ik_posing.png)
+
+### Top-Down Lit 3D Battlemap Camera
+
+Switch to an orthographic view above the set. Hide the ceiling, adjust the span and use the grid to check how many squares the room covers while keeping the scene lighting.
+
+![Lit room seen from above with a tactical grid](screenshots/composer_battlemap_cam.png)
+
 ## 1. Directory Layout
 
 ```text
