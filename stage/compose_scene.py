@@ -1,6 +1,6 @@
 """Build an editable scene with the studio's own GLBs, lights and Patina materials.
 
-blender -b --factory-startup --python-exit-code 1 -P stage/compose_scene.py -- \
+blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P stage/compose_scene.py -- \
     --scene scene.json --save-blend shot.blend --render shot.png --battlemap map.png
 
 Metres, Z up, floor at zero, open front towards -Y. Validation is shared with
@@ -8,7 +8,7 @@ studio_server and deliberately has no Blender dependencies.
 
 A job snapshot may carry exact files for content from external packs:
     "_resolved_paths": {"assets": {slug: glb}, "materials": {slug: maps_dir},
-                        "skybox": image or null, "backdrop": image or null,
+                        "backlot_set": source, "skybox": image or null, "backdrop": image or null,
                         "roots": {absolute_path: approved_pack_root}}
 Anything not listed there is looked up in this studio's own folders. Only the server writes this
 key. validate_scene rejects it, so a saved or submitted scene can never name files on disk.
@@ -279,6 +279,27 @@ def normalize_camera(camera, shell):
     return camera
 
 
+BACKLOT_FIELDS = ("mode", "backlot_set", "backlot_scale", "backlot_rot_deg", "backlot_use_set_lights")
+
+
+def normalize_backlot(shell, manifest):
+    mode = shell.setdefault("mode", "modular")
+    slug = shell.setdefault("backlot_set", None)
+    if mode not in ("modular", "backlot"):
+        raise ValueError("Invalid shell mode")
+    if slug is not None and (not isinstance(slug, str) or not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", slug)):
+        raise ValueError("Invalid backlot set")
+    if mode == "backlot" and (not slug or not any(s["slug"] == slug for s in manifest.get("sets", []))):
+        raise ValueError("Unknown backlot set")
+    if type(shell.setdefault("backlot_use_set_lights", True)) is not bool:
+        raise ValueError("backlot_use_set_lights must be boolean")
+    for field, default in (("backlot_scale", 1.0), ("backlot_rot_deg", 0.0)):
+        value = shell.setdefault(field, default)
+        if type(value) not in (int, float) or not -sys.float_info.max <= value <= sys.float_info.max:
+            raise ValueError(f"Invalid {field}")
+    shell["backlot_scale"] = float(min(10, max(0.1, shell["backlot_scale"])))
+
+
 def validate_scene(spec, manifest):
     """Validate the whole document before saving, queuing or touching Blender."""
     def fields(obj, keys, label):
@@ -338,7 +359,12 @@ def validate_scene(spec, manifest):
         shell.setdefault("backdrop_rot_deg", 0)
         shell.setdefault("backdrop_height_m", 0)
         shell.setdefault("backdrop_scale", 1.0)
+    extra_shell = ()
+    if isinstance(shell, dict) and any(k in shell for k in BACKLOT_FIELDS):
+        normalize_backlot(shell, manifest)
+        extra_shell = BACKLOT_FIELDS
     fields(shell, (
+        *extra_shell,
         "width_m", "depth_m", "height_m", "open_front", "outdoor", "has_ceiling",
         "extended_floor", "walls", "skybox", "backdrop", "backdrop_rot_deg",
         "backdrop_height_m", "backdrop_scale", "materials",
@@ -453,6 +479,57 @@ def validate_scene(spec, manifest):
         number(lamp["radius"], 0, 50, "radius")
         number(lamp["spot_angle_deg"], 1, 179, "spot_angle_deg")
     return spec
+
+
+def backlot_path(source, root, slug):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,63}", slug):
+        raise ValueError("Invalid backlot slug")
+    path = checked_path(source, root)
+    if path.parent != Path(root) / "sets" / slug or path.name not in ("set.blend", "preview.glb"):
+        raise ValueError("Invalid backlot source")
+    return path
+
+
+def build_backlot(shell, source, root):
+    set_path = backlot_path(source, root, shell["backlot_set"])
+    scene = bpy.context.scene
+    before = set(bpy.data.objects)
+    if set_path.suffix == ".blend":
+        # The server also starts Blender with --disable-autoexec. Never open the
+        # project or request its scripts, scenes, workspaces or world.
+        bpy.context.preferences.filepaths.use_scripts_auto_execute = False
+        existing = set(bpy.data.user_map())
+        with bpy.data.libraries.load(str(set_path), link=False) as (library, appended):
+            appended.objects = list(library.objects)
+        for block in set(bpy.data.user_map()) - existing:
+            for owner in (block, getattr(block, "node_tree", None)):
+                animation = getattr(owner, "animation_data", None)
+                if animation:
+                    for curve in list(animation.drivers):
+                        animation.drivers.remove(curve)
+    elif "FINISHED" not in bpy.ops.import_scene.gltf(filepath=str(set_path)):
+        raise ValueError("Backlot import failed")
+
+    objects = set(bpy.data.objects) - before
+    excluded = {"CAMERA"}
+    if not shell["backlot_use_set_lights"]:
+        excluded.add("LIGHT")
+    keep = {obj for obj in objects if obj.type not in excluded}
+    parent = bpy.data.objects.new("Backlot", None)
+    scene.collection.objects.link(parent)
+    for obj in keep:
+        if obj.name not in scene.objects:
+            scene.collection.objects.link(obj)
+        if obj.parent not in keep:
+            world = obj.matrix_world.copy() if obj.parent else None
+            obj.parent = parent
+            if world is not None:
+                obj.matrix_world = world
+    for obj in objects - keep:
+        bpy.data.objects.remove(obj, do_unlink=True)
+    parent.scale = (shell["backlot_scale"],) * 3
+    parent.rotation_euler.z = math.radians(shell["backlot_rot_deg"] % 360)
+    return parent
 
 
 def build_shell(shell):
@@ -691,6 +768,14 @@ def load_snapshot(path):
     manifest["assets"] = list(assets.values())
     manifest["materials"] += [{"slug": slug} for slug in resolved.get("materials") or {}]
     shell = document.get("shell") if isinstance(document, dict) else None
+    if isinstance(shell, dict) and shell.get("mode") == "backlot":
+        source = resolved.get("backlot_set")
+        slug = shell.get("backlot_set")
+        if not isinstance(source, str) or not isinstance(slug, str):
+            raise ValueError("Unresolved backlot")
+        root = roots.get(source)
+        manifest["_backlot"] = (backlot_path(source, root, slug), root)
+        manifest["sets"] = [{"slug": slug}]
     for key, group in (("skybox", "skyboxes"), ("backdrop", "backdrops")):
         if resolved.get(key) and isinstance(shell, dict):
             root = roots.get(resolved[key])
@@ -990,7 +1075,11 @@ def main():
     scene = bpy.context.scene
     scene.name = spec["name"]
     scene.unit_settings.system = "METRIC"
-    ceiling = build_shell(spec["shell"])
+    if spec["shell"].get("mode") == "backlot":
+        build_backlot(spec["shell"], *manifest["_backlot"])
+        ceiling = None
+    else:
+        ceiling = build_shell(spec["shell"])
     if "battlemap" in RESOLVED_IMAGES:
         build_battlemap(spec["battlemap"])
     build_backdrop(spec["shell"])
