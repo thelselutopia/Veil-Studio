@@ -1652,3 +1652,8 @@ button.home-new:hover { border-color: var(--gold); background: #efbc6f0c; color:
 .battlecam-readout { min-width: 0; padding: 7px 10px; border: 1px solid #7ccbb045; border-radius: 6px; background: #7ccbb010; color: var(--mint); font: 500 11.5px/1.5 var(--mono); overflow-wrap: anywhere }
 #composer output.battlecam-readout { float: none; display: block; color: var(--mint) }
 .battlecam-note { color: var(--mute); line-height: 1.5; overflow-wrap: anywhere }
+
+#studio-cats { display: flex; min-width: 0; align-items: center; gap: 5px }
+#studio-cats > button { flex: none; width: 28px; height: 30px; border: 1px solid var(--line); border-radius: 7px; font: 20px/1 sans-serif; color: var(--gold) }
+#studio-cats > button:disabled { opacity: .35 }
+#studio-cats > button:enabled:hover { background: #ffffff12 }

@@ -19,6 +19,8 @@ Veil Studio runs its core 3D catalog, Material browser, Scene Composer, and job 
 
 ### One-Command Install (`./install.sh`)
 
+The installer requests Pillow for JPEG and WebP support. If installation fails, it retries without optional dependencies. PNG works either way.
+
 ```bash
 git clone https://github.com/thelselutopia/Veil-Studio.git
 cd Veil-Studio

@@ -78,6 +78,10 @@ def _entries(data, narrow=False):
     return rows
 
 
+class ImageRejected(ValueError):
+    """Static validation messages safe to show to uploaders."""
+
+
 def _magic(data, ext):
     if ext == ".png":
         return data.startswith(PNG)
@@ -112,7 +116,7 @@ def _dimensions(data, ext):
                 h, w = struct.unpack(">HH", data[i+5:i+9])
                 return w, h
             i += size + 2
-    raise ValueError("Invalid image header")
+    raise ImageRejected("Invalid image header")
 
 
 # Each pass starts at (x, y) and advances by (dx, dy).
@@ -139,20 +143,20 @@ def _png_idat(data, color, depth):
         size, tag = struct.unpack_from(">I4s", data, pos)
         end = pos + 8 + size
         if end + 4 > len(data) or not re.fullmatch(rb"[A-Za-z]{2}[A-Z][A-Za-z]", tag):
-            raise ValueError("Invalid PNG chunk")
+            raise ImageRejected("Invalid PNG chunk")
         if zlib.crc32(data[pos+4:end]) != struct.unpack_from(">I", data, end)[0]:
-            raise ValueError("Invalid PNG checksum")
+            raise ImageRejected("Invalid PNG checksum")
         if tag == b"IHDR":
             if pos != len(PNG) or size != 13:
-                raise ValueError("Invalid PNG header")
+                raise ImageRejected("Invalid PNG header")
         elif tag == b"PLTE":
             if (palette or started or color in (0, 4) or not 0 < size <= 768 or size % 3
                     or (color == 3 and size // 3 > 1 << depth)):
-                raise ValueError("Invalid PNG palette")
+                raise ImageRejected("Invalid PNG palette")
             palette = True
         elif tag == b"IDAT":
             if ended or (color == 3 and not palette):
-                raise ValueError("Invalid PNG data order")
+                raise ImageRejected("Invalid PNG data order")
             started = True
             yield data[pos+8:end]
         elif tag == b"IEND":
@@ -160,19 +164,19 @@ def _png_idat(data, color, depth):
                 return
             break
         elif tag[:1].isupper() or tag in (b"acTL", b"fcTL", b"fdAT"):
-            raise ValueError("Unsupported PNG chunk")
+            raise ImageRejected("Unsupported PNG chunk")
         elif started:
             ended = True
         pos = end + 4
-    raise ValueError("Incomplete PNG")
+    raise ImageRejected("Incomplete PNG")
 
 
 def _verify_png(data, width, height):
     if len(data) < 33:
-        raise ValueError("Incomplete PNG header")
+        raise ImageRejected("Incomplete PNG header")
     depth, color, compression, method, interlace = data[24:29]
     if depth not in _DEPTHS.get(color, ()) or compression or method or interlace > 1:
-        raise ValueError("Invalid PNG header")
+        raise ImageRejected("Invalid PNG header")
     rows = list(_png_rows(width, height, depth, color, interlace))
     max_bytes = sum(rows)
     stream = zlib.decompressobj()
@@ -185,18 +189,18 @@ def _verify_png(data, width, height):
                     # One extra byte detects overflow without allocating the full raster.
                     block = stream.decompress(pending, min(65536, max_bytes - offset + 1))
                     if stream.unused_data or offset + len(block) > max_bytes:
-                        raise ValueError("Excess PNG data")
+                        raise ImageRejected("Excess PNG data")
                     while next_filter < offset + len(block):
                         if block[next_filter - offset] > 4:
-                            raise ValueError("Invalid PNG scanline filter")
+                            raise ImageRejected("Invalid PNG scanline filter")
                         next_filter += rows[row]
                         row += 1
                     offset += len(block)
                     pending = stream.unconsumed_tail
     except zlib.error as exc:
-        raise ValueError("Invalid PNG pixel stream") from exc
+        raise ImageRejected("Invalid PNG pixel stream") from exc
     if not stream.eof or offset != max_bytes:
-        raise ValueError("Incomplete PNG pixel stream")
+        raise ImageRejected("Incomplete PNG pixel stream")
 
 
 def _check_container(data, ext):
@@ -218,17 +222,19 @@ def _check_container(data, ext):
             size = int.from_bytes(data[scan+2:scan+4], "big")
             if size >= 6 and scan + 2 + size < len(data) - 2:
                 return
-    raise ValueError("Incomplete image")
+    raise ImageRejected("Incomplete image")
 
 
 def _validate_image(data, ext):
+    if ext not in EXTS:
+        raise ImageRejected("Unsupported image format. Choose PNG, JPEG or WebP.")
     if not _magic(data, ext):
-        raise ValueError("Invalid image signature")
+        raise ImageRejected("Invalid image signature")
     if ext != ".png" and Image is None:
-        raise ValueError("Pillow is required to validate JPEG/WebP images")
+        raise ImageRejected("Pillow is required to validate JPEG/WebP images. Install Pillow or convert to PNG.")
     width, height = _dimensions(data, ext)
     if not (1 <= width <= 16384 and 1 <= height <= 16384 and width * height <= 64_000_000):
-        raise ValueError("Image dimensions exceed the pixel budget")
+        raise ImageRejected("Image dimensions exceed the pixel budget (16,384 per side and 64 million pixels total)")
     if ext == ".png":
         _verify_png(data, width, height)
     else:
@@ -239,23 +245,23 @@ def _validate_image(data, ext):
             for verify in (True, False):
                 with Image.open(BytesIO(data)) as image:
                     if image.size != (width, height) or getattr(image, "is_animated", False):
-                        raise ValueError("Expected a single image")
+                        raise ImageRejected("Expected a single image")
                     if verify:
                         image.verify()
                     else:
                         image.load()
-        except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as exc:
-            raise ValueError("Invalid image data") from exc
+        except (OSError, SyntaxError, ValueError, IndexError, struct.error, Image.DecompressionBombError) as exc:
+            raise ImageRejected("Invalid image data") from exc
     return width, height
 
 
 def _name(filename, title):
     if (not isinstance(filename, str) or not filename.isprintable() or
             re.search(r"[/\\:]", filename) or not 1 <= len(filename) <= 255):
-        raise ValueError("Invalid filename")
+        raise ImageRejected("Invalid filename")
     title = title or Path(filename).stem
     if not isinstance(title, str) or not title.strip() or not title.isprintable() or len(title) > 255:
-        raise ValueError("Invalid title")
+        raise ImageRejected("Invalid title")
     return title.strip()
 
 
@@ -263,7 +269,7 @@ def save_battlemap_image(data, filename, *, directory, title=None):
     title = _name(filename, title)
     ext = Path(filename).suffix.lower()
     if len(data) > MAX_BATTLEMAP_BYTES:
-        raise ValueError("Invalid battlemap")
+        raise ImageRejected("Battlemap exceeds 50 MiB limit")
     width, height = _validate_image(data, ext)
     folder = plain(Path(directory).absolute())
     folder.mkdir(parents=True, exist_ok=True)

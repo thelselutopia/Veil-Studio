@@ -49,7 +49,7 @@ from . import pack_builder
 from .packs import PackRegistry, SLUG as PACK_SLUG
 from .projects import IMPORTS_DIR, ProjectError, plain_dir, projects
 from .dungeondraft import (
-    MAX_BATTLEMAP_BYTES, MAX_DD_PACK_BYTES, import_dungeondraft_pack, save_battlemap_image,
+    ImageRejected, MAX_BATTLEMAP_BYTES, MAX_DD_PACK_BYTES, import_dungeondraft_pack, save_battlemap_image,
 )
 
 from .plugins import PluginManager
@@ -781,7 +781,7 @@ class StudioHandler(BaseHTTPRequestHandler):
             if ("Transfer-Encoding" in self.headers or not self.path.startswith("/") or
                     not post and self.headers.get("Content-Length", "0") != "0"):
                 self.close_connection = True
-                raise ValueError("Unsupported request framing")
+                return self._send_error_json(400, "Unsupported request framing")
             parsed = urllib.parse.urlsplit(self.path)
             qs = urllib.parse.parse_qs(parsed.query)
             if post:
@@ -830,19 +830,14 @@ class StudioHandler(BaseHTTPRequestHandler):
                 if mime != "application/json":
                     return self._send_error_json(415, "Expected application/json")
                 limit = 68 * imports.MIB if parsed.path == "/api/imports/material-maps" else MAX_JSON_BYTES
-                if parsed.path in ("/api/packs/import-dungeondraft", "/api/imports/battlemap"):
-                    dd = parsed.path.startswith("/api/packs/")
-                    maximum = MAX_DD_PACK_BYTES if dd else MAX_BATTLEMAP_BYTES
-                    body = self._read_json(4 * ((maximum + 2) // 3) + 4096)
+                if parsed.path == "/api/imports/battlemap":
+                    return self._import_battlemap()
+                if parsed.path == "/api/packs/import-dungeondraft":
+                    body = self._read_json(4 * ((MAX_DD_PACK_BYTES + 2) // 3) + 4096)
                     data = base64.b64decode(body["data"], validate=True)
-                    if len(data) > maximum:
+                    if len(data) > MAX_DD_PACK_BYTES:
                         return self._send_error_json(413, "Upload too large")
-                    if dd:
-                        return self._import_dd(data, body["name"], body.get("title"))
-                    result = save_battlemap_image(data, body["name"], directory=map_folder(), title=body.get("title"))
-                    entry = self.server.registry.register(result.pop("path"))
-                    result.update(id=entry["id"], url=entry["media_url"])
-                    return self._send_json(200, {"ok": True, "battlemap": result})
+                    return self._import_dd(data, body["name"], body.get("title"))
                 body = self._read_json(limit)
                 if parsed.path.startswith("/api/plugins/"):
                     return self._plugin(parsed.path, qs, body)
@@ -857,6 +852,43 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._send_error_json(400, pack_error or "Unable to access the requested files")
         except (ValueError, TypeError, OverflowError, RecursionError, KeyError):
             self._send_error_json(400, pack_error or "Invalid request parameters")
+
+    def _import_battlemap(self):
+        # Allow base64 expansion and room for escaped metadata and a data URL.
+        limit = 4 * ((MAX_BATTLEMAP_BYTES + 2) // 3) + 8192
+        too_large = "Battlemap exceeds 50 MiB limit"
+        try:
+            body = self._read_json(limit)
+        except (ValueError, OverflowError, RecursionError) as exc:
+            self.close_connection = True
+            if str(exc) == "JSON body too large":
+                return self._send_error_json(413, too_large)
+            if str(exc) in ("Invalid Content-Length", "Truncated request", "Expected JSON object"):
+                return self._send_error_json(400, str(exc))
+            return self._send_error_json(400, "Invalid battlemap JSON")
+        encoded = body.get("data")
+        if not isinstance(encoded, str) or not encoded:
+            return self._send_error_json(400, "Missing base64 battlemap data")
+        if encoded[:5].lower() == "data:":
+            prefix = re.match(r"data:image/(png|jpeg|webp);base64,", encoded, re.I | re.ASCII)
+            if not prefix:
+                return self._send_error_json(400, "Expected a base64 PNG, JPEG or WebP data URL")
+            encoded = encoded[prefix.end():]
+        try:
+            data = base64.b64decode(encoded, validate=True)
+        except ValueError:
+            return self._send_error_json(400, "Invalid base64 battlemap data")
+        if len(data) > MAX_BATTLEMAP_BYTES:
+            return self._send_error_json(413, too_large)
+        try:
+            result = save_battlemap_image(data, body.get("name"), directory=map_folder(), title=body.get("title"))
+            entry = self.server.registry.register(result.pop("path"))
+        except ImageRejected as exc:
+            return self._send_error_json(400, str(exc))
+        except (OSError, ValueError, KeyError, TypeError):
+            return self._send_error_json(400, "Cannot save battlemap. Check project folder permissions and symlinks.")
+        result.update(id=entry["id"], url=entry["media_url"])
+        return self._send_json(200, {"ok": True, "battlemap": result})
 
     def _enabled(self):
         return [p["id"] for p in self.server.packs.list_packs() if p["enabled"]]

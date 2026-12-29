@@ -3,14 +3,20 @@ set -euo pipefail
 cd -- "$(dirname -- "$0")"
 # Editable installation keeps the viewer, assets and scripts beside the package.
 python="${PYTHON:-python3}"
+install_package() {
+    "$@" --editable '.[images]' || {
+        echo "Image extras unavailable. Retrying with PNG-only support." >&2
+        "$@" --editable .
+    }
+}
 if command -v uv >/dev/null; then
-    uv tool install --python "$python" --editable .
+    install_package uv tool install --force --python "$python"
     bin="$(uv tool dir --bin)/veil-studio"
 elif command -v pipx >/dev/null; then
-    pipx install --python "$python" --editable .
+    install_package pipx install --force --python "$python"
     bin="$(pipx environment --value PIPX_BIN_DIR)/veil-studio"
 else
-    "$python" -m pip install --user --editable .
+    install_package "$python" -m pip install --user
     bin="$("$python" -m site --user-base)/bin/veil-studio"
 fi
 if [[ "$(uname -s)" == Linux ]]; then

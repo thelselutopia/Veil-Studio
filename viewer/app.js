@@ -74,6 +74,41 @@ function tabs(group, change) {
   })
 }
 
+function initCategoryScroll() {
+  const bar = $('studio-cats'), prev = $('studio-cats-prev'), next = $('studio-cats-next')
+  const active = () => $('asset-filters').hidden ? $('material-filters') : $('asset-filters')
+  const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
+  function update() {
+    const strip = active()
+    // Compare with the full bar so the arrows never cause their own overflow.
+    prev.hidden = next.hidden = strip.scrollWidth <= bar.clientWidth
+    prev.disabled = strip.scrollLeft <= 0
+    next.disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1
+  }
+  for (const [button, direction] of [[prev, -1], [next, 1]]) {
+    button.onclick = event => {
+      const strip = active()
+      strip.scrollBy({ left: direction * (event.shiftKey ? strip.scrollWidth : 280), behavior })
+    }
+  }
+  const observer = new ResizeObserver(update)
+  observer.observe(bar)
+  for (const strip of bar.querySelectorAll('.filters')) {
+    observer.observe(strip)
+    new MutationObserver(update).observe(strip, { childList: true, attributes: true, attributeFilter: ['hidden'] })
+    strip.addEventListener('scroll', update)
+    strip.addEventListener('wheel', event => {
+      if (event.ctrlKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return
+      const end = strip.scrollWidth - strip.clientWidth
+      if (event.deltaY < 0 ? strip.scrollLeft <= 0 : strip.scrollLeft >= end - 1) return
+      event.preventDefault()
+      const unit = event.deltaMode === 1 ? 18 : event.deltaMode === 2 ? strip.clientWidth : 1
+      strip.scrollBy({ left: event.deltaY * unit, behavior })
+    }, { passive: false })
+  }
+}
+initCategoryScroll()
+
 function filters(group, options, choose) {
   group.replaceChildren()
   for (const [key, label] of options) {

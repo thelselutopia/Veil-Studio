@@ -359,7 +359,9 @@ def test_import_decoders(launch, tmp_path, monkeypatch, pillow):
         else:
             with pytest.raises(ValueError):
                 dd.save_battlemap_image(data, name, directory=tmp_path)
-        client.api("/api/imports/battlemap", dict(name=name, data=base64.b64encode(data).decode()), status=status)
+        result = client.api("/api/imports/battlemap", dict(name=name, data=base64.b64encode(data).decode()), status=status)
+        if not pillow and ext != "png":
+            assert "Pillow" in result["error"] and "convert to PNG" in result["error"]
         for kind in ("terrain", "objects"):
             archive = pack(files=[(f"textures/{kind}/{name}", data)])
             folder = tmp_path / f"{kind}{i}"
@@ -409,3 +411,45 @@ def test_pose_bounds_http(studio):
     for angle in (-181, 900):
         studio.api("/api/poses/save", {"title": "Bad", "bone_rotations": {"Head": [0, angle, 0]}}, status=400)
     assert not studio.api("/api/poses")["custom_poses"]
+
+
+@pytest.mark.parametrize("color,channels,depths", [
+    (0, 1, [1, 2, 4, 8, 16]), (2, 3, [8, 16]), (3, 1, [1, 2, 4, 8]),
+    (4, 2, [8, 16]), (6, 4, [8, 16]),
+])
+def test_png_variants(monkeypatch, color, channels, depths):
+    monkeypatch.setattr(dd, "Image", None)
+    for depth in depths:
+        header = struct.pack(">IIBBBBB", 13, 7, depth, color, 0, 0, 0)
+        palette = chunk(b"PLTE", bytes(6)) + chunk(b"tRNS", bytes(2)) if color == 3 else b""
+        pixels = bytes(7 * (1 + (13 * channels * depth + 7) // 8))
+        image = (dd.PNG + chunk(b"IHDR", header) + palette + chunk(b"tEXt", b"Author\0Studio") +
+                 chunk(b"IDAT", zlib.compress(pixels)) + chunk(b"IEND", b""))
+        assert dd._validate_image(image, ".png") == (13, 7)
+
+
+def test_battlemap_transport(studio):
+    route = "/api/imports/battlemap"
+    for ext, mime, data in [("png", "png", PNG), ("jpg", "jpeg", JPEG), ("webp", "webp", WEBP)]:
+        encoded = base64.b64encode(data).decode()
+        assert studio.api(route, dict(name="map." + ext, data=f"data:image/{mime};base64,{encoded}"))["ok"]
+    for body, reason in [
+        ([], "Expected JSON object"), ({}, "Missing base64"), (dict(data="!"), "Invalid base64"),
+        (dict(data="data:text/plain;base64,AAAA"), "data URL"),
+        (dict(name="../private.png", data="AAAA"), "Invalid filename"),
+        (dict(name="map.bmp", data="AAAA"), "Unsupported image format"),
+        (dict(name="map.png", data="AAAA"), "Invalid image signature"),
+    ]:
+        assert reason in studio.api(route, body, status=400)["error"]
+    assert "50 MiB" in studio.api(route, {}, status=413, **{"Content-Length": str(70 * 1024**2)})["error"]
+    conn = http.client.HTTPConnection("127.0.0.1", studio.port, timeout=10)
+    try:
+        conn.request("POST", route, b"{private", {"Content-Type": "application/json"})
+        response = conn.getresponse()
+        assert response.status == 400
+        assert json.loads(response.read())["error"] == "Invalid battlemap JSON"
+    finally:
+        conn.close()
+    # A valid PNG well over the normal JSON limit.
+    image = PNG[:33] + chunk(b"paDd", bytes(11 * 1024**2)) + PNG[33:]
+    assert studio.api(route, dict(name="large.png", data=base64.b64encode(image).decode()))["ok"]

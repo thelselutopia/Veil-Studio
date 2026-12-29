@@ -103,8 +103,12 @@
           <button type="button" data-mode="cast" aria-pressed="false">Cast<b id="cast-count"></b></button>
           <button type="button" data-mode="materials" aria-pressed="false">Materials<b id="material-count"></b></button>
         </div>
-        <div id="asset-filters" class="filters" role="group" aria-label="Asset category"></div>
-        <div id="material-filters" class="filters" role="group" aria-label="Material placement" hidden></div>
+        <div id="studio-cats">
+          <button type="button" id="studio-cats-prev" aria-label="Scroll categories left" title="Scroll left · Shift-click for start" hidden>‹</button>
+          <div id="asset-filters" class="filters" role="group" aria-label="Asset category"></div>
+          <div id="material-filters" class="filters" role="group" aria-label="Material placement" hidden></div>
+          <button type="button" id="studio-cats-next" aria-label="Scroll categories right" title="Scroll right · Shift-click for end" hidden>›</button>
+        </div>
         <div class="studio-stage" role="tablist" aria-label="Soundstage">
           <button type="button" class="btn-ghost" role="tab" data-tab="stage" id="tab-stage" aria-controls="stage" aria-selected="false" title="See one room dressed in different materials"><svg viewBox="0 0 24 24"><use href="#film"/></svg><span><span class="wide" id="stage-ways"></span>Soundstage<span class="wide"> Swap</span></span></button>
         </div>

@@ -156,6 +156,12 @@ def test_battlemap(studio):
         assert pixels(page, "#composer-canvas") != before
         capture(page, "composer-battlemap")
         assert save_scene(page, studio)["battlemap"]["file_id"]
+        from tests.test_dungeondraft_and_poses_blender import JPEG, WEBP
+        for kind, image in [("jpeg", JPEG), ("webp", WEBP), ("png", blueprint(page))]:
+            with page.expect_response("**/api/imports/battlemap") as response:
+                page.locator("#composer-battlemap-file").set_input_files(
+                    {"name": "Floor." + kind, "mimeType": "image/" + kind, "buffer": image})
+            assert response.value.json()["ok"]
 
 
 def test_posing(studio):
@@ -182,6 +188,7 @@ def test_posing(studio):
         actor, = save_scene(page, studio)["items"]
         for key in ("bone_rotations", "hand_grips"):
             assert actor[key] == pose[key]
+        page.wait_for_load_state("networkidle")
         page.reload()
         page.locator("#tab-composer").click()
         expect(page.locator("#composer-pose")).to_contain_text("Lantern")
@@ -236,3 +243,34 @@ def test_scoped_plugin_helpers(launch, tmp_path):
         }""")
         minimal = {"id": "abc", "kind": "image"}
         assert result == [minimal, minimal, "private", ["../api/files", "../api/jobs", "../api/plugins/reader/run"]]
+
+
+def test_category_overflow(studio):
+    with studio_page(studio) as page:
+        page.locator("#tab-studio").click()
+        strip = page.locator("#asset-filters")
+        strip.evaluate("""bar => {
+          bar.replaceChildren()
+          for (const name of ['All', 'Vehicles', ...Array.from({length: 24}, (_, i) => 'Archive Library ' + i)]) {
+            const button = document.createElement('button')
+            button.textContent = name
+            bar.append(button)
+          }
+        }""")
+        prev, following = page.locator("#studio-cats-prev"), page.locator("#studio-cats-next")
+        expect(prev).to_be_visible()
+        expect(prev).to_be_disabled()
+        following.click()
+        page.wait_for_function("document.querySelector('#asset-filters').scrollLeft >= 279")
+        prev.click()
+        expect(prev).to_be_disabled()
+        strip.hover()
+        page.mouse.wheel(0, 420)
+        page.wait_for_function("document.querySelector('#asset-filters').scrollLeft > 300")
+        expect(prev).to_be_enabled()
+        prev.click(modifiers=["Shift"])
+        expect(prev).to_be_disabled()
+        assert strip.evaluate("""bar => bar.scrollLeft === 0 &&
+          bar.previousElementSibling.getBoundingClientRect().right <= bar.firstChild.getBoundingClientRect().left &&
+          bar.children[1].getBoundingClientRect().right <= bar.getBoundingClientRect().right &&
+          bar.getBoundingClientRect().right <= document.querySelector("#studio-cats-next").getBoundingClientRect().left""")
