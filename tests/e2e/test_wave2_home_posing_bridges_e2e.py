@@ -188,7 +188,7 @@ def test_posing(studio):
         actor, = save_scene(page, studio)["items"]
         for key in ("bone_rotations", "hand_grips"):
             assert actor[key] == pose[key]
-        page.wait_for_load_state("networkidle")
+        expect(page.locator("#composer-save")).to_be_enabled()
         page.reload()
         page.locator("#tab-composer").click()
         expect(page.locator("#composer-pose")).to_contain_text("Lantern")

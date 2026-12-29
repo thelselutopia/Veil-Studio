@@ -25,7 +25,7 @@ def open_viewer(server):
         )
         try:
             page = browser.new_page(viewport={"width": 1600, "height": 1000}, reduced_motion="reduce")
-            page.set_default_timeout(15000)
+            page.set_default_timeout(45000 if os.getenv("GITHUB_ACTIONS") else 15000)
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.on("console", lambda msg: errors.append(msg.text) if msg.type == "error" else None)
             page.on("requestfailed", lambda r: errors.append(f"{r.failure} {r.url}"))
@@ -65,7 +65,7 @@ def test_viewer(launch, pack, tmp_path, external):
         )
         try:
             page = browser.new_page(viewport={"width": 1600, "height": 1000})
-            page.set_default_timeout(15000)
+            page.set_default_timeout(45000 if os.getenv("GITHUB_ACTIONS") else 15000)
             page.on("pageerror", lambda err: errors.append(str(err)))
             page.on(
                 "console",
@@ -162,8 +162,8 @@ def test_viewer(launch, pack, tmp_path, external):
                 expect(engine).to_contain_text(
                     re.compile("Blender|FFmpeg", re.IGNORECASE)
                 )
-                expect(engine).to_contain_text(
-                    re.compile("ready|missing|setup|unavailable", re.IGNORECASE)
+                expect(engine.locator(".eng-tag").first).to_contain_text(
+                    re.compile("^(ready|missing|setup|unavailable|offline)$", re.IGNORECASE)
                 )
                 # The saved picture shows example hardware, never the computer that ran the tests.
                 page.route("**/api/system/engines*", lambda route: route.fulfill(json=example_report()))
