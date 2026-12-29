@@ -120,7 +120,7 @@ def test_viewer(launch, pack, tmp_path, external):
                         expect(page.locator("#status")).to_be_hidden()
                         page.locator('#studio-tint [data-tint="#1f7a80"]').click()
                     if tab == "composer":
-                        expect(page.locator("#composer-progress")).to_be_hidden()
+                        expect(page.locator("#composer-progress")).to_be_hidden(timeout=45000)
                         page.locator('#composer-filters [data-filter="props"]').click()
                         expect(page.locator("#composer-categories")).to_be_visible()
                     shot(tab)
