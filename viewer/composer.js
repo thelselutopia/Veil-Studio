@@ -127,6 +127,61 @@ export function gridReadout(span) {
   return `${count(span)} × ${count(span / shotAspect)} squares @ 1.5m (5 ft)`
 }
 
+// ---- Backlot Sets: whole 3D worlds from a pack's sets/ folder ----
+const slugPattern = /^[a-z0-9][a-z0-9_-]{0,63}$/
+const setScales = [0.1, 10], setTurns = [-180, 180], reach = 500
+const clampTo = (value, [min, max], fallback) =>
+  round(THREE.MathUtils.clamp(Number.isFinite(value) ? value : fallback, min, max))
+const isPoint = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite)
+/** Put the Backlot fields of a room shell in range. A shell without any of them stays exactly as it is. */
+export function cleanBacklot(shell) {
+  if (!isRecord(shell)) return
+  const fields = ['mode', 'backlot_set', 'backlot_scale', 'backlot_rot_deg', 'backlot_use_set_lights']
+  if (!fields.some(key => key in shell)) return
+  shell.mode = shell.mode === 'backlot' ? 'backlot' : 'modular'
+  shell.backlot_set = typeof shell.backlot_set === 'string' && slugPattern.test(shell.backlot_set) ? shell.backlot_set : null
+  shell.backlot_scale = clampTo(shell.backlot_scale, setScales, 1)
+  shell.backlot_rot_deg = clampTo(shell.backlot_rot_deg, setTurns, 0)
+  shell.backlot_use_set_lights = typeof shell.backlot_use_set_lights === 'boolean' ? shell.backlot_use_set_lights : true
+}
+/** The usable sets in a server answer, with only same-origin links and complete camera bookmarks. */
+export function cleanSets(rows) {
+  const found = new Map()
+  for (const row of Array.isArray(rows) ? rows : []) {
+    if (!isRecord(row) || typeof row.slug !== 'string' || !slugPattern.test(row.slug) || found.has(row.slug)) continue
+    const preview_url = relativeUrl(row.preview_url)
+    if (!preview_url) continue
+    const cameras = (Array.isArray(row.cameras) ? row.cameras : [])
+      .filter(shot => isRecord(shot) && typeof shot.id === 'string' && shot.id && isPoint(shot.pos) && isPoint(shot.target) &&
+        Math.hypot(...shot.pos.map((n, i) => n - shot.target[i])) >= 0.2)
+      .map(shot => ({
+        id: shot.id, label: String(shot.label || titleCase(shot.id)), pos: shot.pos, target: shot.target,
+        lens_mm: clampTo(shot.lens_mm, [12, 200], 28),
+      }))
+    found.set(row.slug, {
+      slug: row.slug, title: String(row.title || titleCase(row.slug)), category: String(row.category || 'Set'),
+      description: String(row.description || ''), pack_title: String(row.pack_title || ''),
+      bounds_m: isPoint(row.bounds_m) && row.bounds_m.every(n => n > 0) ? row.bounds_m : [20, 20, 8],
+      spawn_pos: isPoint(row.spawn_pos) ? row.spawn_pos : [0, 0, 0],
+      default_camera: row.default_camera, cameras, has_blend: row.has_blend === true,
+      preview_url, thumb_url: relativeUrl(row.thumb_url),
+    })
+  }
+  return [...found.values()]
+}
+/** A point authored inside a set, after the set is scaled and turned around Z. */
+export function placeInSet([x, y, z], { backlot_scale: scale = 1, backlot_rot_deg: degrees = 0 }) {
+  const turn = THREE.MathUtils.degToRad(degrees)
+  const cos = Math.cos(turn), sin = Math.sin(turn)
+  return [x * cos - y * sin, x * sin + y * cos, z].map(n => clampTo(n * scale, [-reach, reach], 0))
+}
+/** The footprint and height of a placed set, in the same fields as a room shell. */
+export function setSpace({ bounds_m: [w, d, h] }, { backlot_scale: scale = 1, backlot_rot_deg: degrees = 0 }) {
+  const turn = THREE.MathUtils.degToRad(degrees)
+  const cos = Math.abs(Math.cos(turn)), sin = Math.abs(Math.sin(turn))
+  return { width_m: round(scale * (w * cos + d * sin)), depth_m: round(scale * (w * sin + d * cos)), height_m: round(scale * h) }
+}
+
 /** Build a complete scene from a template, using only what the catalog has. */
 export function starter(key, manifest) {
   const template = templatesFor(manifest).find(t => t.id === key) ?? fallbackTemplates[0]
@@ -163,7 +218,7 @@ export function starter(key, manifest) {
   }
 }
 
-function createView({ $, assets, packs, imageUrl, select, move, lift, spin, message, showRig, poseTools, zoomSpan }) {
+function createView({ $, assets, packs, imageUrl, select, move, lift, spin, message, showRig, poseTools, zoomSpan, stageSet, stageSize, setReady }) {
   const canvas = $('canvas')
   const panel = canvas.closest('[role=tabpanel]')
   const defaultHint = $('hint').textContent
@@ -216,6 +271,18 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
   const nodes = new Map()
   let pendingFrame, grid, spec, selected, shot = false, drag, gesture = 0, backdropMesh, skyboxMesh
   let ceiling = null, squares = null, glide = null
+  const backlotGroup = new THREE.Group()
+  backlotGroup.name = 'backlot-set'
+  world.add(backlotGroup)
+  // The set on show: { url, title, loading, surfaces, lights }. The surfaces are what props can stand on.
+  let backlot = null
+  const staged = () => spec?.shell.mode === 'backlot'
+  const surfaces = () => backlot?.surfaces ?? []
+  /** Height of the flat ground used where there is no set under the pointer. */
+  const ground = () => {
+    const set = stageSet()
+    return set ? placeInSet(set.spawn_pos, spec.shell)[2] : 0
+  }
   const topdown = () => spec?.camera.mode === 'topdown'
   const activeCamera = () => topdown() && !glide ? overhead : camera
   const restHint = () => topdown()
@@ -257,13 +324,18 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     renderer.render(world, activeCamera())
   }
   function draw() {
+    // A set keeps its shadows while the camera moves, and only redraws them when something changes.
+    renderer.shadowMap.needsUpdate = true
+    schedule()
+  }
+  function schedule() {
     if (pendingFrame || panel.hidden) return
     pendingFrame = requestAnimationFrame(() => {
       pendingFrame = null
       render()
     })
   }
-  orbit.addEventListener('change', draw)
+  orbit.addEventListener('change', schedule)
 
   function resize() {
     let { clientWidth: w, clientHeight: h } = canvas.parentElement
@@ -274,6 +346,8 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     }
     renderer.setSize(Math.floor(w), Math.floor(h))
     camera.aspect = w / h
+    // A street is much deeper than a room, so it needs a finer depth range.
+    camera.near = staged() ? 0.1 : 0.01
     camera.fov = shot ? THREE.MathUtils.radToDeg(2 * Math.atan(12 / spec.camera.lens_mm)) : 42
     camera.updateProjectionMatrix()
     if (topdown()) aimOverhead()
@@ -362,6 +436,37 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     step()
   }
 
+  /** Put the orbit camera at a saved view, gliding there when asked. */
+  function look({ pos, target }, smooth = false) {
+    settle()
+    endDrag()
+    resize()
+    const start = { position: camera.position.clone(), quaternion: camera.quaternion.clone() }
+    orbit.target.copy(toView(target))
+    camera.position.copy(toView(pos))
+    camera.lookAt(orbit.target)
+    if (!smooth || topdown() || panel.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      orbit.update()
+      return draw()
+    }
+    const run = glide = { position: camera.position.clone(), quaternion: camera.quaternion.clone() }
+    orbit.enabled = false
+    const began = performance.now()
+    const step = () => {
+      if (glide !== run) return
+      const t = THREE.MathUtils.smoothstep((performance.now() - began) / 650, 0, 1)
+      camera.position.lerpVectors(start.position, run.position, t)
+      camera.quaternion.slerpQuaternions(start.quaternion, run.quaternion, t)
+      if (t === 1) {
+        settle()
+        orbit.update()
+      }
+      render()
+      if (glide) requestAnimationFrame(step)
+    }
+    step()
+  }
+
   function frame(asShot = false) {
     settle()
     // Overhead, the view already is the shot.
@@ -377,7 +482,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       camera.position.copy(toView(spec.camera.pos))
       orbit.target.copy(toView(spec.camera.target))
     } else {
-      const { width_m: w, depth_m: d, height_m: h } = spec.shell
+      const { width_m: w, depth_m: d, height_m: h } = stageSize()
       // Fit all eight corners against the horizontal and vertical field of view.
       orbit.target.set(0, h * 0.25, 0)
       const direction = new THREE.Vector3(0.27, 0.83, 1).normalize()
@@ -401,7 +506,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     const [side, pool] = moods[light.mood]
     const azimuth = THREE.MathUtils.degToRad(light.key_angle_deg)
     const altitude = THREE.MathUtils.degToRad(light.key_elevation_deg)
-    const { width_m: w, depth_m: d, height_m: h } = spec.shell
+    const { width_m: w, depth_m: d, height_m: h } = stageSize()
     key.position.set(Math.cos(azimuth)*Math.cos(altitude), Math.sin(altitude),
       -Math.sin(azimuth)*Math.cos(altitude)).multiplyScalar(Math.max(w,d,h)*1.8)
     key.color.set(light.key_color || side)
@@ -479,14 +584,14 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       backdropMesh.removeFromParent()
       backdropMesh = null
     }
-    const { width_m: w, depth_m: d, height_m: h } = spec.shell
+    const { width_m: w, depth_m: d, height_m: h } = stageSize()
     const skySlug = spec.shell.skybox || 'mood_auto'
     const bdSlug = spec.shell.backdrop || 'none'
     const rotRad = THREE.MathUtils.degToRad(Number(spec.shell.backdrop_rot_deg) || 0)
 
     // 1. 360° Skybox Dome
     if (skySlug !== 'mood_auto' || bdSlug === 'black_void') {
-      const sGeom = new THREE.SphereGeometry(220, 48, 24)
+      const sGeom = new THREE.SphereGeometry(Math.max(220, Math.max(w, d) * 2), 48, 24)
       let sMat
       if (skySlug === 'black_void' || bdSlug === 'black_void') {
         sMat = new THREE.MeshBasicMaterial({ color: 0x050608, side: THREE.BackSide, fog: false, depthWrite: false })
@@ -586,34 +691,112 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     draw()
   }
 
+  // ---- Backlot Set ----
+  function disposeSet(root) {
+    const spent = new Set()
+    root.traverse(node => {
+      if (node.geometry) spent.add(node.geometry)
+      if (node.skeleton) spent.add(node.skeleton)
+      if (node.isLight || node.isInstancedMesh) spent.add(node)
+      for (const material of [node.material ?? []].flat()) {
+        spent.add(material)
+        for (const value of Object.values(material)) if (value?.isTexture) spent.add(value)
+      }
+    })
+    for (const thing of spent) {
+      thing.dispose()
+      // Decoded pictures stay in memory until they are closed.
+      if (thing.isTexture) thing.source.data?.close?.()
+    }
+    root.removeFromParent()
+  }
+  function dropBacklot() {
+    backlot = null
+    for (const child of [...backlotGroup.children]) disposeSet(child)
+  }
+  /** Show the scene's set, or clear it away. Loading the same set twice is free. */
+  function syncBacklot() {
+    const set = stageSet()
+    if (backlot && backlot.url !== set?.preview_url) dropBacklot()
+    if (set) {
+      const { backlot_scale: scale, backlot_rot_deg: degrees } = spec.shell
+      backlotGroup.scale.setScalar(scale)
+      backlotGroup.rotation.y = THREE.MathUtils.degToRad(degrees)
+      backlotGroup.updateMatrixWorld(true)
+      if (!backlot) loadBacklot(set)
+      for (const light of backlot.lights) light.visible = spec.shell.backlot_use_set_lights
+    }
+    progress()
+  }
+  async function loadBacklot(set) {
+    const run = backlot = { url: set.preview_url, title: set.title, loading: true, surfaces: [], lights: [] }
+    try {
+      const { scene } = await loader.loadAsync(run.url)
+      // Another set was picked, or the room came back, while this one was loading.
+      if (backlot !== run) return disposeSet(scene)
+      const lights = []
+      scene.traverse(node => {
+        if (node.isLight) lights.push(node)
+        if (!node.isMesh) return
+        node.castShadow = ![node.material].flat().some(material => material.transparent)
+        node.receiveShadow = true
+        run.surfaces.push(node)
+      })
+      // glTF stores candela. Bring lamps to the same preview brightness as practical lights.
+      for (const light of lights) if (!light.isDirectionalLight) light.intensity *= 0.1 * 4 * Math.PI / 683
+      // Every extra light costs time on every pixel, so the preview keeps the brightest few.
+      lights.sort((a, b) => b.intensity - a.intensity)
+      for (const light of lights.slice(8)) light.visible = false
+      run.lights = lights.slice(0, 8)
+      backlotGroup.add(scene)
+    } catch (error) {
+      if (backlot !== run) return
+      console.warn('Could not preview the set ' + set.slug, error)
+      message('Could not load the 3D preview of ' + set.title)
+      run.failed = true
+    }
+    run.loading = false
+    syncBacklot()
+    draw()
+    setReady()
+  }
+
   function buildShell() {
     for (const child of shell.children) child.geometry.dispose()
     grid?.material.dispose()
     shell.clear()
     ceiling = null
-    const { width_m: w, depth_m: d, height_m: h, has_ceiling, extended_floor, walls } = spec.shell
-    const fw = extended_floor ? Math.max(w, 60) : w
-    const fd = extended_floor ? Math.max(d, 60) : d
-    box(0, 0, -0.06, fw, fd, 0.12, 'floor_main')
-    if (has_ceiling) {
-      // The cutaway roof is visible from below, just as in the Blender shot.
-      ceiling = box(0, 0, h + 0.06, w, d, 0.12, 'ceiling_main')
-      ceiling.name = 'room-ceiling'
-      ceiling.userData.groups = ceiling.geometry.groups
-      syncCeiling()
-    }
-    const wallDefs = [[-1, 0, 1, 'left'], [1, 0, 0, 'right'], [0, 1, 5, 'back'], [0, -1, 4, 'front']]
-    for (const [x, y, face, key] of wallDefs) {
-      if (!walls?.[key]) continue
-      box(x * (w/2 + 0.06), y * (d/2 + 0.06), h/2, x ? 0.12 : w + 0.24, x ? d : 0.12, h, 'wall_interior', face)
-      for (const [z, height] of [[0.07, 0.14], [h - 0.0425, 0.085]]) {
-        box(x * (w/2 - 0.016), y * (d/2 - 0.016), z, x ? 0.032 : w - 0.064, x ? d : 0.032, height, 'trim_wood')
+    const { has_ceiling, extended_floor, walls } = spec.shell
+    const { width_m: w, depth_m: d, height_m: h } = stageSize()
+    const base = ground()
+    syncBacklot()
+    if (staged()) clearDrop()
+    renderer.shadowMap.autoUpdate = !staged()
+    orbit.maxDistance = Math.max(300, 3 * Math.max(w, d))
+    if (!staged()) {
+      const fw = extended_floor ? Math.max(w, 60) : w
+      const fd = extended_floor ? Math.max(d, 60) : d
+      box(0, 0, -0.06, fw, fd, 0.12, 'floor_main')
+      if (has_ceiling) {
+        // The cutaway roof is visible from below, just as in the Blender shot.
+        ceiling = box(0, 0, h + 0.06, w, d, 0.12, 'ceiling_main')
+        ceiling.name = 'room-ceiling'
+        ceiling.userData.groups = ceiling.geometry.groups
+        syncCeiling()
+      }
+      const wallDefs = [[-1, 0, 1, 'left'], [1, 0, 0, 'right'], [0, 1, 5, 'back'], [0, -1, 4, 'front']]
+      for (const [x, y, face, key] of wallDefs) {
+        if (!walls?.[key]) continue
+        box(x * (w/2 + 0.06), y * (d/2 + 0.06), h/2, x ? 0.12 : w + 0.24, x ? d : 0.12, h, 'wall_interior', face)
+        for (const [z, height] of [[0.07, 0.14], [h - 0.0425, 0.085]]) {
+          box(x * (w/2 - 0.016), y * (d/2 - 0.016), z, x ? 0.032 : w - 0.064, x ? d : 0.032, height, 'trim_wood')
+        }
       }
     }
     buildBackdrop()
     const lines = []
-    for (let i = -Math.floor(w/2); i <= w/2; i++) lines.push(i, 0.005, -d/2, i, 0.005, d/2)
-    for (let i = -Math.floor(d/2); i <= d/2; i++) lines.push(-w/2, 0.005, i, w/2, 0.005, i)
+    for (let i = -Math.floor(w/2); i <= w/2; i++) lines.push(i, base + 0.005, -d/2, i, base + 0.005, d/2)
+    for (let i = -Math.floor(d/2); i <= d/2; i++) lines.push(-w/2, base + 0.005, i, w/2, base + 0.005, i)
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3))
     grid = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
@@ -623,6 +806,8 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     const radius = Math.max(w, d, h)
     Object.assign(key.shadow.camera, { left: -radius, right: radius, top: radius, bottom: -radius, far: radius * 4 })
     key.shadow.camera.updateProjectionMatrix()
+    // Across a whole street one shadow pixel covers several centimetres of wall.
+    key.shadow.normalBias = staged() ? Math.max(0.008, 1.5 * radius / key.shadow.mapSize.x) : 0.008
     fill.position.set(w * 0.13, h * 0.72, -d * 0.12)
     updateLight()
     finish()
@@ -630,8 +815,8 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
 
   function progress() {
     const count = props.children.filter(n => !n.children.length).length
-    $('progress').textContent = 'Loading props · ' + count
-    $('progress').hidden = !count
+    $('progress').textContent = backlot?.loading ? 'Loading set · ' + backlot.title : 'Loading props · ' + count
+    $('progress').hidden = !count && !backlot?.loading
   }
 
   function makeLamp(root, item) {
@@ -796,6 +981,42 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     ), activeCamera())
     return ray.ray.intersectPlane(floor, new THREE.Vector3())
   }
+  const down = new THREE.Raycaster()
+  /** The first surface of the set straight below a point. */
+  function below(origin) {
+    down.set(origin, new THREE.Vector3(0, -1, 0))
+    return down.intersectObjects(surfaces(), false)[0]?.point ?? null
+  }
+  /** Where something dropped under the pointer comes to rest: on the set, or on flat ground beside it. */
+  function land(event) {
+    floor.constant = -ground()
+    const flat = point(event)
+    if (!staged()) return flat
+    const hit = ray.intersectObjects(surfaces(), false)[0]
+    if (!hit) {
+      // Close to the horizon the flat ground is very far away.
+      const { width_m: w, depth_m: d } = stageSize()
+      flat?.set(THREE.MathUtils.clamp(flat.x, -w/2, w/2), flat.y, THREE.MathUtils.clamp(flat.z, -d/2, d/2))
+      return flat
+    }
+    const matrix = hit.object.matrixWorld.clone()
+    if (hit.object.isInstancedMesh) {
+      const copy = new THREE.Matrix4()
+      hit.object.getMatrixAt(hit.instanceId, copy)
+      matrix.multiply(copy)
+    }
+    const normal = hit.face.normal.clone().applyNormalMatrix(new THREE.Matrix3().getNormalMatrix(matrix))
+    if (normal.dot(ray.ray.direction) > 0) normal.negate()
+    if (normal.y >= 0.5) return hit.point
+    // A wall or an underside cannot hold anything, so step off it and stand at its foot.
+    const foot = hit.point.clone().addScaledVector(normal, 0.05)
+    return below(foot) ?? foot.setY(ground())
+  }
+  function clearDrop() {
+    if (!cursor.visible) return
+    cursor.visible = false
+    $('hint').textContent = shot ? $('hint').textContent : restHint()
+  }
   // Take ownership before OrbitControls only when the pointer hits a prop.
   canvas.addEventListener('pointerdown', e => {
     floorPress = null
@@ -806,8 +1027,12 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       e.stopImmediatePropagation()
       return
     }
+    floor.constant = 0
     point(e)
-    let root = ray.intersectObjects(props.children.filter(node => node.visible), true)[0]?.object
+    const touch = ray.intersectObjects(props.children.filter(node => node.visible), true)[0]
+    // Something behind a building is out of reach.
+    const wall = touch && ray.intersectObjects(surfaces(), false)[0]
+    let root = wall && wall.distance < touch.distance - 0.05 ? null : touch?.object
     if (!root) {
       floorPress = e
       return
@@ -817,17 +1042,26 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     // While posing, a press on the actor itself orbits the view and leaves the actor in place.
     if (posing && item.id === selected) return
     select(item)
-    floor.constant = item.kind ? -item.pos[2] : 0
+    // Lights slide at their own height. In a set, everything else follows the surface under the pointer.
+    const follow = staged() && !item.kind
+    floor.constant = item.kind ? -item.pos[2] : -ground()
     const hit = point(e)
-    if (!hit) { floor.constant = 0; return }
+    if (!hit && !follow) return
     e.stopImmediatePropagation()
     canvas.setPointerCapture(e.pointerId)
     // Shift raises or lowers, Alt turns, a plain drag slides along the floor.
     const mode = e.shiftKey ? 'lift' : e.altKey && !item.kind ? 'spin' : 'move'
     const across = topdown() ? overhead.top - overhead.bottom
       : 2 * camera.position.distanceTo(root.position) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))
+    // Aim at the foot of the prop, however high up it was grabbed.
+    const rect = canvas.getBoundingClientRect()
+    const foot = root.position.clone().project(activeCamera())
+    const inView = Math.abs(foot.z) < 1
     drag = {
-      item, mode, pointer: e.pointerId, offset: root.position.clone().sub(hit), key: mode + ++gesture,
+      item, mode, follow, pointer: e.pointerId, offset: hit && root.position.clone().sub(hit),
+      aimX: inView ? rect.left + (foot.x + 1) / 2 * rect.width - e.clientX : 0,
+      aimY: inView ? rect.top + (1 - foot.y) / 2 * rect.height - e.clientY : 0,
+      key: mode + ++gesture,
       x: e.clientX, y: e.clientY, height: item.pos[2], turn: item.rot_z_deg,
       metres: across / canvas.clientHeight,
     }
@@ -836,10 +1070,10 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
   }, true)
   canvas.addEventListener('pointerup', e => {
     if (e.pointerId !== floorPress?.pointerId || Math.hypot(e.clientX - floorPress.clientX, e.clientY - floorPress.clientY) > 4) return
-    const hit = point(e)
+    const hit = land(e)
     const { width_m, depth_m } = spec.shell
-    cursor.visible = !!hit && Math.abs(hit.x) <= width_m/2 && Math.abs(hit.z) <= depth_m/2
-    if (cursor.visible) cursor.position.set(hit.x, 0.012, hit.z)
+    cursor.visible = !!hit && (staged() || Math.abs(hit.x) <= width_m/2 && Math.abs(hit.z) <= depth_m/2)
+    if (cursor.visible) cursor.position.set(hit.x, hit.y + 0.012, hit.z)
     $('hint').textContent = cursor.visible ? 'Drop point set · Choose a prop, actor or light' : restHint()
     select(null)
   })
@@ -849,17 +1083,24 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       return lift(drag.item, drag.height + (drag.y - e.clientY) * drag.metres, drag.key)
     }
     if (drag.mode === 'spin') return spin(drag.item, Math.round(drag.turn + (e.clientX - drag.x) * 0.5), drag.key)
+    if (drag.follow) {
+      // A click with a shaky hand must not pull a prop off the shelf it was raised to.
+      if (!drag.moved && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) <= 4) return
+      drag.moved = true
+      const spot = land({ clientX: e.clientX + drag.aimX, clientY: e.clientY + drag.aimY })
+      if (spot) move(drag.item, ...toScene(spot).map(n => THREE.MathUtils.clamp(n, -reach, reach)), drag.key)
+      return
+    }
     const hit = point(e)
     if (!hit) return
     hit.add(drag.offset)
-    const { width_m, depth_m } = spec.shell
+    const { width_m, depth_m } = stageSize()
     move(drag.item, round(THREE.MathUtils.clamp(hit.x, -width_m/2, width_m/2)),
-      round(THREE.MathUtils.clamp(-hit.z, -depth_m/2, depth_m/2)), drag.key)
+      round(THREE.MathUtils.clamp(-hit.z, -depth_m/2, depth_m/2)), drag.item.pos[2], drag.key)
   })
   function endDrag() {
     drag = null
     delete canvas.dataset.drag
-    floor.constant = 0
     orbit.enabled = !topdown() && !glide
   }
   function release(e) {
@@ -881,6 +1122,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       buildShell()
       buildBattlemap()
       frame()
+      if (stageSet()) look(scene.camera)
       scene.items.forEach(add)
       scene.lights.forEach(add)
     },
@@ -889,6 +1131,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       endDrag()
       poser.stop()
       const { shell: oldShell, camera: oldCamera } = spec
+      const oldSet = backlot?.url
       spec = next
       const wanted = new Map([...next.items, ...next.lights].map(item => [item.id, item]))
       for (const node of [...props.children]) {
@@ -905,16 +1148,22 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       if (JSON.stringify(oldShell) === JSON.stringify(next.shell)) updateLight()
       else buildShell()
       buildBattlemap()
-      const resized = ['width_m', 'depth_m', 'height_m'].some(key => oldShell[key] !== next.shell[key])
+      const world = stageSet()?.preview_url
+      const resized = (oldShell.mode === 'backlot') !== staged() || ['width_m', 'depth_m', 'height_m'].some(key => oldShell[key] !== next.shell[key])
       if ((oldCamera.mode === 'topdown') !== topdown()) switchCamera()
       else if (topdown()) {
         syncCeiling()
         resize()
       }
-      if (shot ? JSON.stringify(oldCamera) !== JSON.stringify(next.camera) : resized) frame(shot)
+      if (world && world !== oldSet) {
+        frame()
+        look(next.camera)
+      } else if (shot ? JSON.stringify(oldCamera) !== JSON.stringify(next.camera) : resized) frame(shot)
     },
     // A rescan can move a model or texture to another pack.
     refreshCatalog() {
+      // Try a set that would not load once more.
+      if (backlot?.failed) dropBacklot()
       for (const node of [...props.children]) {
         const { item, url } = node.userData
         if (item.kind || url === modelUrl(item.slug)) continue
@@ -923,12 +1172,22 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       }
       buildShell()
     },
-    add, remove, transform, frame, buildShell, buildBattlemap, updateLight, finish, draw, resize,
+    add, remove, transform, frame, look, buildShell, buildBattlemap, updateLight, finish, draw, resize,
     dropPoint() {
-      if (!cursor.visible) return [0, 0, 0]
+      if (!cursor.visible) {
+        const set = stageSet()
+        return set ? placeInSet(set.spawn_pos, spec.shell) : [0, 0, 0]
+      }
       cursor.visible = false
       $('hint').textContent = restHint()
-      return [round(cursor.position.x), round(-cursor.position.z), 0]
+      return [round(cursor.position.x), round(-cursor.position.z), round(cursor.position.y - 0.012)]
+    },
+    /** Height of the surface under an object. A small step up still counts, so a sunken prop can climb back out. */
+    floorUnder(item) {
+      if (!staged()) return 0
+      const from = toView(item.pos)
+      from.y += 0.3
+      return round(below(from)?.y ?? ground())
     },
     highlight(item) {
       selected = item?.id
@@ -971,6 +1230,17 @@ export function initComposer({
   const history = createHistory()
   let scene, selected, view, template
   let availableBackdrops = [], availableSkyboxes = []
+  let sets = [], setsState = 'loading'
+  // The Backlot panel is open, but there is no set to stage the scene in yet. The scene stays a modular room.
+  let browsing = false
+  const onBacklot = () => scene?.shell.mode === 'backlot'
+  /** The Backlot Set in use, or null in a modular room or when its pack is not loaded. */
+  const stageSet = () => onBacklot() ? sets.find(set => set.slug === scene.shell.backlot_set) ?? null : null
+  /** Width, depth and height of whatever the scene is staged in. */
+  function stageSize() {
+    const set = stageSet()
+    return set ? setSpace(set, scene.shell) : scene.shell
+  }
   function indexCatalog() {
     assets.clear()
     packs.clear()
@@ -993,7 +1263,10 @@ export function initComposer({
     solve: (name, solved, gesture) => solveLimb(name, solved, gesture),
   }
   try {
-    view = createView({ $, assets, packs, imageUrl, select, move, lift, spin, message, showRig, poseTools, zoomSpan })
+    view = createView({
+      $, assets, packs, imageUrl, select, move, lift, spin, message, showRig, poseTools, zoomSpan,
+      stageSet, stageSize, setReady: () => syncTransform(),
+    })
   } catch (error) {
     console.warn('Composer WebGL unavailable', error)
     $('progress').hidden = false
@@ -1039,8 +1312,9 @@ export function initComposer({
       $('spot-angle').value = selected.spot_angle_deg
       $('radius').value = selected.radius
     }
-    $('floor').disabled = !selected || selected.pos[2] === 0
-    $('adjust').querySelector('[data-raise^="-"]').disabled = !(selected?.pos[2] > 0)
+    const rest = selected ? view?.floorUnder(selected) ?? 0 : 0
+    $('floor').disabled = !selected || selected.pos[2] === rest
+    $('adjust').querySelector('[data-raise^="-"]').disabled = !(selected?.pos[2] > rest)
     $('size-reset').disabled = !selected || selected.scale === 1
     tintControl.sync(selected?.tint, selected?.tint_strength)
     // Only plain hex reaches CSS. The background shorthand would also accept url(...).
@@ -1268,7 +1542,7 @@ export function initComposer({
     syncTransform()
     mark(gesture)
   }
-  function move(item, x, y, gesture) {
+  function move(item, x, y, z, gesture) {
     if (posing) setPosing(false)
     if (item.kind) {
       item.target[0] = round(item.target[0] + x - item.pos[0])
@@ -1276,12 +1550,15 @@ export function initComposer({
     }
     item.pos[0] = x
     item.pos[1] = y
+    item.pos[2] = z
     changeProp(gesture)
   }
   // Stepping or dragging down stops at the floor. Exact numbers can still go below it.
   function lift(item, height, gesture) {
     if (posing) setPosing(false)
-    item.pos[2] = round(THREE.MathUtils.clamp(height, Math.min(0, item.pos[2]), 50))
+    const rest = view?.floorUnder(item) ?? 0
+    const top = onBacklot() ? reach : 50
+    item.pos[2] = round(THREE.MathUtils.clamp(height, Math.min(rest, item.pos[2]), top))
     changeProp(gesture)
   }
   function spin(item, degrees, gesture) {
@@ -1297,7 +1574,7 @@ export function initComposer({
   for (const button of $('adjust').querySelectorAll('[data-raise]')) {
     button.onclick = () => lift(selected, selected.pos[2] + Number(button.dataset.raise))
   }
-  $('floor').onclick = () => lift(selected, 0)
+  $('floor').onclick = () => lift(selected, view?.floorUnder(selected) ?? 0)
   for (const button of $('adjust').querySelectorAll('[data-turn]')) {
     button.onclick = () => spin(selected, selected.rot_z_deg + Number(button.dataset.turn))
   }
@@ -1347,8 +1624,8 @@ export function initComposer({
       else syncSettings()
     }
   }
-  numeric('x', n => move(selected, n, selected.pos[1]))
-  numeric('y', n => move(selected, selected.pos[0], n))
+  numeric('x', n => move(selected, n, selected.pos[1], selected.pos[2]))
+  numeric('y', n => move(selected, selected.pos[0], n, selected.pos[2]))
   numeric('z', n => { setPosing(false); selected.pos[2] = n; changeProp() })
   numeric('watts', n => { selected.watts = n; changeProp() })
   numeric('radius', n => { selected.radius = n; changeProp() })
@@ -1373,9 +1650,10 @@ export function initComposer({
       lamp.target[0] = round(lamp.target[0] + shift)
     } else {
       const [kind, color, watts, radius, z] = practicals[preset]
-      const [x, y] = view?.dropPoint() ?? [0, 0]
-      lamp = { kind, color, watts, radius, label: preset, target: [x, y, 0],
-        pos: [x, y, Math.min(z, scene.shell.height_m - 0.1)], spot_angle_deg: 55 }
+      const [x, y, base] = view?.dropPoint() ?? [0, 0, 0]
+      const height = onBacklot() ? base + z : Math.min(z, scene.shell.height_m - 0.1)
+      lamp = { kind, color, watts, radius, label: preset, target: [x, y, base],
+        pos: [x, y, round(height)], spot_angle_deg: 55 }
     }
     lamp.id = nextId('light_', scene.lights.length)
     scene.lights.push(lamp)
@@ -1393,7 +1671,7 @@ export function initComposer({
     const pos = source ? source.pos.slice() : view?.dropPoint() ?? [0, 0, 0]
     if (source) {
       const offset = (assets.get(slug)?.dimensions_m?.[0] ?? 1) * source.scale + 0.1
-      const edge = scene.shell.width_m / 2
+      const edge = onBacklot() ? reach : scene.shell.width_m / 2
       pos[0] = round(THREE.MathUtils.clamp(pos[0] + (pos[0] > 0 ? -offset : offset), -edge, edge))
     }
     const item = { pose: 'standing_idle', head_yaw_deg: 0, head_pitch_deg: 0, rot_z_deg: 0, scale: 1,
@@ -1578,13 +1856,217 @@ export function initComposer({
 
   function syncShellPresetButtons() {
     const { has_ceiling, walls } = scene.shell
-    const mode = has_ceiling
+    const mode = onBacklot() || browsing ? 'backlot' : has_ceiling
       ? 'indoor'
       : (!walls.back && !walls.front && (walls.left || walls.right)) ? 'alley'
         : (!walls.back && !walls.left && !walls.right && !walls.front) ? 'outdoor' : ''
     for (const btn of $('shell-presets').children) {
-      btn.setAttribute('aria-pressed', btn.dataset.shell === mode ? 'true' : 'false')
+      btn.setAttribute('aria-pressed', (btn.dataset.shell ?? btn.dataset.shellMode) === mode ? 'true' : 'false')
     }
+  }
+
+  // ---- Backlot Set ----
+  const setPanel = el('div', null, 'backlot-panel')
+  setPanel.id = 'composer-backlot-panel'
+  setPanel.setAttribute('role', 'group')
+  setPanel.setAttribute('aria-label', 'Backlot Set')
+  const setNote = el('p', null, 'backlot-note')
+  setNote.id = 'composer-backlot-note'
+  setNote.setAttribute('role', 'status')
+  const setPicker = el('div', null, 'backlot-picker')
+  setPicker.id = 'composer-backlot-sets'
+  setPicker.setAttribute('role', 'group')
+  setPicker.setAttribute('aria-label', 'Choose a set')
+  const setControls = el('div', null, 'backlot-controls')
+  const setShots = el('div', null, 'backlot-cameras')
+  setShots.id = 'composer-backlot-cameras'
+  setShots.setAttribute('role', 'group')
+  setShots.setAttribute('aria-label', 'Set camera bookmarks')
+  const setShotsNote = el('small', 'This set has no saved cameras. Orbit to a view you like, then use it as the shot camera.')
+  const setSliders = [
+    ['backlot_scale', 'Set Scale', ...setScales, 0.05, 1, n => n.toFixed(2) + '×'],
+    ['backlot_rot_deg', 'Set Rotation', ...setTurns, 1, 0, n => n + '°'],
+  ].map(([key, text, min, max, step, value, format]) => {
+    const row = el('label', null, 'field backlot-field')
+    const caption = el('span', text + ' ')
+    const output = el('output')
+    const input = el('input')
+    Object.assign(input, { type: 'range', min, max, step, value, id: 'composer-' + key.replaceAll('_', '-') })
+    input.oninput = () => {
+      scene.shell[key] = Number(input.value)
+      syncBacklot()
+      view?.buildShell()
+      syncTransform()
+      mark(key)
+    }
+    caption.append(output)
+    row.append(caption, input)
+    return { key, row, input, output, format }
+  })
+  const setLights = el('input')
+  setLights.type = 'checkbox'
+  setLights.id = 'composer-backlot-use-set-lights'
+  setLights.onchange = () => {
+    scene.shell.backlot_use_set_lights = setLights.checked
+    view?.buildShell()
+    mark()
+  }
+  const setLightsRow = el('label', null, 'check-inline')
+  setLightsRow.append(setLights, "Use Set's Built-In Lights")
+  setControls.append(el('h3', 'Set cameras'), setShots, setShotsNote, ...setSliders.map(slider => slider.row), setLightsRow,
+    el('small', 'Click or drag props & cast onto any floor, sidewalk, or stair in the set.', 'backlot-snap'))
+  setPanel.append(el('h3', 'Backlot Set'), setNote, setPicker, setControls)
+  $('shell-presets').after(setPanel)
+  // These build the modular room, which a set replaces.
+  const roomControls = [
+    $('width').closest('.composer-size'), $('ceiling').closest('.shell-toggles'),
+    $('browse-materials').closest('h3'), $('slots'),
+  ]
+
+  /** A bookmark as a shot camera, moved along with the set's scale and turn. */
+  const shotFrom = ({ pos, target, lens_mm }) =>
+    ({ pos: placeInSet(pos, scene.shell), target: placeInSet(target, scene.shell), lens_mm })
+  /** The view a set opens on: its default camera, or else one that takes in the whole set. */
+  function openingShot(set) {
+    const saved = set.cameras.find(shot => shot.id === set.default_camera) ?? set.cameras[0]
+    if (saved) return shotFrom(saved)
+    const { width_m, depth_m, height_m } = setSpace(set, scene.shell)
+    const base = placeInSet(set.spawn_pos, scene.shell)[2]
+    const lens_mm = 28
+    const away = Math.hypot(width_m, depth_m, height_m) / 2 / Math.sin(Math.atan(12 / lens_mm))
+    const target = [0, 0, base + height_m / 4]
+    const pos = [0.2, -0.85, 0.49].map((n, i) => clampTo(target[i] + n * away, [-reach, reach], 0))
+    return { pos, target: target.map(round), lens_mm }
+  }
+  function renderSets() {
+    setPicker.replaceChildren(...sets.map(set => {
+      const button = el('button', null, 'backlot-card')
+      button.type = 'button'
+      button.dataset.set = set.slug
+      button.title = [set.description, set.pack_title].filter(Boolean).join(' · ')
+      const text = el('span', null, 'backlot-card-text')
+      text.append(el('strong', set.title), el('small', `${set.category} · ${set.bounds_m.map(n => Math.round(n * 10) / 10).join(' × ')} m`),
+        el('span', set.has_blend ? 'Cycles .blend' : 'GLB', 'backlot-badge'))
+      const picture = el('span', null, 'backlot-thumb')
+      if (set.thumb_url) {
+        const image = el('img')
+        Object.assign(image, { alt: '', loading: 'lazy', src: set.thumb_url })
+        image.onerror = () => image.remove()
+        picture.append(image)
+      }
+      button.append(picture, text)
+      button.onclick = () => { if (scene.shell.backlot_set !== set.slug) useSet(set) }
+      return button
+    }))
+  }
+  function syncBacklot() {
+    const on = onBacklot() || browsing, set = stageSet(), { shell, camera } = scene
+    setPanel.hidden = !on
+    for (const node of roomControls) node.hidden = on
+    $('frame').textContent = onBacklot() ? 'Frame set' : 'Frame room'
+    if (!on) return
+    setPicker.hidden = !sets.length
+    setControls.hidden = !set
+    for (const button of setPicker.children) button.setAttribute('aria-pressed', button.dataset.set === set?.slug)
+    if (!set && shell.backlot_set && setsState === 'ready') {
+      setNote.replaceChildren(`${titleCase(shell.backlot_set)} is not in the active packs. Enable its pack to bring it back${sets.length ? ', or pick another set' : ''}.`)
+    } else if (sets.length) {
+      setNote.replaceChildren('Pick a world to stage this scene in.')
+    } else if (setsState === 'ready') {
+      setNote.replaceChildren('No Backlot Sets installed in active packs yet — enable a pack with ', el('code', 'sets/'), ' to load full 3D worlds.')
+    } else {
+      setNote.replaceChildren(setsState === 'failed' ? 'Could not reach the studio server for its Backlot Sets.' : 'Looking for Backlot Sets…')
+    }
+    setNote.hidden = !!set
+    if (!set) return setShots.replaceChildren()
+    for (const { key, input, output, format } of setSliders) {
+      input.value = shell[key]
+      output.value = format(shell[key])
+    }
+    setLights.checked = shell.backlot_use_set_lights
+    setShotsNote.hidden = set.cameras.length > 0
+    const chips = set.cameras.map(shot => {
+      const chip = el('button', shot.label, 'chip-btn')
+      const { pos, target, lens_mm } = shotFrom(shot)
+      chip.type = 'button'
+      chip.dataset.camera = shot.id
+      chip.title = lens_mm + ' mm'
+      chip.setAttribute('aria-pressed', JSON.stringify([pos, target, lens_mm]) === JSON.stringify([camera.pos, camera.target, camera.lens_mm]))
+      chip.onclick = () => useBookmark(shot)
+      return chip
+    })
+    // Rebuilding the row must not take the keyboard focus away.
+    const focused = setShots.contains(document.activeElement) ? document.activeElement.dataset.camera : null
+    setShots.replaceChildren(...chips)
+    chips.find(chip => chip.dataset.camera === focused)?.focus()
+  }
+  function useBookmark(shot) {
+    Object.assign(scene.camera, shotFrom(shot))
+    // Bookmarks are ordinary cameras, so they leave the overhead view.
+    if (overheadOn()) {
+      scene.camera.mode = 'perspective'
+      view?.switchCamera()
+    }
+    syncSettings()
+    view?.look(scene.camera, true)
+    mark()
+  }
+  // The room's own shot camera, kept for the way back from a set.
+  let roomShot = null
+  /** Stage the scene in a set and open on its default view. */
+  function useSet(set) {
+    const { shell, camera } = scene
+    if (!onBacklot()) roomShot = structuredClone({ pos: camera.pos, target: camera.target, lens_mm: camera.lens_mm })
+    browsing = false
+    shell.mode = 'backlot'
+    shell.backlot_set = set.slug
+    cleanBacklot(shell)
+    Object.assign(camera, openingShot(set))
+    if (overheadOn()) camera.ortho_scale = roomSpan(stageSize())
+    syncSettings()
+    view?.buildShell()
+    view?.frame()
+    view?.look(camera, true)
+    syncTransform()
+    mark()
+  }
+  function leaveBacklot() {
+    const { shell, camera } = scene
+    shell.mode = 'modular'
+    const { pos, target, lens_mm } = roomShot ?? defaults.camera
+    Object.assign(camera, structuredClone({ pos, target, lens_mm }))
+    if (overheadOn()) camera.ortho_scale = roomSpan(shell)
+    roomShot = null
+  }
+  $('shell-backlot').onclick = () => {
+    if (onBacklot()) return
+    const last = scene.shell.backlot_set
+    const set = sets.find(set => set.slug === last) ?? (last ? null : sets[0])
+    if (set) return useSet(set)
+    browsing = true
+    syncShellPresetButtons()
+    syncBacklot()
+    refreshBacklots()
+  }
+  // Packs bring sets with them, so the list is read again whenever the packs or the project change.
+  let setsRequest = 0
+  async function refreshBacklots() {
+    const request = ++setsRequest
+    let fresh = null
+    try { fresh = cleanSets((await api('sets')).sets) }
+    // An older server has no sets. Any other trouble keeps the list there is.
+    catch (err) { if (err.status === 404) fresh = [] }
+    if (request !== setsRequest) return
+    const before = stageSet()
+    setsState = fresh ? 'ready' : 'failed'
+    if (fresh) sets = fresh
+    const after = stageSet()
+    renderSets()
+    syncBacklot()
+    if (JSON.stringify(before) === JSON.stringify(after)) return
+    view?.buildShell()
+    if (after && !before) view?.look(scene.camera)
+    syncTransform()
   }
 
   // ---- Battlemap floor ----
@@ -1778,10 +2260,10 @@ export function initComposer({
   }
   function setBattlecam(on) {
     if (on === overheadOn()) return
-    const { camera, shell } = scene
+    const { camera } = scene
     if (on) camera.grid_overlay ??= true
     camera.mode = on ? 'topdown' : 'perspective'
-    cleanBattlecam(camera, shell)
+    cleanBattlecam(camera, stageSize())
     syncBattlecam()
     view?.switchCamera()
     mark()
@@ -1848,6 +2330,7 @@ export function initComposer({
     $('lens').value = camera.lens_mm
     syncBattlemap()
     syncBattlecam()
+    syncBacklot()
   }
   for (const key of ['width', 'depth', 'height']) {
     numeric(key, value => {
@@ -1869,9 +2352,12 @@ export function initComposer({
     view?.buildShell()
     mark()
   }
-  for (const btn of $('shell-presets').children) {
+  for (const btn of $('shell-presets').querySelectorAll('[data-shell]')) {
     btn.onclick = () => {
       const kind = btn.dataset.shell
+      const returning = onBacklot()
+      if (returning) leaveBacklot()
+      browsing = false
       if (kind === 'indoor') {
         Object.assign(scene.shell, {
           outdoor: false, has_ceiling: true, extended_floor: false, open_front: true,
@@ -1902,6 +2388,10 @@ export function initComposer({
         }
       }
       updateShellGeometry()
+      if (returning) {
+        view?.frame()
+        syncTransform()
+      }
     }
   }
   $('ceiling').onchange = () => { scene.shell.has_ceiling = $('ceiling').checked; updateShellGeometry() }
@@ -1945,12 +2435,13 @@ export function initComposer({
   numeric('exposure', value => setLighting({ exposure: value }))
   $('lens').onchange = () => {
     scene.camera.lens_mm = Number($('lens').value)
+    syncBacklot()
     view?.frame(true)
     mark()
   }
   $('motion').onchange = () => { scene.camera.motion = $('motion').value; mark() }
   $('frame').onclick = () => {
-    if (overheadOn()) setSpan(roomSpan(scene.shell))
+    if (overheadOn()) setSpan(roomSpan(stageSize()))
     else view.frame()
   }
   $('shot').onclick = () => view.frame($('shot').getAttribute('aria-pressed') !== 'true')
@@ -1960,6 +2451,7 @@ export function initComposer({
   }
   $('use-camera').onclick = () => {
     view.capture()
+    syncBacklot()
     mark()
     message('Shot camera updated · 3:2 frame')
   }
@@ -1973,11 +2465,14 @@ export function initComposer({
     doc.items.forEach(cleanTint)
     doc.items.forEach(cleanItemPose)
     const map = cleanBattlemap(doc.battlemap)
+    cleanBacklot(doc.shell)
     cleanBattlecam(doc.camera, doc.shell)
     if (map) doc.battlemap = map
     else delete doc.battlemap
     setPosing(false)
     scene = doc
+    roomShot = null
+    browsing = false
     template = key
     $('template').value = template
     $('reset').disabled = !template
@@ -2234,6 +2729,7 @@ export function initComposer({
     listItems(selected)
     view?.refreshCatalog()
     refreshBackdrops()
+    refreshBacklots()
   }
 
   return {
@@ -2241,6 +2737,7 @@ export function initComposer({
     /** The palette filter in use: all, props or cast. */
     get category() { return category },
     refreshCatalog,
+    refreshBacklots,
     /** Start fresh: scenes and previews belong to the project they were made in. */
     openProject() {
       indexCatalog()
@@ -2249,6 +2746,6 @@ export function initComposer({
       refreshCatalog()
       refreshScenes()
     },
-    onTabOpen() { view?.resize(); refreshScenes(); refreshBackdrops(); refreshPoses() },
+    onTabOpen() { view?.resize(); refreshScenes(); refreshBackdrops(); refreshBacklots(); refreshPoses() },
   }
 }

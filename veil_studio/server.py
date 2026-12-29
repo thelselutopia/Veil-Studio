@@ -997,6 +997,8 @@ class StudioHandler(BaseHTTPRequestHandler):
                                          "providers": registry.list_providers(),
                                          "colab_strip_visible": visible, "webhook_templates": WEBHOOK_TEMPLATES})
         packs = self.server.packs
+        if path == "/api/sets":
+            return self._send_json(200, {"ok": True, "sets": packs.get_manifest()["sets"]})
         if path == "/api/manifest":
             return self._send_json(200, packs.get_manifest())
         if path == "/api/home":
@@ -1152,7 +1154,9 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._send_error_json(404, "Unknown API route")
             return
 
-        target = static_path(path, STUDIO_ROOT, packs)
+        media = re.fullmatch(r"/packs/([^/]+)/sets/([^/]+)/(preview[.]glb|thumb[.]png)",
+                             urllib.parse.unquote(path))
+        target = packs.resolve_set_media(*media.groups()) if media else static_path(path, STUDIO_ROOT, packs)
         if target is None:
             self._send_error_json(404, "Not found")
             return

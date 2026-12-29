@@ -52,7 +52,7 @@ TOOLS = [
     tool("toggle_pack", "Enable or disable a pack live for the active project.", ["id", "enabled"],
          id=STRING, enabled=dict(type="boolean")),
     tool("search_catalog", "Find enabled assets by text or category. Use returned slugs in scenes.",
-         kind=choice("all", "prop", "cast", "material", "preset", "template"),
+         kind=choice("all", "prop", "cast", "material", "preset", "template", "set"),
          query=dict(type="string"), category=STRING, limit=number(1, 100, 25)),
     tool("list_scenes", "List saved scene names and enabled starter template IDs."),
     tool("get_scene", "Load exactly one saved name or starter template_id.", name=STRING, template_id=STRING),
@@ -92,13 +92,16 @@ def pick(row, fields):
 def catalog(manifest, args):
     results = []
     for group, rows in (("prop", manifest["assets"]), ("material", manifest["materials"]),
-                        ("preset", manifest["stage"]["presets"]), ("template", manifest["templates"])):
+                        ("preset", manifest["stage"]["presets"]), ("template", manifest["templates"]),
+                        ("set", manifest.get("sets", []))):
         for row in rows:
             kind = "cast" if group == "prop" and row.get("collection") == "cast" else group
             category = row.get("category") or row.get("group") or kind
             if args["kind"] not in ("all", kind) or args.get("category", category) != category:
                 continue
             item = pick(row, "id title pack_id dimensions_m tags")
+            if kind == "set":
+                item.update(pick(row, "bounds_m spawn_pos cameras has_blend"))
             item.update(kind=kind, category=category, slug=row.get("slug") or row.get("id"))
             if args.get("query", "").casefold() in " ".join(map(str, item.values())).casefold():
                 results.append(item)

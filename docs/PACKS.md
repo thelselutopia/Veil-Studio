@@ -329,3 +329,54 @@ Before sharing or publishing a pack publicly, strip embedded PNG workflow JSON, 
 ```bash
 python3 scripts/strip_png_metadata.py /path/to/my-pack
 ```
+
+## Backlot sets
+
+An enabled directory pack can provide a complete environment in place of the
+modular room. Under the pack's content root, create one folder per set, such as
+`sets/market_plaza/`. Use the same origin, scale and orientation in both models.
+
+| File | Purpose |
+| --- | --- |
+| `set.json` | Required UTF-8 metadata, up to 64 KiB |
+| `preview.glb` | Required self-contained browser model and Blender fallback |
+| `thumb.png` | Optional browser thumbnail |
+| `set.blend` | Optional full-detail Blender source, kept off the HTTP media route |
+
+Use metres and Z up in the metadata, with XYZ dimensions in `bounds_m` and
+an XYZ placement point in `spawn_pos`. For example, save this as `set.json`.
+
+```json
+{
+  "slug": "market_plaza",
+  "title": "Market Plaza",
+  "category": "Urban",
+  "description": "A stone arcade surrounds a raised square.",
+  "bounds_m": [40, 20, 12],
+  "spawn_pos": [2, 1, 0.3],
+  "default_camera": "wide",
+  "cameras": [
+    {"id": "wide", "label": "Arcade Wide", "pos": [0, -10, 2],
+     "target": [0, 0, 2], "lens_mm": 28}
+  ]
+}
+```
+
+The slug must match the folder. Slugs and unique camera IDs match
+`^[a-z0-9][a-z0-9_-]{0,63}$`. Use printable single lines up to 120 characters
+for title, category and labels, and 1024 for description. Bounds range from
+0.001 to 1000 metres per axis. Coordinates range from −500 to 500 metres.
+Spawn defaults to the origin. Supply up to 64 optional camera bookmarks with
+12–200 mm lenses and at least 1 cm between position and target. If specified,
+`default_camera` must name a bookmark. Avoid symlinks anywhere in the path.
+
+Browse `GET /api/sets`, the manifest's `sets` array or MCP
+`search_catalog(kind="set")`. Set `shell.mode` to `"backlot"` and
+`shell.backlot_set` to the slug. Scale defaults to 1 and clamps to 0.1–10
+(`backlot_scale`). Rotation around Z defaults to zero (`backlot_rot_deg`).
+Set `backlot_use_set_lights` to JSON `false` to omit model lights. Studio
+retains its camera and practical lights. Return to `"modular"` for room walls.
+
+Use trusted, self-contained packs. Blender appends objects from the optional
+source with script auto-execution disabled. Bake driver-dependent effects
+before export. Set cameras are discarded, so publish viewpoints as bookmarks.

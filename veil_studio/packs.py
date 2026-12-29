@@ -38,7 +38,8 @@ CORE_ID = "core"
 SLUG = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]{0,63}")
 TINT = re.compile(r"#[0-9a-fA-F]{6}")
 IMAGE_EXTS = (".png", ".jpg", ".jpeg", ".webp")
-CONTENT_DIRS = ("assets", "materials", "templates", "stage")
+SET_SLUG = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
+CONTENT_DIRS = ("sets", "assets", "materials", "templates", "stage")
 SPECIAL_BACKDROPS = ("none", "black_void", "green_screen")
 SPECIAL_SKYBOXES = ("mood_auto", "black_void", "green_screen")
 # Same values as stage/compose_scene.py, which must stay importable inside Blender on its own.
@@ -116,6 +117,50 @@ def _label(value: Any, limit: int) -> str | None:
 
 def _is_slug(value: Any) -> bool:
     return isinstance(value, str) and SLUG.fullmatch(value) is not None
+
+
+def _set_metadata(data: Any, slug: str) -> dict:
+    def text(value, limit=120):
+        label = _label(value, limit)
+        if not label or label != value or label.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", label):
+            raise ValueError
+        return label
+
+    def scalar(value, low, high):
+        if type(value) not in (int, float) or not low <= value <= high:
+            raise ValueError
+        return float(value)
+
+    def triple(value, bounds=False):
+        if not isinstance(value, list) or len(value) != 3:
+            raise ValueError
+        return [scalar(v, 0.001 if bounds else -500, 1000 if bounds else 500) for v in value]
+
+    if _dict(data).get("slug") != slug:
+        raise ValueError
+    rows = data.get("cameras", [])
+    if not isinstance(rows, list) or len(rows) > 64:
+        raise ValueError
+    cameras = []
+    ids = set()
+    for row in rows:
+        key = _dict(row).get("id")
+        if not isinstance(key, str) or not SET_SLUG.fullmatch(key) or key in ids:
+            raise ValueError
+        ids.add(key)
+        pos, target = triple(row.get("pos")), triple(row.get("target"))
+        if sum((a - b) ** 2 for a, b in zip(pos, target)) < 0.0001:
+            raise ValueError
+        cameras.append(dict(id=key, label=text(row.get("label")), pos=pos, target=target,
+                            lens_mm=scalar(row.get("lens_mm"), 12, 200)))
+    default = data.get("default_camera")
+    if default is not None and (not isinstance(default, str) or default not in ids):
+        raise ValueError
+    description = data.get("description", "")
+    return dict(slug=slug, title=text(data.get("title")), category=text(data.get("category", "Set")),
+                description="" if description == "" else text(description, 1024),
+                bounds_m=triple(data.get("bounds_m"), True), spawn_pos=triple(data.get("spawn_pos", [0, 0, 0])),
+                cameras=cameras, default_camera=default)
 
 
 class _Pack:
@@ -340,6 +385,29 @@ class PackRegistry:
             self._refresh()
             return next((p.root for p in self._packs if p.id == pack_id and not isinstance(p, _Imports)), None)
 
+    def resolve_set_render_source(self, slug: str) -> tuple[Path, Path]:
+        with self._lock:
+            self._refresh()
+            if not isinstance(slug, str) or slug not in self._index["sets"]:
+                raise ValueError("Unknown backlot set")
+            root = self._index_roots["sets"][slug]
+            try:
+                return checked_path(self._index["sets"][slug], root), root
+            except ValueError:
+                raise ValueError("Unavailable backlot source") from None
+
+    def resolve_set_media(self, pack_id: str, slug: str, filename: str) -> Path | None:
+        with self._lock:
+            root = self.get_pack_root(pack_id)
+            if not root or filename not in ("preview.glb", "thumb.png"):
+                return None
+            if not any(s["pack_id"] == pack_id and s["slug"] == slug for s in self._manifest["sets"]):
+                return None
+            try:
+                return checked_path(root / "sets" / slug / filename, root)
+            except ValueError:
+                return None
+
     def resolve_asset_glb(self, slug: str) -> Path | None:
         return self._lookup("assets", slug)
 
@@ -436,6 +504,11 @@ class PackRegistry:
                 slug = shell.get(label)
                 return None if slug is None or slug in special else find(kind, label, slug)
 
+            backlot = {}
+            if shell.get("mode") == "backlot":
+                source, root = self.resolve_set_render_source(shell.get("backlot_set"))
+                backlot["backlot_set"] = str(source)
+                roots[str(source)] = str(root)
             slugs = [_dict(item).get("slug") for item in _list(scene.get("items"))]
             slots = [s for s in _dict(shell.get("materials")).values() if s not in (None, "", "native")]
             presets = []
@@ -451,6 +524,7 @@ class PackRegistry:
                 "skybox": image("skyboxes", "skybox", SPECIAL_SKYBOXES),
                 "backdrop": image("backdrops", "backdrop", SPECIAL_BACKDROPS),
                 "roots": roots,
+                **backlot,
                 **({"presets_files": presets} if "preset" in scene else {}),
             }
 
@@ -586,8 +660,8 @@ class PackRegistry:
                     warnings.append(f"Skipped '{root.name}': unsupported pack.json schema_version")
                     continue
                 meta = data
-            elif not any((root / d).is_dir() for d in ("assets", "materials")):
-                warnings.append(f"Skipped '{root.name}': no pack.json, assets or materials found")
+            elif not any((root / d).is_dir() for d in ("assets", "materials", "sets")):
+                warnings.append(f"Skipped '{root.name}': no pack.json, assets, sets or materials found")
                 continue
             content = root
             if "content_root" in meta:
@@ -631,8 +705,8 @@ class PackRegistry:
     def _build(self) -> None:
         self._warnings = warnings = list(self._discovery_warnings)
         merged: dict[str, dict[str, dict]] = {
-            k: {} for k in ("assets", "materials", "skyboxes", "backdrops", "templates", "presets", "voices")}
-        index: dict[str, dict[str, Path]] = {k: {} for k in ("assets", "materials", "skyboxes", "backdrops")}
+            k: {} for k in ("sets", "assets", "materials", "skyboxes", "backdrops", "templates", "presets", "voices")}
+        index: dict[str, dict[str, Path]] = {k: {} for k in ("sets", "assets", "materials", "skyboxes", "backdrops")}
         index_roots = {kind: {} for kind in index}
         branding: dict = {}
         delete_modal: dict = {}
@@ -641,6 +715,7 @@ class PackRegistry:
 
         for pack in self._packs:
             found: dict[str, list[tuple[dict, Path]]] = {
+                "sets": list(self._sets(pack)),
                 "assets": list(self._assets(pack)), "materials": list(self._materials(pack)),
                 "skyboxes": list(self._images(pack, "skyboxes", SPECIAL_SKYBOXES)),
                 "backdrops": list(self._images(pack, "backdrops", SPECIAL_BACKDROPS)),
@@ -706,6 +781,7 @@ class PackRegistry:
             "materials": list(merged["materials"].values()),
             "skyboxes": list(merged["skyboxes"].values()),
             "backdrops": list(merged["backdrops"].values()),
+            "sets": list(merged["sets"].values()),
             "templates": list(merged["templates"].values()),
             "stage": {
                 "blend_ready": any(self._stage_blend(p) for p in self._packs),
@@ -716,6 +792,35 @@ class PackRegistry:
             },
             "voices": list(merged["voices"].values()),
         }
+
+    def _sets(self, pack: _Pack) -> Iterator[tuple[dict, Path]]:
+        if isinstance(pack, _Imports):
+            return
+        try:
+            base = checked_path(pack.root / "sets", pack.root, directory=True, optional=True)
+            folders = sorted(base.iterdir()) if base else []
+        except (OSError, ValueError):
+            return
+        for folder in folders:
+            slug = folder.name
+            if not SET_SLUG.fullmatch(slug):
+                continue
+            try:
+                meta = checked_path(folder / "set.json", pack.root)
+                if meta.stat().st_size > 65536:
+                    raise ValueError
+                data = json.loads(meta.read_text(encoding="utf-8-sig"))
+                preview = checked_path(folder / "preview.glb", pack.root)
+                blend = checked_path(folder / "set.blend", pack.root, optional=True)
+                thumb = checked_path(folder / "thumb.png", pack.root, optional=True)
+                item = _set_metadata(data, slug)
+            except (OSError, ValueError, RecursionError):
+                self._warnings.append(f"Skipped invalid set '{slug}' in pack '{pack.id}'")
+                continue
+            url = f"../packs/{pack.id}/sets/{slug}/"
+            item.update(pack_id=pack.id, pack_title=pack.title, has_blend=bool(blend),
+                        preview_url=url + "preview.glb", thumb_url=url + "thumb.png" if thumb else None)
+            yield item, blend or preview
 
     def _assets(self, pack: _Pack) -> Iterator[tuple[dict, Path]]:
         for folder, files in pack.walk("assets"):
