@@ -49,6 +49,9 @@ def configure(args):
 
 
 def main(*, default_server=False):
+    if sys.argv[1:2] == ["mcp"]:
+        from .mcp_server import main as run_mcp
+        return run_mcp(sys.argv[2:])
     parser = argparse.ArgumentParser(description="Launch Veil Studio.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=4329)

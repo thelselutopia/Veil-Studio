@@ -36,6 +36,10 @@ For later sessions, activate the same environment before running `veil-studio`.
 - **Pillow** supports JPEG and WebP battlemaps and textures in Dungeondraft packs. PNG works in pure Python. In an activated virtual environment, run `python -m pip install -e ".[images]"`. See [installation](docs/INSTALL.md) for other installers.
 - **Provider keys** go in **Settings → AI Providers & Keys**. Skip them for local scene work.
 
+## AI Companion / MCP Mode (`veil-studio mcp`)
+
+Let an AI companion dress a set, pose cast and queue a local still, then open the saved take in Scene Composer to direct it. Run `veil-studio mcp` or attach to an open window with `veil-studio mcp --url http://127.0.0.1:4329`. Paid jobs are disabled by default. See the [MCP setup guide](docs/MCP.md) and [Set-Dresser & Grip skill](skills/veil-studio/SKILL.md).
+
 ## New in v2.1.0
 
 ### Grab Limbs (Level 2 IK)
