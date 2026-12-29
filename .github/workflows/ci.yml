@@ -10,9 +10,11 @@ jobs:
       fail-fast: false
       matrix:
         python: ["3.11", "3.12"]
-    env:
-      VEIL_E2E_SCREENSHOT_DIR: ${{ runner.temp }}/screenshots
     steps:
+      - name: Prepare browser screenshots
+        run: |
+          mkdir -p "$RUNNER_TEMP/veil-e2e-shots"
+          echo "VEIL_E2E_SCREENSHOT_DIR=$RUNNER_TEMP/veil-e2e-shots" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
