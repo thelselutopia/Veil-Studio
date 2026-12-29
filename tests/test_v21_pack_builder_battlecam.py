@@ -18,7 +18,7 @@ from veil_studio.projects import ProjectStore
 
 BUILD = "/api/packs/build-zip"
 CANDIDATES = "/api/packs/export-candidates"
-PACK = dict(id="studio-kit", title="Studio Kit", version="1.0.0")
+PACK = dict(project_id="default", id="studio-kit", title="Studio Kit", version="1.0.0")
 IMAGE = png(*(chunk(key, b"private") for key in sorted(METADATA)))
 
 
@@ -30,6 +30,53 @@ def test_strip_and_decode():
     assert zlib.decompress(parts[b"IDAT"][8:-4]) == (b"\0" + b"\x20\x40\x60" * 2) * 2
     with pytest.raises(ValueError):
         builder.strip_png_metadata(IMAGE.replace(b"private", b"altered"))
+
+
+def test_build_requires_previewed_project(studio):
+    upload(studio, "prop", "bench.glb", GLB, **{"X-Title": "Bench"})
+    preview = studio.api(CANDIDATES)
+    first, = preview["props"]
+    other = studio.api("/api/projects", {"title": "Destination"}, status=201)["project"]
+    studio.api("/api/projects/select", {"id": other["id"]})
+    upload(studio, "prop", "bench.glb", GLB, **{"X-Title": "BENCH"})
+    second, = studio.api(CANDIDATES)["props"]
+    assert first["slug"] == second["slug"] == "bench"
+    assert first["title"] != second["title"]
+    body = dict(PACK, props=["bench"], project_id=preview["project"]["id"])
+    error = studio.api(BUILD, body, status=409)
+    assert error["error"] == "Active project changed — reload Pack Builder and confirm your selections."
+    del body["project_id"]
+    studio.api(BUILD, body, status=400)
+    for invalid in (None, " ", 1):
+        studio.api(BUILD, dict(body, project_id=invalid), status=400)
+    assert not list(studio.workspace.rglob("exports/*.zip"))
+    result = studio.api(BUILD, dict(body, project_id=other["id"]))
+    _, _, payload = studio.request(result["download_url"].removeprefix(".."))
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        assert json.loads(archive.read("content/assets/bench/bench_meta.json"))["title"] == second["title"]
+
+
+@pytest.mark.parametrize("version", ["1.0.0", "1+2", "2.1.0-beta.1", " 1+2 "])
+def test_version_and_multiline_description(studio, version):
+    upload(studio, "prop", "bench.glb", GLB)
+    body = dict(PACK, props=["bench"], version=version, description="Wood\r\nMetal\rStone\nGlass")
+    result = studio.api(BUILD, body)
+    status, _, payload = studio.request(result["download_url"].removeprefix(".."))
+    assert status == 200
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        descriptor = json.loads(archive.read("pack.json"))
+        assert descriptor["version"] == version.strip()
+        assert descriptor["description"] == "Wood\nMetal\nStone\nGlass"
+
+
+@pytest.mark.parametrize("field,value", [
+    ("version", "bad version"), ("version", "..."), ("description", "bad\0text"),
+    ("description", "bad\ttext"), ("description", "bad\x7ftext"), ("description", "x\n" * 201),
+])
+def test_invalid_metadata_http(studio, field, value):
+    upload(studio, "prop", "bench.glb", GLB)
+    error = studio.api(BUILD, {**PACK, "props": ["bench"], field: value}, status=400)
+    assert field.title() in error["error"]
 
 
 def test_round_trip(studio):

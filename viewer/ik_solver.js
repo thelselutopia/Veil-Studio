@@ -92,9 +92,15 @@ export function solveTwoBoneLimbIK({
 
   // A target on the shoulder or hip itself has no direction. Keep the present one.
   const direction = copy(target).sub(root)
-  const wanted = direction.length()
-  if (wanted < 1e-5) direction.copy(end).sub(root)
-  if (direction.lengthSq() < 1e-10) direction.copy(spec.ahead).applyQuaternion(body)
+  // Scale before squaring so even a finite target beyond sqrt(MAX_VALUE) retains its direction.
+  const scale = Math.max(Math.abs(direction.x), Math.abs(direction.y), Math.abs(direction.z))
+  if (!Number.isFinite(scale)) return null
+  if (scale > 1) direction.divideScalar(scale)
+  const wanted = direction.length() * Math.max(1, scale)
+  if (wanted < 1e-5) {
+    direction.copy(end).sub(root)
+    if (direction.lengthSq() < 1e-10) direction.copy(spec.ahead).applyQuaternion(body)
+  }
   direction.normalize()
 
   // Distance at full flex, from the law of cosines. Anything nearer would break the hinge.

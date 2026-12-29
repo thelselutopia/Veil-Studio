@@ -1325,11 +1325,11 @@
           <label class="field"><span>Pack Slug</span><input id="pack-builder-id" class="pack-builder-code" type="text" maxlength="48" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="my-fantasy-pack" aria-describedby="pack-builder-id-hint"><small id="pack-builder-id-hint" class="pack-builder-hint" aria-live="polite" data-idle="Filled in from the title. Lowercase letters, numbers, - and _."></small></label>
           <div class="pack-builder-pair">
             <label class="field"><span>Version</span><input id="pack-builder-version" class="pack-builder-code" type="text" maxlength="24" autocomplete="off" spellcheck="false" value="1.0.0" aria-describedby="pack-builder-version-hint"></label>
-            <label class="field"><span>Author</span><input id="pack-builder-author" type="text" maxlength="60" autocomplete="off" placeholder="Optional"></label>
+            <label class="field"><span>Author</span><input id="pack-builder-author" type="text" maxlength="60" autocomplete="off" aria-describedby="pack-builder-author-hint" placeholder="Optional"><small id="pack-builder-author-hint" class="pack-builder-hint" aria-live="polite"></small></label>
             <small id="pack-builder-version-hint" class="pack-builder-hint" aria-live="polite"></small>
           </div>
-          <label class="field"><span>Description</span><textarea id="pack-builder-description" rows="3" maxlength="400" placeholder="What is inside, and what it is good for"></textarea></label>
-          <label class="pack-builder-privacy"><input id="pack-builder-strip" type="checkbox" checked><span><strong>Strip PNG metadata for privacy</strong><small>Removes hidden notes, such as prompts and file paths, from every picture in the pack.</small></span></label>
+          <label class="field"><span>Description</span><textarea id="pack-builder-description" rows="3" maxlength="400" aria-describedby="pack-builder-description-hint" placeholder="What is inside, and what it is good for"></textarea><small id="pack-builder-description-hint" class="pack-builder-hint" aria-live="polite"></small></label>
+          <label class="pack-builder-privacy"><input id="pack-builder-strip" type="checkbox" checked><span><strong>Strip PNG metadata for privacy</strong><small>Removes hidden notes, such as prompts and file paths, from standalone PNG files in the pack.</small></span></label>
         </fieldset>
         <fieldset id="pack-builder-content" class="pack-builder-content">
           <h3><span class="pack-builder-step">2</span>Select Content</h3>

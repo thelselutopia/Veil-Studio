@@ -198,20 +198,43 @@ def _save(root, filename, data):
     return token
 
 
+class PackInputError(ValueError):
+    """Safe, actionable pack form errors for the client."""
+
+    def __init__(self, message, status=400):
+        super().__init__(message)
+        self.status = status
+
+
 def build_pack_zip(body):
+    # The server holds pack_changes across this check and the entire export.
+    project_id = body.get("project_id")
+    if not isinstance(project_id, str) or not project_id.strip():
+        raise PackInputError("A project_id is required. Reload Pack Builder.")
+    if project_id != projects.active:
+        raise PackInputError("Active project changed — reload Pack Builder and confirm your selections.", 409)
     slug = body.get("id")
     if not isinstance(slug, str) or not re.fullmatch("[a-z0-9][a-z0-9_-]{1,47}", slug):
-        raise ValueError("Invalid pack id")
-    descriptor = dict(id=slug, schema_version=1)
-    for key, minimum, maximum in (("title", 1, 80), ("version", 1, 24), ("author", 0, 60), ("description", 0, 400)):
+        raise PackInputError("Invalid Pack Slug.")
+    version = body.get("version")
+    if not isinstance(version, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{0,23}", version.strip()):
+        raise PackInputError("Invalid Version. Use a version such as 1.0.0.")
+    descriptor = dict(id=slug, schema_version=1, version=version.strip())
+    for key, maximum in (("title", 80), ("author", 60), ("description", 400)):
         value = body.get(key, "")
-        if not _safe_text(value) or len(value) > maximum or len(value.strip()) < minimum:
-            raise ValueError("Invalid pack metadata")
+        if not isinstance(value, str):
+            raise PackInputError(f"Invalid {key.title()}.")
+        if key == "description":
+            value = value.replace("\r\n", "\n").replace("\r", "\n")
+        checked = value.replace("\n", "") if key == "description" else value
+        if (not _safe_text(checked) or re.search(r"[\x7f-\x9f]", checked)
+                or len(value) > maximum or (key == "title" and not value.strip())):
+            raise PackInputError(f"Invalid {key.title()}.")
         descriptor[key] = value.strip()
     strip = body.get("strip_png_metadata", True)
     if type(strip) is not bool:
         raise ValueError("Invalid metadata option")
-    root = projects.root()
+    root = projects.root(project_id)
     selected = []
     counts = {}
     for group in GROUPS:

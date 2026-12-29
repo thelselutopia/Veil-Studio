@@ -12,7 +12,8 @@ from playwright.sync_api import expect
 from scripts.strip_png_metadata import METADATA, chunks
 from tests.e2e.test_v12_packs_importer_e2e import MANNEQUIN, open_packs, studio_page
 from tests.e2e.test_wave2_home_posing_bridges_e2e import empty_stage, save_scene
-from tests.test_full_importer import send_maps
+from tests.test_full_importer import send_maps, upload
+from tests.test_projects_imports import GLB
 
 
 def capture(page, name):
@@ -37,7 +38,10 @@ def test_pack_builder(studio):
         assert len(candidates.value.json()["materials"]) == 3
         page.locator("#pack-builder-title").fill("Detective Office Finishes")
         page.locator("#pack-builder-id").fill("office-finishes")
-        page.locator("#pack-builder-description").fill("Three surfaces for a rain-soaked city office.")
+        description = page.locator("#pack-builder-description")
+        description.fill("Invalid\ttext")
+        expect(page.locator("#pack-builder-description-hint")).to_contain_text("Description")
+        description.fill("Three surfaces\nfor a rain-soaked city office.")
         page.locator("#pack-builder-tab-materials").click()
         page.locator("#pack-builder-all").click()
         expect(page.locator("#pack-builder-strip")).to_be_checked()
@@ -53,11 +57,37 @@ def test_pack_builder(studio):
         assert response.status == 200
         with zipfile.ZipFile(io.BytesIO(response.body())) as archive:
             assert archive.testzip() is None
-            assert json.loads(archive.read("pack.json"))["id"] == "office-finishes"
+            descriptor = json.loads(archive.read("pack.json"))
+            assert descriptor["id"] == "office-finishes"
+            assert descriptor["description"] == "Three surfaces\nfor a rain-soaked city office."
             images = [name for name in archive.namelist() if name.endswith(".png")]
             assert sum(name.endswith("_albedo.png") for name in images) == 3
             for name in images:
                 assert METADATA.isdisjoint(dict(chunks(archive.read(name))))
+
+
+def test_stale_pack_builder(studio):
+    upload(studio, "prop", "bench.glb", GLB)
+    with studio_page(studio) as home:
+        # The normal page guard rejects every HTTP error. Expect a 409 in a separate tab.
+        page = home.context.browser.new_page()
+        page.goto(studio.url + "/viewer/", wait_until="networkidle")
+        open_packs(page)
+        page.locator("#packs-build-btn").click()
+        page.locator("#pack-builder-title").fill("Furniture")
+        page.locator("#pack-builder-all").click()
+        other = studio.api("/api/projects", {"title": "Destination"}, status=201)["project"]
+        studio.api("/api/projects/select", {"id": other["id"]})
+        upload(studio, "prop", "bench.glb", GLB)
+        build = page.locator("#pack-builder-build")
+        with page.expect_response("**/api/packs/build-zip") as response:
+            build.click()
+        assert response.value.status == 409
+        expect(page.locator("#pack-builder-error")).to_contain_text("Select your items again")
+        expect(page.locator("#pack-builder-project")).to_have_text("Destination")
+        expect(page.locator("#pack-builder-list input")).not_to_be_checked()
+        expect(build).to_be_disabled()
+        page.close()
 
 
 def observe_view(page):

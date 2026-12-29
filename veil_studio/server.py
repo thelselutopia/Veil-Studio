@@ -851,7 +851,7 @@ class StudioHandler(BaseHTTPRequestHandler):
                 self._get(parsed.path, qs)
         except MissingTool as exc:
             self._send_error_json(503, str(exc))
-        except imports.ImportRejected as exc:
+        except (imports.ImportRejected, pack_builder.PackInputError) as exc:
             self._send_error_json(exc.status, str(exc))
         except OSError:
             self._send_error_json(400, pack_error or "Unable to access the requested files")

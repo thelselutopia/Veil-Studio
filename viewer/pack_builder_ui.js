@@ -7,7 +7,16 @@ const MB = 1024 * 1024
 const LIMIT_MB = 250
 const SLUG = /^[a-z0-9][a-z0-9_-]{1,47}$/
 // The version becomes part of the file name.
-const VERSION = /^[a-z0-9][a-z0-9._+-]{0,23}$/i
+const VERSION = /^[A-Za-z0-9][A-Za-z0-9._+-]{0,23}$/
+const lines = text => text.replace(/\r\n?/g, '\n')
+const labels = { title: 'Title', id: 'Pack Slug', version: 'Version', author: 'Author', description: 'Description' }
+
+function textProblem(value, limit, multiline = false) {
+  if ([...value].length > limit) return 'Use at most ' + limit + ' characters.'
+  if (multiline) value = value.replaceAll('\n', '')
+  if (/[\\/\x00-\x1f\x7f-\x9f]/.test(value)) return 'Remove slashes and control characters.'
+  return ''
+}
 
 const groups = [
   { key: 'props', label: 'Props', one: 'prop', many: 'props', id: 'slug', icon: 'cube', how: 'Import a .glb model as a 3D Prop and it shows up here.' },
@@ -49,7 +58,9 @@ export function initPackBuilder({ $, message, openImport }) {
   // ---- Pack info ----
 
   const checks = {
-    title: value => value.trim() ? '' : 'Give the pack a title.',
+    author: value => textProblem(value, 60),
+    description: value => textProblem(lines(value), 400, true),
+    title: value => value.trim() ? textProblem(value, 80) : 'Give the pack a title.',
     id: value => SLUG.test(value) ? '' : !value ? 'The pack needs a slug.'
       : value.length < 2 ? 'Use at least 2 characters.'
         : value.length > 48 ? 'Use 48 characters or fewer.'
@@ -60,7 +71,10 @@ export function initPackBuilder({ $, message, openImport }) {
   const hints = {
     id: () => 'Looks good. This names the pack folder and the .zip.',
   }
-  const problem = name => checks[name](at(name).value)
+  function problem(name) {
+    const error = checks[name](at(name).value)
+    return error ? labels[name] + ': ' + error : ''
+  }
 
   function showInfo(name, strict = true) {
     const text = problem(name)
@@ -86,11 +100,11 @@ export function initPackBuilder({ $, message, openImport }) {
     showInfo('id')
     edited()
   }
-  at('version').oninput = () => {
-    showInfo('version')
+  for (const name of ['version', 'author', 'description']) at(name).oninput = () => {
+    showInfo(name)
     edited()
   }
-  for (const name of ['author', 'description', 'strip']) at(name).oninput = edited
+  at('strip').oninput = edited
 
   // ---- Content ----
 
@@ -180,7 +194,7 @@ export function initPackBuilder({ $, message, openImport }) {
     if (!groups.some(({ key }) => items[key].length)) return 'Import something first, then build a pack from it.'
     if (!count) return 'Choose at least one item to pack.'
     if (size > LIMIT_MB * MB) return `A pack can hold up to ${LIMIT_MB} MB. Clear a few items.`
-    return ['title', 'id', 'version'].map(problem).find(Boolean) ?? ''
+    return Object.keys(checks).map(problem).find(Boolean) ?? ''
   }
 
   function sync() {
@@ -240,11 +254,12 @@ export function initPackBuilder({ $, message, openImport }) {
     event.preventDefault()
     if (building || !loaded || blocker(total())) return
     const body = {
+      project_id: project,
       id: at('id').value,
       title: at('title').value.trim(),
       version: at('version').value.trim(),
       author: at('author').value.trim(),
-      description: at('description').value.trim(),
+      description: lines(at('description').value).trim(),
       ...Object.fromEntries(groups.map(group => [group.key, chosen(group).map(item => item.key)])),
       strip_png_metadata: at('strip').checked,
     }
@@ -256,8 +271,14 @@ export function initPackBuilder({ $, message, openImport }) {
       showResult(await post('packs/build-zip', body))
       done = true
     } catch (err) {
-      fail(err.status === 400 && /^invalid request parameters$/i.test(err.message)
-        ? 'The server refused this pack. Check the title, slug and version, then try again.' : err.message)
+      if (err.status === 409) {
+        for (const { key } of groups) picked[key].clear()
+        await load()
+        fail(loaded ? 'Active project changed. Pack Builder reloaded. Select your items again.' : err.message)
+      } else {
+        fail(err.status === 400 && /^invalid request parameters$/i.test(err.message)
+          ? 'The server refused this pack. Review the selected items and try again.' : err.message)
+      }
     }
     building = false
     sync()
@@ -273,7 +294,7 @@ export function initPackBuilder({ $, message, openImport }) {
     form.reset()
     autoSlug = true
     for (const { key } of groups) picked[key].clear()
-    for (const name of ['title', 'id', 'version']) showInfo(name, false)
+    for (const name of Object.keys(checks)) showInfo(name, false)
     at('result').hidden = true
     fail('')
   }
@@ -307,6 +328,7 @@ export function initPackBuilder({ $, message, openImport }) {
       const data = await api('packs/export-candidates')
       if (mine !== request) return
       const id = data.project?.id ?? null
+      if (typeof id !== 'string' || !id.trim()) throw new Error('Missing project ID. Reload Pack Builder.')
       // Another project has other content, so the form starts over.
       if (project !== null && id !== project) reset()
       project = id
