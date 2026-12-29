@@ -219,6 +219,54 @@ function fingerHinges(byName, side) {
   return hinges
 }
 
+// ---- Limbs for IK ----
+
+/** Shoulder or hip, elbow or knee, wrist or ankle. */
+export const LIMB_BONES = Object.freeze({
+  left_hand: ['LeftArm', 'LeftForeArm', 'LeftHand'], right_hand: ['RightArm', 'RightForeArm', 'RightHand'],
+  left_foot: ['LeftUpLeg', 'LeftLeg', 'LeftFoot'], right_foot: ['RightUpLeg', 'RightLeg', 'RightFoot'],
+})
+const limbJoints = (rig, limb) => LIMB_BONES[limb].map(name => rig.byName.get(plainName(name)))
+/** Rest data is in character axes. These turn it back to Three's. */
+const toThree = ({ x, y, z }) => vec(x, z, -y)
+
+/**
+ * One limb as it stands now, in the form solveTwoBoneLimbIK takes, or null when the rig lacks a bone.
+ * World matrices must be current. `boneRotations` are the degrees the actor is posed with.
+ */
+export function limbChain(root, limb, boneRotations) {
+  const rig = rigOf(root)
+  const [upper, lower, end] = limbJoints(rig, limb)
+  if (!upper || !lower || !end) return null
+  const world = node => node.getWorldQuaternion(new Quaternion())
+  const place = node => node.getWorldPosition(vec())
+  const parent = rig.joints.find(joint => joint.node === upper.node.parent)
+  const parentWorld = world(upper.node.parent)
+  const body = parent
+    ? parentWorld.clone().multiply(new Quaternion(parent.basis.x, parent.basis.z, -parent.basis.y, parent.basis.w).invert())
+    : world(root)
+  // At rest an elbow folds forward and a knee folds back. Store that hinge on the upper bone itself.
+  const fold = vec(0, limb.endsWith('hand') ? -1 : 1, 0)
+  const hinge = toThree(vec().subVectors(lower.at, upper.at).cross(fold).applyQuaternion(upper.basis.clone().invert()))
+  const upperWorld = world(upper.node)
+  const posed = cleanRotations(boneRotations)
+  const base = (joint, name) => joint.node.quaternion.clone().multiply(jointQuaternion(posed[name] ?? [0, 0, 0]).invert())
+  const [upperName, lowerName] = LIMB_BONES[limb]
+  return {
+    limb, body, parentWorld, upperWorld,
+    root: place(upper.node), mid: place(lower.node), end: place(end.node),
+    hinge: hinge.applyQuaternion(upperWorld).normalize(),
+    lowerWorld: world(lower.node), lowerParentWorld: world(lower.node.parent),
+    upperBase: base(upper, upperName), lowerBase: base(lower, lowerName),
+  }
+}
+/** Joint rotations without any that belong to these limbs, wrist included. */
+export function withoutLimbs(boneRotations, limbs = Object.keys(LIMB_BONES)) {
+  const result = cleanRotations(boneRotations)
+  for (const limb of limbs) for (const name of LIMB_BONES[limb]) delete result[name]
+  return result
+}
+
 /**
  * Pose a rig from rest: the base pose, then each joint's own XYZ degrees about its local axes,
  * then the finger curls. A grip replaces the base pose's fingers on that hand.
@@ -266,7 +314,8 @@ export function cloneActor(source) {
     node.bind(skin, original.bindMatrix)
     skins.push(node)
   }
-  const { points, byName, fingers } = rigOf(model)
+  const actorRig = rigOf(model)
+  const { points, byName, fingers } = actorRig
 
   let lastPose, lastLook
   function applyPose(item) {
@@ -293,6 +342,7 @@ export function cloneActor(source) {
     rig: {
       humanoid: !!points.Hips, head: !!(points.Head || points.Head_0),
       joints: [...jointNames].filter(name => byName.has(plainName(name))),
+      limbs: Object.keys(LIMB_BONES).filter(limb => limbJoints(actorRig, limb).every(Boolean)),
       grips: { left: fingers.left.length > 0, right: fingers.right.length > 0 },
     },
   }
