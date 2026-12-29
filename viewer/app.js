@@ -5,6 +5,7 @@ import { initHome } from './home.js'
 import { dailyId, initPlugins } from './plugins_api.js'
 import { initProjects } from './projects.js'
 import { initPacks } from './packs_ui.js'
+import { initPackBuilder } from './pack_builder_ui.js'
 import { initSettings } from './settings_ui.js'
 import {
   api, castGroup, collectionIndex, confirmDialog, createCapabilities, createProviders, el, icon, isCast, isImport, loadManifest,
@@ -514,7 +515,7 @@ paper.onpointercancel = () => { drag = null }
 preview.onclose = () => { drawing.removeAttribute('src'); drag = null }
 window.addEventListener('resize', () => { if (preview.open) zoom(fitScale()) })
 for (const dialog of [$('help'), preview, $('primer'), videoPreview, $('confirm-delete'), $('engine-room'),
-  $('projects-dialog'), $('import-dialog'), $('packs-dialog'), $('settings-dialog')]) {
+  $('projects-dialog'), $('import-dialog'), $('packs-dialog'), $('pack-builder-dialog'), $('settings-dialog')]) {
   dialog.querySelector('[data-close]').onclick = () => dialog.close()
   dialog.onclick = event => { if (event.target === dialog) dialog.close() }
 }
@@ -878,7 +879,14 @@ async function init() {
     onPlugins: () => plugins.refresh(),
   })
   renderCatalog()
-  packManager = initPacks({ $, message, manifest, onChange: () => refreshStudio(true) })
+  const packBuilder = initPackBuilder({
+    $, message,
+    openImport() {
+      $('packs-dialog').close()
+      $('studio-import').click()
+    },
+  })
+  packManager = initPacks({ $, message, manifest, onChange: () => refreshStudio(true), onBuild: () => packBuilder.open() })
   const projects = initProjects({
     $, message, isDirty: () => !!composer?.dirty, onSwitch: switchProject, onImport: showImports, onBattlemap: showBattlemap, importKind,
   })
