@@ -907,7 +907,7 @@ textarea { resize: vertical; line-height: 1.45 }
 #btn-delete-confirm { padding: 9px 18px; letter-spacing: .04em }
 
 .shell-presets {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0 8px;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin: 10px 0 8px;
 }
 .shell-presets button { font-size: 11px; padding: 6px 4px; white-space: nowrap }
 .shell-presets button[aria-pressed=true] {
@@ -1657,3 +1657,27 @@ button.home-new:hover { border-color: var(--gold); background: #efbc6f0c; color:
 #studio-cats > button { flex: none; width: 28px; height: 30px; border: 1px solid var(--line); border-radius: 7px; font: 20px/1 sans-serif; color: var(--gold) }
 #studio-cats > button:disabled { opacity: .35 }
 #studio-cats > button:enabled:hover { background: #ffffff12 }
+
+/* Scene Composer: Backlot Sets */
+.backlot-panel { min-width: 0; display: grid; gap: 10px; margin: 0 0 12px; padding: 11px 12px; border: 1px solid #efbc6f45; border-radius: 8px; background: #101318 }
+.backlot-controls { min-width: 0; display: grid; gap: 10px }
+#composer .backlot-panel :is(h3, .check-inline) { margin: 0 }
+.backlot-note { margin: 0; color: var(--mute); font-size: 12px; line-height: 1.55; overflow-wrap: anywhere }
+.backlot-note code { color: var(--gold); font-family: var(--mono) }
+.backlot-picker { min-width: 0; max-height: 236px; display: grid; gap: 6px; overflow-y: auto }
+.backlot-card { min-width: 0; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px; border: 1px solid #2b313a; border-radius: 7px; background: #171c24; color: var(--ink); text-align: left; cursor: pointer }
+.backlot-card:hover { border-color: #efbc6f80 }
+.backlot-card[aria-pressed=true] { border-color: var(--gold); background: #efbc6f18 }
+.backlot-thumb { height: 52px; border-radius: 5px; overflow: hidden; background: linear-gradient(#26303d, #14181e) }
+.backlot-thumb img { display: block; width: 100%; height: 100%; object-fit: cover }
+.backlot-card-text { min-width: 0; display: grid; justify-items: start; gap: 3px; overflow-wrap: anywhere }
+.backlot-card-text strong { font-size: 12.5px; line-height: 1.3 }
+.backlot-card-text small { color: var(--mute); font-size: 11px }
+.backlot-badge { padding: 1px 6px; border: 1px solid #7ccbb045; border-radius: 4px; background: #7ccbb010; color: var(--mint); font: 500 10px/1.5 var(--mono) }
+.backlot-cameras { display: flex; flex-wrap: wrap; gap: 6px }
+.backlot-cameras:empty { display: none }
+.backlot-cameras .chip-btn { max-width: 100%; overflow-wrap: anywhere }
+.backlot-cameras .chip-btn[aria-pressed=true] { color: var(--gold); border-color: var(--gold); background: #efbc6f18 }
+.backlot-field { min-width: 0 }
+.backlot-field > span { display: flex; justify-content: space-between; gap: 8px }
+.backlot-snap { color: var(--mint); line-height: 1.5 }
