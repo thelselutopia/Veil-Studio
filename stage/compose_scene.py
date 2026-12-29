@@ -587,6 +587,15 @@ def build_backdrop(shell):
     if backdrop in ("none", "black_void"):
         return None
     w, d, h = shell["width_m"], shell["depth_m"], shell["height_m"]
+    if shell.get("mode") == "backlot":
+        # Only the imported set is on stage at this point. World-space bounds
+        # include its scale, rotation, off-centre geometry and instanced meshes.
+        for instance in bpy.context.evaluated_depsgraph_get().object_instances:
+            if instance.object.type not in {"MESH", "CURVE", "SURFACE", "FONT", "META", "VOLUME"}:
+                continue
+            for corner in instance.object.bound_box:
+                x, y, z = instance.matrix_world @ Vector(corner)
+                w, d, h = max(w, 2 * abs(x)), max(d, 2 * abs(y)), max(h, z)
     is_green = backdrop == "green_screen"
     segs = 64
     verts = []
@@ -1080,9 +1089,9 @@ def main():
         ceiling = None
     else:
         ceiling = build_shell(spec["shell"])
+    build_backdrop(spec["shell"])
     if "battlemap" in RESOLVED_IMAGES:
         build_battlemap(spec["battlemap"])
-    build_backdrop(spec["shell"])
     add_props(spec["items"], manifest, spec["lighting"])
     rig = light_room(spec["shell"], spec["lighting"], spec["lights"])
     actors = sum(ob.type == "ARMATURE" for ob in scene.objects)
