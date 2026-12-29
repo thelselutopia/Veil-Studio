@@ -297,6 +297,8 @@ def normalize_backlot(shell, manifest):
         value = shell.setdefault(field, default)
         if type(value) not in (int, float) or not -sys.float_info.max <= value <= sys.float_info.max:
             raise ValueError(f"Invalid {field}")
+    angle = math.fmod(shell["backlot_rot_deg"], 360)
+    shell["backlot_rot_deg"] = angle + 360 if angle <= -180 else angle - 360 if angle > 180 else angle
     shell["backlot_scale"] = float(min(10, max(0.1, shell["backlot_scale"])))
 
 
@@ -420,8 +422,8 @@ def validate_scene(spec, manifest):
     fields(camera, ("pos", "target", "lens_mm", "motion", *(k for k in extra if k in camera)), "Camera")
     for key in ("pos", "target"):
         vector(camera[key], f"camera.{key}")
-    if math.dist(camera["pos"], camera["target"]) < 0.01:
-        raise ValueError("Camera and target must be at least 1 cm apart")
+    if math.dist(camera["pos"], camera["target"]) < 0.2:
+        raise ValueError("Camera and target must be at least 20 cm apart")
     if camera["motion"] not in ("static", "dolly_in", "pan_right"):
         raise ValueError("Unknown camera motion")
     number(camera["lens_mm"], 12, 200, "lens_mm")
@@ -499,8 +501,20 @@ def build_backlot(shell, source, root):
         # project or request its scripts, scenes, workspaces or world.
         bpy.context.preferences.filepaths.use_scripts_auto_execute = False
         existing = set(bpy.data.user_map())
+        text_names = set(bpy.data.texts.keys())
         with bpy.data.libraries.load(str(set_path), link=False) as (library, appended):
             appended.objects = list(library.objects)
+        # Appending objects also brings in dependencies, including registered
+        # scripts held by ID properties. Never forward those in the saved file.
+        for txt in list(bpy.data.texts):
+            if txt.name in text_names:
+                continue
+            txt.use_module = False
+            for owner in bpy.data.user_map(subset={txt})[txt]:
+                for key, value in list(owner.items()):
+                    if value == txt:
+                        del owner[key]
+            bpy.data.texts.remove(txt, do_unlink=True)
         for block in set(bpy.data.user_map()) - existing:
             for owner in (block, getattr(block, "node_tree", None)):
                 animation = getattr(owner, "animation_data", None)

@@ -132,6 +132,10 @@ const slugPattern = /^[a-z0-9][a-z0-9_-]{0,63}$/
 const setScales = [0.1, 10], setTurns = [-180, 180], reach = 500
 const clampTo = (value, [min, max], fallback) =>
   round(THREE.MathUtils.clamp(Number.isFinite(value) ? value : fallback, min, max))
+function setRotation(value) {
+  const angle = Number.isFinite(value) ? value % 360 : 0
+  return angle <= -180 ? angle + 360 : angle > 180 ? angle - 360 : angle
+}
 const isPoint = value => Array.isArray(value) && value.length === 3 && value.every(Number.isFinite)
 /** Put the Backlot fields of a room shell in range. A shell without any of them stays exactly as it is. */
 export function cleanBacklot(shell) {
@@ -141,7 +145,7 @@ export function cleanBacklot(shell) {
   shell.mode = shell.mode === 'backlot' ? 'backlot' : 'modular'
   shell.backlot_set = typeof shell.backlot_set === 'string' && slugPattern.test(shell.backlot_set) ? shell.backlot_set : null
   shell.backlot_scale = clampTo(shell.backlot_scale, setScales, 1)
-  shell.backlot_rot_deg = clampTo(shell.backlot_rot_deg, setTurns, 0)
+  shell.backlot_rot_deg = setRotation(shell.backlot_rot_deg)
   shell.backlot_use_set_lights = typeof shell.backlot_use_set_lights === 'boolean' ? shell.backlot_use_set_lights : true
 }
 /** The usable sets in a server answer, with only same-origin links and complete camera bookmarks. */
@@ -180,6 +184,43 @@ export function setSpace({ bounds_m: [w, d, h] }, { backlot_scale: scale = 1, ba
   const turn = THREE.MathUtils.degToRad(degrees)
   const cos = Math.abs(Math.cos(turn)), sin = Math.abs(Math.sin(turn))
   return { width_m: round(scale * (w * cos + d * sin)), depth_m: round(scale * (w * sin + d * cos)), height_m: round(scale * h) }
+}
+
+/** Both clamping and downscaling can collapse a previously valid sight line. */
+function boundedShot(pos, target, lens_mm) {
+  const limit = n => clampTo(n, [-reach, reach], 0)
+  pos = pos.map(limit)
+  target = target.map(limit)
+  if (Math.hypot(...pos.map((n, i) => n - target[i])) < 0.2) {
+    pos[1] = round(target[1] + (target[1] < 0 ? 0.25 : -0.25))
+  }
+  return { pos, target, lens_mm }
+}
+
+function setShot({ pos, target, lens_mm }, shell) {
+  return boundedShot(placeInSet(pos, shell), placeInSet(target, shell), lens_mm)
+}
+
+export function openingShot(set, shell) {
+  const saved = set.cameras.find(shot => shot.id === set.default_camera) ?? set.cameras[0]
+  if (saved) return setShot(saved, shell)
+  const { width_m, depth_m, height_m } = setSpace(set, shell)
+  const base = placeInSet(set.spawn_pos, shell)[2]
+  const lens = 28
+  const away = Math.hypot(width_m, depth_m, height_m) / 2 / Math.sin(Math.atan(12 / lens))
+  const target = [0, 0, base + height_m / 4]
+  return boundedShot([0.2, -0.85, 0.49].map((n, i) => target[i] + n * away), target, lens)
+}
+
+/** Keep every nested GLTFLoader request inside this preview. */
+export function backlotLoader(preview) {
+  if (relativeUrl(preview) !== preview) throw new Error('Invalid Backlot preview')
+  const manager = new THREE.LoadingManager()
+  manager.setURLModifier(url => {
+    if (url === preview || /^(?:blob:|data:image\/(?:png|jpeg|webp);base64,)/.test(url)) return url
+    throw new Error('External Backlot resource blocked')
+  })
+  return new GLTFLoader(manager)
 }
 
 /** Build a complete scene from a template, using only what the catalog has. */
@@ -731,7 +772,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
   async function loadBacklot(set) {
     const run = backlot = { url: set.preview_url, title: set.title, loading: true, surfaces: [], lights: [] }
     try {
-      const { scene } = await loader.loadAsync(run.url)
+      const { scene } = await backlotLoader(run.url).loadAsync(run.url)
       // Another set was picked, or the room came back, while this one was loading.
       if (backlot !== run) return disposeSet(scene)
       const lights = []
@@ -1893,7 +1934,7 @@ export function initComposer({
     const input = el('input')
     Object.assign(input, { type: 'range', min, max, step, value, id: 'composer-' + key.replaceAll('_', '-') })
     input.oninput = () => {
-      scene.shell[key] = Number(input.value)
+      scene.shell[key] = key === 'backlot_rot_deg' ? setRotation(Number(input.value)) : Number(input.value)
       syncBacklot()
       view?.buildShell()
       syncTransform()
@@ -1923,21 +1964,6 @@ export function initComposer({
     $('browse-materials').closest('h3'), $('slots'),
   ]
 
-  /** A bookmark as a shot camera, moved along with the set's scale and turn. */
-  const shotFrom = ({ pos, target, lens_mm }) =>
-    ({ pos: placeInSet(pos, scene.shell), target: placeInSet(target, scene.shell), lens_mm })
-  /** The view a set opens on: its default camera, or else one that takes in the whole set. */
-  function openingShot(set) {
-    const saved = set.cameras.find(shot => shot.id === set.default_camera) ?? set.cameras[0]
-    if (saved) return shotFrom(saved)
-    const { width_m, depth_m, height_m } = setSpace(set, scene.shell)
-    const base = placeInSet(set.spawn_pos, scene.shell)[2]
-    const lens_mm = 28
-    const away = Math.hypot(width_m, depth_m, height_m) / 2 / Math.sin(Math.atan(12 / lens_mm))
-    const target = [0, 0, base + height_m / 4]
-    const pos = [0.2, -0.85, 0.49].map((n, i) => clampTo(target[i] + n * away, [-reach, reach], 0))
-    return { pos, target: target.map(round), lens_mm }
-  }
   function renderSets() {
     setPicker.replaceChildren(...sets.map(set => {
       const button = el('button', null, 'backlot-card')
@@ -1987,7 +2013,7 @@ export function initComposer({
     setShotsNote.hidden = set.cameras.length > 0
     const chips = set.cameras.map(shot => {
       const chip = el('button', shot.label, 'chip-btn')
-      const { pos, target, lens_mm } = shotFrom(shot)
+      const { pos, target, lens_mm } = setShot(shot, scene.shell)
       chip.type = 'button'
       chip.dataset.camera = shot.id
       chip.title = lens_mm + ' mm'
@@ -2001,7 +2027,7 @@ export function initComposer({
     chips.find(chip => chip.dataset.camera === focused)?.focus()
   }
   function useBookmark(shot) {
-    Object.assign(scene.camera, shotFrom(shot))
+    Object.assign(scene.camera, setShot(shot, scene.shell))
     // Bookmarks are ordinary cameras, so they leave the overhead view.
     if (overheadOn()) {
       scene.camera.mode = 'perspective'
@@ -2021,7 +2047,7 @@ export function initComposer({
     shell.mode = 'backlot'
     shell.backlot_set = set.slug
     cleanBacklot(shell)
-    Object.assign(camera, openingShot(set))
+    Object.assign(camera, openingShot(set, scene.shell))
     if (overheadOn()) camera.ortho_scale = roomSpan(stageSize())
     syncSettings()
     view?.buildShell()

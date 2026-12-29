@@ -15,13 +15,16 @@ higher pack replaces the lower item with the same slug.
 """
 from __future__ import annotations
 
+import base64
 import copy
 import importlib.util
 import json
 import logging
+import math
 import os
 import re
 import shutil
+import struct
 import tempfile
 import threading
 from collections.abc import Callable, Iterator, Sequence
@@ -119,10 +122,52 @@ def _is_slug(value: Any) -> bool:
     return isinstance(value, str) and SLUG.fullmatch(value) is not None
 
 
+# Public catalog labels must not carry local paths, even inside prose.
+_LOCAL_PATH = re.compile(r"file://|[a-z]:[\\/]|\\\\|(?<![\w])/[^\s]|/(?:home|users|tmp|var|etc|mnt|opt)/", re.I)
+
+
+def _check_preview(path: Path) -> None:
+    """Inspect only the GLB 2 JSON chunk, never allocate the binary mesh payload."""
+    with path.open("rb") as stream:
+        header = stream.read(20)
+        if len(header) != 20:
+            raise ValueError
+        magic, version, length, size, kind = struct.unpack("<4sIII4s", header)
+        if (magic != b"glTF" or version != 2 or length != os.fstat(stream.fileno()).st_size
+                or kind != b"JSON" or size % 4 or size > min(length - 20, 16 * 1024 * 1024)):
+            raise ValueError
+        doc = json.loads(stream.read(size).decode("utf-8"))
+        if _dict(_dict(doc).get("asset")).get("version") != "2.0":
+            raise ValueError
+        # A second JSON chunk could override the checked document in a loader.
+        if length > 20 + size:
+            chunk = stream.read(8)
+            if len(chunk) != 8 or struct.unpack("<I4s", chunk) != (length - 28 - size, b"BIN\0"):
+                raise ValueError
+    buffers, images = doc.get("buffers", []), doc.get("images", [])
+    if not isinstance(buffers, list) or not isinstance(images, list) or len(buffers) > 1:
+        raise ValueError
+    for buffer in buffers:
+        if not isinstance(buffer, dict) or "uri" in buffer or length == 20 + size:
+            raise ValueError
+    for image in images:
+        if not isinstance(image, dict):
+            raise ValueError
+        if "uri" not in image:
+            if type(image.get("bufferView")) is not int or image["bufferView"] < 0:
+                raise ValueError
+            continue
+        uri = image["uri"]
+        if not isinstance(uri, str) or not re.match(r"data:image/(?:png|jpeg|webp);base64,", uri):
+            raise ValueError
+        if not base64.b64decode(uri.partition(",")[2], validate=True):
+            raise ValueError
+
+
 def _set_metadata(data: Any, slug: str) -> dict:
     def text(value, limit=120):
         label = _label(value, limit)
-        if not label or label != value or label.startswith(("/", "\\")) or re.match(r"^[A-Za-z]:", label):
+        if not label or label != value or label.startswith(("/", "\\")) or _LOCAL_PATH.search(label):
             raise ValueError
         return label
 
@@ -149,7 +194,7 @@ def _set_metadata(data: Any, slug: str) -> dict:
             raise ValueError
         ids.add(key)
         pos, target = triple(row.get("pos")), triple(row.get("target"))
-        if sum((a - b) ** 2 for a, b in zip(pos, target)) < 0.0001:
+        if math.dist(pos, target) < 0.2:
             raise ValueError
         cameras.append(dict(id=key, label=text(row.get("label")), pos=pos, target=target,
                             lens_mm=scalar(row.get("lens_mm"), 12, 200)))
@@ -171,6 +216,8 @@ class _Pack:
         self.meta = meta
         self.id = pack_id
         self.title = _text(meta.get("title"), _title(pack_id))
+        if _LOCAL_PATH.search(self.title):
+            self.title = _title(pack_id)
         self.version = _text(meta.get("version"), "0.0.0")
         self.priority = 0 if tier == 0 else _number(meta.get("priority"), 100)
         self.counts = {"assets": 0, "materials": 0}
@@ -814,6 +861,7 @@ class PackRegistry:
                 blend = checked_path(folder / "set.blend", pack.root, optional=True)
                 thumb = checked_path(folder / "thumb.png", pack.root, optional=True)
                 item = _set_metadata(data, slug)
+                _check_preview(preview)
             except (OSError, ValueError, RecursionError):
                 self._warnings.append(f"Skipped invalid set '{slug}' in pack '{pack.id}'")
                 continue

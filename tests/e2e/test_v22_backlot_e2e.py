@@ -1,5 +1,6 @@
 """Exercise the offline Backlot workflow in a single Chromium session."""
 import json
+import math
 import os
 import struct
 from pathlib import Path
@@ -10,6 +11,7 @@ from playwright.sync_api import expect
 from tests.e2e.test_v12_packs_importer_e2e import MANNEQUIN, close, flip, open_packs, studio_page
 from tests.e2e.test_v21_pack_builder_ik_battlecam_e2e import observe_view
 from tests.e2e.test_wave2_home_posing_bridges_e2e import empty_stage, save_scene
+from tests.test_projects_imports import glb
 
 
 def terrace_glb():
@@ -57,6 +59,39 @@ def capture(page, name):
         page.screenshot(path=Path(folder) / f"v22-backlot-{name}.png", animations="disabled")
 
 
+def check_backlot_guards(page):
+    # Keep the texture unbound so even a broken policy cannot issue a real request.
+    adversarial = glb(images=[{"uri": "https://example.invalid/a.png"}])
+    result = page.evaluate("""async bytes => {
+        const {backlotLoader, cleanBacklot, cleanSets, openingShot} = await import('./composer.js')
+        const preview_url = '../packs/sample-pack/sets/terrace/preview.glb'
+        const loader = backlotLoader(preview_url)
+        const {parser} = await loader.parseAsync(new Uint8Array(bytes).buffer, '')
+        const manager = parser.options.manager
+        const blocked = [parser.json.images[0].uri, '//example.invalid', 'file:///asset.png',
+                         '../packs/sample-pack/sets/terrace/other.png', 'javascript:void(0)'].every(uri => {
+            try { manager.resolveURL(uri); return false }
+            catch (error) { return error.message === 'External Backlot resource blocked' }
+        })
+        const angles = [270, -270, -180, 180].map(backlot_rot_deg => {
+            const shell = {backlot_rot_deg}
+            cleanBacklot(shell)
+            return shell.backlot_rot_deg
+        })
+        const cameras = [0.1, 0.2].map(d => ({id: String(d), pos: [0,0,d], target: [0,0,0]}))
+        const [set] = cleanSets([{slug: 'terrace', preview_url, cameras, spawn_pos: [0,0,500],
+                                  bounds_m: [1000,1000,12]}])
+        const shots = [openingShot(set, {backlot_scale: 0.1}), openingShot({...set, cameras: []}, {}),
+                       openingShot({...set, cameras: [], bounds_m: [0.001,0.001,0.001]}, {})]
+        return {blocked, angles, ids: set.cameras.map(c => c.id), shots}
+    }""", list(adversarial))
+    assert result["blocked"] and result["angles"] == [-90, 90, 180, 180]
+    assert result["ids"] == ["0.2"]
+    for shot in result["shots"]:
+        assert all(-500 <= n <= 500 for n in shot["pos"] + shot["target"])
+        assert math.dist(shot["pos"], shot["target"]) >= 0.2
+
+
 def test_backlot(launch, pack):
     folder = pack / "sets/terrace"
     folder.mkdir(parents=True)
@@ -74,6 +109,7 @@ def test_backlot(launch, pack):
     server = launch(pack)
     with studio_page(server) as page:
         observe_view(page)
+        check_backlot_guards(page)
         with page.expect_response("**/api/sets") as catalog:
             empty_stage(page)
         row, = catalog.value.json()["sets"]
@@ -109,6 +145,9 @@ def test_backlot(launch, pack):
         assert actor["pos"][2] == 1.2 and actor["pose"] == "pointing"
         assert scene["shell"].items() >= dict(mode="backlot", backlot_set="terrace", backlot_scale=1.05,
                                               backlot_rot_deg=1, backlot_use_set_lights=False).items()
+        # The save response precedes the scene-list refresh and markSaved().
+        expect(page.locator("#composer-save")).to_be_enabled()
+        expect(page.locator("#composer-dirty")).to_have_text("")
         page.locator("#composer-template").select_option("office")
         page.wait_for_function("() => !view.scene.getObjectByName('Platform')")
         expect(page.locator("#composer-progress")).to_be_hidden()
