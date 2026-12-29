@@ -1514,6 +1514,8 @@ button.home-new:hover { border-color: var(--gold); background: #efbc6f0c; color:
 @container (min-width: 700px) {
   .pose-gizmo-body { grid-template-columns: 1fr 1fr; align-items: end }
   .pose-gizmo-joints { grid-column: 1 / -1 }
+  .pose-gizmo-body .ik-panel { grid-area: 1 / 1 / 3 / 2; align-self: stretch }
+  .pose-gizmo-body:has(.ik-panel:not([hidden])) .pose-gizmo-grips { grid-area: 1 / 2 }
   .pose-gizmo-grips { grid-area: 2 / 2 }
   .pose-gizmo-save { justify-content: end }
 }
@@ -1620,11 +1622,11 @@ button.home-new:hover { border-color: var(--gold); background: #efbc6f0c; color:
 }
 
 /* Scene Composer: grab a hand or foot (IK) beside turning joints (FK) */
-.ik-mode, .ik-mode-switch, .ik-switch { display: inline-flex; flex: none; max-width: 100%; padding: 3px; border: 1px solid #343940; border-radius: 99px; background: var(--field) }
-:is(.ik-mode, .ik-mode-switch, .ik-switch) button, .ik-mode-btn { min-width: 0; padding: 5px 12px; border: 0; border-radius: 99px; background: transparent; color: #b9c0c7; font-size: 11.5px; font-weight: 700 }
-:is(.ik-mode, .ik-mode-switch, .ik-switch) button:hover:not(:disabled), .ik-mode-btn:hover:not(:disabled) { color: var(--ink) }
-:is(.ik-mode, .ik-mode-switch, .ik-switch) button[aria-pressed=true], .ik-mode-btn[aria-pressed=true] { color: #211d15; background: var(--gold); font-weight: 800 }
-:is(.ik-mode, .ik-mode-switch, .ik-switch) button[data-mode=ik][aria-pressed=true], .ik-mode-btn[data-mode=ik][aria-pressed=true] { color: #06222a; background: #4fd3e6 }
+.ik-mode-switch { display: inline-flex; flex: none; max-width: 100%; padding: 3px; border: 1px solid #343940; border-radius: 99px; background: var(--field) }
+.ik-mode-switch button, .ik-mode-btn { min-width: 0; padding: 5px 12px; border: 0; border-radius: 99px; background: transparent; color: #b9c0c7; font-size: 11.5px; font-weight: 700 }
+.ik-mode-switch button:hover:not(:disabled), .ik-mode-btn:hover:not(:disabled) { color: var(--ink) }
+.ik-mode-switch button[aria-pressed=true], .ik-mode-btn[aria-pressed=true] { color: #211d15; background: var(--gold); font-weight: 800 }
+.ik-mode-switch button[data-mode=ik][aria-pressed=true], .ik-mode-btn[data-mode=ik][aria-pressed=true] { color: #06222a; background: #4fd3e6 }
 .ik-panel { min-width: 0; display: grid; gap: 10px; padding: 11px 12px; border: 1px solid #4fd3e640; border-radius: 8px; background: #4fd3e60a }
 .ik-panel[hidden] { display: none }
 .ik-limbs, .ik-actions, .ik-presets, .ik-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0 }

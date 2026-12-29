@@ -263,8 +263,10 @@ def normalize_camera(camera, shell):
     if "grid_squares" in camera and (type(camera["grid_squares"]) is not int or camera["grid_squares"] < 1):
         raise ValueError("Invalid grid size")
     overhead = camera.get("mode") == "topdown"
+    # Match roomSpan in the viewer. The shot is 3:2, rounded out to half metres.
+    span = max(shell["width_m"], 1.5 * shell["depth_m"])
     for key, default, low, high in (
-        ("ortho_scale", max(shell["width_m"], shell["depth_m"]), 1.0, 100.0),
+        ("ortho_scale", max(2, math.ceil(2 * span) / 2), 1.0, 100.0),
         ("topdown_height", 14.0, 4.0, 80.0),
     ):
         if overhead or key in camera:

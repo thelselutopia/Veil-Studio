@@ -598,6 +598,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     if (has_ceiling) {
       // The cutaway roof is visible from below, just as in the Blender shot.
       ceiling = box(0, 0, h + 0.06, w, d, 0.12, 'ceiling_main')
+      ceiling.name = 'room-ceiling'
       ceiling.userData.groups = ceiling.geometry.groups
       syncCeiling()
     }

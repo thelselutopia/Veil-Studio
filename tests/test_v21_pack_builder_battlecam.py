@@ -146,10 +146,12 @@ def test_request_guards(studio):
 
 
 def test_camera(monkeypatch):
+    square = dict(width_m=8.1, depth_m=8.1)
+    assert composer.normalize_camera(dict(mode="topdown"), square)["ortho_scale"] == 12.5
     room = dict(width_m=6, depth_m=9)
     assert composer.normalize_camera({}, room) == {}
     shot = composer.normalize_camera(dict(mode="topdown"), room)
-    assert shot == dict(mode="topdown", ortho_scale=9, topdown_height=14, hide_ceiling=True)
+    assert shot == dict(mode="topdown", ortho_scale=13.5, topdown_height=14, hide_ceiling=True)
     shot.update(ortho_scale=-2, topdown_height=90, hide_ceiling=False)
     composer.normalize_camera(shot, room)
     assert shot["hide_ceiling"] is False

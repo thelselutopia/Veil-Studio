@@ -257,6 +257,12 @@ export function createPoseGizmo({
     draw()
   }
 
+  canvas.addEventListener('pointerleave', () => {
+    if (drag || hover === null) return
+    hover = null
+    canvas.style.cursor = ''
+    draw()
+  })
   canvas.addEventListener('pointermove', event => {
     if (!actor || !overlay.visible) return
     const pointer = aim(event)
@@ -333,7 +339,7 @@ export function createPosePanel({
   toggle.id = 'composer-pose-toggle'
   const note = el('small', null, 'pose-gizmo-note')
   const head = el('div', null, 'pose-gizmo-head')
-  const switcher = el('div', null, 'ik-mode')
+  const switcher = el('div', null, 'ik-mode-switch')
   switcher.setAttribute('role', 'group')
   switcher.setAttribute('aria-label', 'Posing mode')
   const modes = [['fk', 'Joints (FK)'], ['ik', 'Grab Limbs (IK)']].map(([mode, label]) => {
