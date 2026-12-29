@@ -254,6 +254,29 @@ def build_battlemap(options):
     plane.data.materials.append(mat)
 
 
+def normalize_camera(camera, shell):
+    if not isinstance(camera, dict) or camera.get("mode", "perspective") not in ("perspective", "topdown"):
+        raise ValueError("Invalid camera mode")
+    for key in ("hide_ceiling", "grid_overlay"):
+        if key in camera and type(camera[key]) is not bool:
+            raise ValueError(f"camera.{key} must be boolean")
+    if "grid_squares" in camera and (type(camera["grid_squares"]) is not int or camera["grid_squares"] < 1):
+        raise ValueError("Invalid grid size")
+    overhead = camera.get("mode") == "topdown"
+    for key, default, low, high in (
+        ("ortho_scale", max(shell["width_m"], shell["depth_m"]), 1.0, 100.0),
+        ("topdown_height", 14.0, 4.0, 80.0),
+    ):
+        if overhead or key in camera:
+            value = camera.get(key, default)
+            if type(value) not in (int, float) or not math.isfinite(value):
+                raise ValueError(f"Invalid camera.{key}")
+            camera[key] = float(min(high, max(low, value)))
+    if overhead:
+        camera.setdefault("hide_ceiling", True)
+    return camera
+
+
 def validate_scene(spec, manifest):
     """Validate the whole document before saving, queuing or touching Blender."""
     def fields(obj, keys, label):
@@ -364,8 +387,9 @@ def validate_scene(spec, manifest):
         color(light["key_color"])
     if type(light["hide_actors"]) is not bool:
         raise ValueError("hide_actors must be a boolean")
-    camera = spec["camera"]
-    fields(camera, ("pos", "target", "lens_mm", "motion"), "Camera")
+    camera = normalize_camera(spec["camera"], shell)
+    extra = ("mode", "ortho_scale", "grid_squares", "hide_ceiling", "grid_overlay", "topdown_height")
+    fields(camera, ("pos", "target", "lens_mm", "motion", *(k for k in extra if k in camera)), "Camera")
     for key in ("pos", "target"):
         vector(camera[key], f"camera.{key}")
     if math.dist(camera["pos"], camera["target"]) < 0.01:
@@ -889,9 +913,19 @@ def new_camera(scene, name):
     return cam
 
 
-def shot_camera(scene, shot):
+def shot_camera(scene, shot, ceiling=None):
     scene.frame_start, scene.frame_end, scene.render.fps = 1, 49, 24
     cam = new_camera(scene, "Shot")
+    if shot.get("mode") == "topdown":
+        if ceiling is not None:
+            ceiling.hide_render = shot["hide_ceiling"]
+        cam.data.type = "ORTHO"
+        cam.data.ortho_scale = shot["ortho_scale"]
+        # build_shell centers every room at the world origin.
+        cam.location = (0.0, 0.0, shot["topdown_height"])
+        cam.rotation_euler = (0.0, 0.0, 0.0)
+        scene.frame_set(1)
+        return
     cam.data.lens = shot["lens_mm"]
     start = Vector(shot["pos"])
     direction = Vector(shot["target"]) - start
@@ -962,9 +996,9 @@ def main():
     rig = light_room(spec["shell"], spec["lighting"], spec["lights"])
     actors = sum(ob.type == "ARMATURE" for ob in scene.objects)
     print(f"[composer] {actors} actors, {len(rig.objects)} lights")
-    shot_camera(scene, spec["camera"])
-    # Allow an overhead view captured in the editor to see the room.
-    if ceiling:
+    shot_camera(scene, spec["camera"], ceiling)
+    # Allow a high perspective view captured in the editor to see the room.
+    if ceiling and spec["camera"].get("mode") != "topdown":
         ceiling.visible_camera = spec["camera"]["pos"][2] < spec["shell"]["height_m"]
     swap.setup_render(args.samples, args.cpu, size=(1200, 800))
     bpy.context.view_layer.update()
