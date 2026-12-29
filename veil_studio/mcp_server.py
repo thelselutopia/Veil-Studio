@@ -17,6 +17,12 @@ from . import __version__
 from .poses_store import HAND_GRIPS, POSABLE_JOINTS
 from .settings import SecretStore
 
+# Line and header byte budgets include line endings and the blank separator.
+MAX_MESSAGE_BYTES = 4 * 1024 * 1024
+MAX_HEADER_LINE_BYTES = 8 * 1024
+MAX_HEADER_BYTES = 32 * 1024
+MAX_HEADER_LINES = 64
+
 VERSIONS = ("2024-11-05", "2025-03-26")
 DISABLED = "Paid pipeline jobs are disabled by default. Launch with --allow-paid to enable."
 STRING = {"type": "string", "minLength": 1}
@@ -265,21 +271,55 @@ class Studio:
         return dict(jsonrpc="2.0", id=identity, result=result)
 
 
+def read_body(source, first):
+    if not first.endswith(b"\n"):
+        raise ValueError
+    length = first.split(b":", 1)[1].strip()
+    if not length.isdigit():
+        raise ValueError
+    size = int(length)
+    if not 0 < size <= MAX_MESSAGE_BYTES:
+        raise ValueError
+
+    remaining = MAX_HEADER_BYTES - len(first)
+    count = 1
+    while remaining:
+        line = source.readline(min(MAX_HEADER_LINE_BYTES, remaining))
+        if not line.endswith(b"\n"):
+            raise ValueError
+        if line in (b"\n", b"\r\n"):
+            break
+        count += 1
+        key, colon, _ = line.partition(b":")
+        if count > MAX_HEADER_LINES or not colon or key.strip().lower() == b"content-length":
+            raise ValueError
+        remaining -= len(line)
+    else:
+        raise ValueError
+
+    body = source.read(size)
+    if len(body) != size:
+        raise ValueError
+    return body
+
+
 def serve(studio, source, sink):
-    while line := source.readline():
-        if not line.strip():
-            continue
+    # Bound the first read as a header until we know which transport is in use.
+    while line := source.readline(MAX_HEADER_LINE_BYTES):
         framed = line.lower().startswith(b"content-length:")
+        synchronized = False
         try:
             if framed:
-                size = int(line.split(b":", 1)[1])
-                if not 0 <= size <= 4 * 1024 * 1024:
+                line = read_body(source, line)
+            else:
+                if len(line) == MAX_HEADER_LINE_BYTES and not line.endswith(b"\n"):
+                    line += source.readline(MAX_MESSAGE_BYTES - len(line))
+                if not line.endswith(b"\n"):
                     raise ValueError
-                while source.readline().strip():
-                    pass
-                line = source.read(size)
-                if len(line) != size:
-                    raise ValueError
+                if not line.strip():
+                    continue
+            # Bad JSON is recoverable only after consuming a complete frame.
+            synchronized = True
             message = json.loads(line)
         except (ValueError, OverflowError, RecursionError):
             reply = dict(jsonrpc="2.0", id=None, error=dict(code=-32700, message="Parse error"))
@@ -297,6 +337,8 @@ def serve(studio, source, sink):
             else:
                 sink.write(payload + b"\n")
             sink.flush()
+        if not synchronized:
+            return
 
 
 @contextmanager

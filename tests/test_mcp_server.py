@@ -204,3 +204,93 @@ def test_jobs(tmp_path, monkeypatch):
     call(client, "run_pipeline_job", provider="example", job_type="image", mode="generate", params={"x": 1})
     assert requests[-1] == ("jobs/execute", dict(provider="example", job_type="image", mode="generate",
                                                 inputs={"x": 1}))
+
+
+class BoundedInput(io.BytesIO):
+    """Require an explicit limit and record even attempts to read past EOF."""
+
+    def __init__(self, data):
+        super().__init__(data)
+        self.calls = []
+
+    def readline(self, size):
+        assert 0 < size <= MESSAGE
+        self.calls.append(("line", size))
+        return super().readline(size)
+
+    def read(self, size):
+        assert 0 < size <= MESSAGE
+        self.calls.append(("body", size))
+        return super().read(size)
+
+
+MESSAGE = 4 * 1024 * 1024
+HEADER = 8 * 1024
+BLOCK = 32 * 1024
+PING = json.dumps(rpc("ping")).encode()
+LENGTH = f"Content-Length: {len(PING)}\r\n".encode()
+
+
+def check_reads(tmp_path, data, limits, *, valid=False, framed=True, body=None):
+    source = BoundedInput(data)
+    sink = io.BytesIO()
+    serve(Studio("http://localhost", SecretStore(tmp_path)), source, sink)
+    expected = [("line", n) for n in limits]
+    if body is not None:
+        expected.append(("body", body))
+    if valid:
+        expected.append(("line", HEADER))  # EOF after a complete request
+    assert source.calls == expected
+    output = sink.getvalue()
+    reply = json.loads(output.split(b"\r\n\r\n", 1)[1] if framed else output)
+    assert output == (frame(reply) if framed else json.dumps(reply).encode() + b"\n")
+    if valid:
+        assert reply["result"] == {}
+    else:
+        assert reply["error"]["code"] == -32700 and reply["id"] is None
+
+
+def test_ndjson_limits(tmp_path):
+    limits = [HEADER, MESSAGE - HEADER]
+    check_reads(tmp_path, PING.ljust(MESSAGE - 1) + b"\n", limits, valid=True, framed=False)
+    for tail in (b"\n" + PING + b"\n", b"", b" "):
+        check_reads(tmp_path, PING.ljust(MESSAGE) + tail, limits, framed=False)
+
+
+def test_header_line_limits(tmp_path):
+    end = b"\r\n" + PING
+    for prefix, field in [(b"", LENGTH.rstrip()), (LENGTH, b"X:")]:
+        limits = [HEADER] * (2 if prefix else 1)
+        line = field.ljust(HEADER - 2) + b"\r\n"
+        check_reads(tmp_path, prefix + line + end, limits + [HEADER], valid=True, body=len(PING))
+        check_reads(tmp_path, prefix + field.ljust(HEADER) + b"\n" + end, limits)
+        check_reads(tmp_path, prefix + field.ljust(HEADER), limits)
+
+
+def test_header_block_limits(tmp_path):
+    prefix = LENGTH + (b"X:".ljust(HEADER - 2) + b"\r\n") * 3
+    remaining = BLOCK - len(prefix)
+    limits = [HEADER] * 4 + [remaining]
+    field = b"Y:".ljust(remaining - 4) + b"\r\n"
+    check_reads(tmp_path, prefix + field + b"\r\n" + PING, limits + [2], valid=True, body=len(PING))
+    check_reads(tmp_path, prefix + b"Z" + field + b"\r\n" + PING, limits + [1])
+    check_reads(tmp_path, prefix + b"Z:" + field + b"\r\n" + PING, limits)
+
+
+def test_header_count_limits(tmp_path):
+    prefix = LENGTH + b"X: a\r\n" * 63
+    check_reads(tmp_path, prefix + b"\r\n" + PING, [HEADER] * 65, valid=True, body=len(PING))
+    check_reads(tmp_path, prefix + b"Y: b\r\n\r\n" + PING, [HEADER] * 65)
+
+
+def test_body_limits(tmp_path):
+    header = f"Content-Length: {MESSAGE}\r\n\r\n".encode()
+    check_reads(tmp_path, header + PING.ljust(MESSAGE), [HEADER, HEADER], valid=True, body=MESSAGE)
+    check_reads(tmp_path, header + PING, [HEADER, HEADER], body=MESSAGE)
+    check_reads(tmp_path, LENGTH, [HEADER, HEADER])
+    check_reads(tmp_path, LENGTH + LENGTH + b"\r\n" + PING, [HEADER, HEADER])
+
+
+@pytest.mark.parametrize("length", ["", "0", "-1", "+1", "1_0", "bad", str(MESSAGE + 1)])
+def test_invalid_length_stops_before_next_line(tmp_path, length):
+    check_reads(tmp_path, f"Content-Length: {length}\r\n\r\n".encode() + PING + b"\n", [HEADER])
