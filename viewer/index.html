@@ -861,7 +861,8 @@
         <article class="pipe-card" id="card-cam-finish">
           <div class="card-head">
             <div><div class="eyebrow">Local Finish · $0</div><h3>Cam-Finish &amp; Photo Ruler</h3></div>
-            <label class="btn-ghost upload-label"><svg viewBox="0 0 24 24"><use href="#upload"/></svg>Upload Media<input id="upload-cam-finish" type="file" accept=".png,.jpg,.jpeg,.webp,.exr,.mp4,.mov,.webm" hidden></label>
+            <button type="button" class="btn-ghost" id="cam-upload"><svg viewBox="0 0 24 24"><use href="#upload"/></svg>Upload Media</button>
+            <input id="upload-cam-finish" type="file" accept=".png,.jpg,.jpeg,.webp,.mp4,.mov,.webm,.mkv,.m4v" hidden>
           </div>
           <p class="hint">Apply realistic handheld phone, bodycam, or CCTV optics and grain locally ($0), or run a Photo Ruler lighting and micro-texture check on any still.</p>
           <div class="form-grid">
@@ -874,8 +875,8 @@
                 <option value="calm-only">calm-only (Cycles Flicker Denoiser)</option>
               </select>
             </label>
-            <label class="field"><span>ISO</span><input id="cam-iso" type="number" min="50" max="6400" value="800"></label>
-            <label class="field"><span>EV Offset</span><input id="cam-ev" type="number" step="0.1" min="-4" max="4" value="0.0"></label>
+            <label class="field"><span>ISO</span><input id="cam-iso" required type="number" step="any" min="50" max="6400" value="800"></label>
+            <label class="field"><span>EV Offset</span><input id="cam-ev" required type="number" step="any" min="-3" max="3" value="0.0"></label>
             <label class="field full"><span>Ruler Profile</span>
               <select id="cam-ruler-profile">
                 <option value="noir-interior">noir-interior (Calibrated NYC)</option>
@@ -885,7 +886,7 @@
                 <option value="closeup-prop">closeup-prop</option>
               </select>
             </label>
-            <label class="field full"><span>Timestamp Stamp (optional)</span><input id="cam-stamp" type="text" placeholder="UNIT-04  2026-12-29 02:14:08"></label>
+            <label class="field full"><span>Timestamp Stamp (optional)</span><input id="cam-stamp" maxlength="80" type="text" placeholder="UNIT-04  2026-12-29 02:14:08"></label>
           </div>
           <div class="inline-row">
             <label class="check-inline"><input id="cam-calm" type="checkbox"><span>Optical-flow flicker denoiser (videos)</span></label>
@@ -893,7 +894,7 @@
           </div>
           <div class="btn-row">
             <button id="btn-cam-finish" class="btn-primary" type="button"><svg viewBox="0 0 24 24"><use href="#spark"/></svg>Apply Cam-Finish ($0 Local)</button>
-            <button id="btn-photo-ruler" class="btn-secondary" type="button"><svg viewBox="0 0 24 24"><use href="#sliders"/></svg>Photo Ruler Audit ($0)</button>
+            <button id="btn-photo-ruler" disabled title="Photo Ruler requires a still image" class="btn-secondary" type="button"><svg viewBox="0 0 24 24"><use href="#sliders"/></svg>Photo Ruler Audit ($0)</button>
           </div>
           <div id="ruler-output" class="mini-status" role="status" hidden></div>
           <div id="cam-output" class="media-preview" hidden>

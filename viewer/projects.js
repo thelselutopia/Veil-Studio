@@ -113,7 +113,7 @@ export function initProjects({ $, message, isDirty, onSwitch, onImport, onBattle
     })
     await refresh()
     // Everything is drawn again from the new catalog, so packs that came or went need nothing extra.
-    await onSwitch(true)
+    await onSwitch(true, active)
     dialog.close()
     message('Opened ' + project.title + (data.packs_switched ? ` with its ${plural(data.enabled_packs?.length ?? 0, 'pack')}` : ''))
   }
@@ -152,7 +152,7 @@ export function initProjects({ $, message, isDirty, onSwitch, onImport, onBattle
     const before = active
     await post('projects/delete', { id: project.id })
     await refresh()
-    if (active !== before) await onSwitch(true)
+    if (active !== before) await onSwitch(true, active)
     return 'Deleted ' + project.title
   }
 
@@ -229,7 +229,7 @@ export function initProjects({ $, message, isDirty, onSwitch, onImport, onBattle
     try {
       await refresh()
       if (active === before) return
-      await onSwitch(!isDirty())
+      await onSwitch(!isDirty(), active)
       message('Now in ' + $('project-name').textContent + ', opened in another window')
     } catch { /* The next focus tries again. */ }
   })

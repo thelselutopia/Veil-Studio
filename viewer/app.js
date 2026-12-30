@@ -867,7 +867,8 @@ async function refreshStudio(swap = false) {
   home?.refresh()
 }
 
-async function switchProject(resetScene) {
+async function switchProject(resetScene, project) {
+  pipeline.switchProject(project)
   await reloadCatalog()
   if (resetScene) composer?.openProject()
   else composer?.refreshCatalog()

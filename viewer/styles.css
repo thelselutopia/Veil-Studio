@@ -797,10 +797,11 @@ textarea { resize: vertical; line-height: 1.45 }
 }
 
 .daily-actions {
+  flex-wrap: wrap;
   padding: 6px 8px 9px; display: flex; gap: 6px; margin-top: auto;
 }
 .daily-btn {
-  flex: 1; padding: 6px 7px; border-radius: 6px; font-size: 11px; font-weight: 750;
+  flex: 1 0 auto; padding: 6px 4px; border-radius: 6px; font-size: 11px; font-weight: 750;
   background: #20262e; color: #dbe3ec; border: 1px solid #353d47; white-space: nowrap;
 }
 .daily-btn:hover { border-color: var(--gold); color: var(--gold); background: #262e38 }

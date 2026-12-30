@@ -779,24 +779,24 @@ export function initPipeline({
 
       const actions = el('div', null, 'daily-actions')
       if (bucket === 'renders') {
-        const b1 = el('button', '→ Make 35mm', 'daily-btn primary')
+        const b1 = el('button', 'Make 35mm', 'daily-btn primary')
         b1.type = 'button'
         b1.onclick = () => routeFile('relight-source', item.id, 'card-relight', `Loaded "${title}" into Photoreal 35mm Relight`)
-        const b2 = el('button', '→ Animate', 'daily-btn')
+        const b2 = el('button', 'Animate', 'daily-btn')
         b2.type = 'button'
         b2.onclick = () => routeFile('animate-first', item.id, 'card-animate', `Loaded "${title}" into Animate Still`)
-        const b3 = el('button', '→ Finish', 'daily-btn')
+        const b3 = el('button', 'Finish', 'daily-btn')
         b3.type = 'button'
         b3.onclick = () => routeFile('cam-source', item.id, 'card-cam-finish', `Loaded "${title}" into Cam-Finish & Photo Ruler`)
         actions.append(b1, b2, b3)
       } else if (bucket === 'photoreal') {
-        const b1 = el('button', '→ Animate', 'daily-btn primary')
+        const b1 = el('button', 'Animate', 'daily-btn primary')
         b1.type = 'button'
         b1.onclick = () => routeFile('animate-first', item.id, 'card-animate', `Loaded "${title}" into Animate Still`)
-        const b2 = el('button', '→ Speak Line', 'daily-btn')
+        const b2 = el('button', 'Speak Line', 'daily-btn')
         b2.type = 'button'
         b2.onclick = () => routeFile('speak-image', item.id, 'card-speak', `Loaded "${title}" into Voice & Lip-Sync`)
-        const b3 = el('button', '→ Finish', 'daily-btn')
+        const b3 = el('button', 'Finish', 'daily-btn')
         b3.type = 'button'
         b3.onclick = () => routeFile('cam-source', item.id, 'card-cam-finish', `Loaded "${title}" into Cam-Finish & Photo Ruler`)
         actions.append(b1, b2, b3)
@@ -811,7 +811,7 @@ export function initPipeline({
         const b1 = el('button', '→ Sign-Rescue', 'daily-btn' + (item.interaction_id ? '' : ' primary'))
         b1.type = 'button'
         b1.onclick = () => routeFile('rescue-ai', item.id, 'card-rescue', `Loaded "${title}" into Sign-Rescue`)
-        const b2 = el('button', '→ Finish', 'daily-btn')
+        const b2 = el('button', 'Finish', 'daily-btn')
         b2.type = 'button'
         b2.onclick = () => routeFile('cam-source', item.id, 'card-cam-finish', `Loaded "${title}" into Cam-Finish`)
         const b3 = el('button', '▶ Play', 'daily-btn')
@@ -1075,7 +1075,37 @@ export function initPipeline({
     renderDailies()
   }
 
-  let fileRequest = 0
+  let fileRequest = 0, projectEpoch = 0, rulerRequest = 0, activeProject = null
+  function syncSource() {
+    ++rulerRequest
+    $('ruler-output').hidden = true
+    $('ruler-output').textContent = ''
+    const still = filesState.images.some(i => i.id === $('cam-source').value)
+    $('btn-photo-ruler').disabled = !still
+    $('btn-photo-ruler').title = still ? 'Audit the selected still' : 'Photo Ruler requires a still image'
+    $('btn-cam-finish').disabled = !$('cam-source').value
+  }
+  $('cam-upload').onclick = () => $('upload-cam-finish').click()
+  $('cam-source').onchange = $('cam-ruler-profile').onchange = syncSource
+  function switchProject(project) {
+    activeProject = project
+    ++projectEpoch
+    ++fileRequest
+    $('cam-source').replaceChildren()
+    syncSource()
+    $('cam-output').hidden = true
+    $('cam-image').removeAttribute('src')
+    $('cam-video').removeAttribute('src')
+    $('cam-video').load()
+    $('cam-open').onclick = null
+    selectedJobId = null
+    $('job-logs').textContent = $('log-title').textContent = ''
+    $('jobs-list').replaceChildren()
+    for (const id of finishPreviews) lastNotifiedDone.delete(id)
+    finishPreviews.clear()
+    refreshJobs()
+  }
+
   async function refreshFiles() {
     if (!backendOnline) return
     const request = ++fileRequest
@@ -1089,7 +1119,9 @@ export function initPipeline({
       fillSelect($('rescue-ai'), filesState.videos, { preferSubstr: 'previs_ltx' })
       fillSelect($('rescue-clean'), filesState.videos, { preferSubstr: 'clean_plate' })
       const camMedia = [...(filesState.images || []), ...(filesState.videos || [])].sort((a, b) => (b.mtime || 0) - (a.mtime || 0))
-      if ($('cam-source')) fillSelect($('cam-source'), camMedia, { compact: true })
+      const previous = $('cam-source').value
+      fillSelect($('cam-source'), camMedia, { compact: true })
+      if (!previous || previous !== $('cam-source').value) syncSource()
       loadRoiFrame()
     } catch (err) {
       console.warn('Could not list files', err)
@@ -1097,6 +1129,7 @@ export function initPipeline({
   }
 
   async function handleUpload(input, targetSelectId) {
+    const epoch = projectEpoch
     const file = input.files?.[0]
     input.value = ''
     if (!file) return
@@ -1110,6 +1143,7 @@ export function initPipeline({
       const data = await res.json()
       if (!res.ok) throw new Error(data.error || `Upload HTTP ${res.status}`)
       await refreshFiles()
+      if (epoch !== projectEpoch) return
       if (targetSelectId && $(targetSelectId)) {
         $(targetSelectId).value = data.file.id
         $(targetSelectId).dispatchEvent(new Event('change'))
@@ -1557,15 +1591,22 @@ export function initPipeline({
   if ($('btn-cam-finish')) {
     $('btn-cam-finish').onclick = async () => {
       try {
+        const epoch = projectEpoch
+        const stamp = $('cam-stamp').value.normalize('NFKC')
+        if (!$('cam-source').value || !$('cam-iso').reportValidity() || !$('cam-ev').reportValidity()) return
+        if (/\p{C}|\p{Zl}|\p{Zp}/u.test(stamp) || stamp.trim().startsWith('-') || stamp.length > 80) {
+          return message('Use up to 80 printable stamp characters without a leading hyphen.')
+        }
         const res = await post('cam-finish', {
           source_id: $('cam-source').value,
           preset: $('cam-preset').value,
-          iso: Number($('cam-iso').value) || 800,
-          ev: Number($('cam-ev').value) || 0,
-          stamp: $('cam-stamp').value.trim(),
+          iso: $('cam-iso').valueAsNumber,
+          ev: $('cam-ev').valueAsNumber,
+          stamp: stamp.trim(),
           calm: $('cam-calm').checked,
           ae: $('cam-ae').checked,
         })
+        if (epoch !== projectEpoch || res.job.meta.project !== activeProject) return
         selectedJobId = res.job.id
         message(`Cam-Finish (${$('cam-preset').value}) started ($0 Local)`)
         refreshJobs()
@@ -1578,6 +1619,8 @@ export function initPipeline({
   if ($('btn-photo-ruler')) {
     $('btn-photo-ruler').onclick = async () => {
       const out = $('ruler-output')
+      const request = ++rulerRequest, project = activeProject, source = $('cam-source').value
+      const stale = () => request !== rulerRequest || project !== activeProject || source !== $('cam-source').value
       try {
         out.hidden = false
         out.textContent = 'Measuring…'
@@ -1585,6 +1628,7 @@ export function initPipeline({
           source_id: $('cam-source').value,
           profile: $('cam-ruler-profile').value,
         })
+        if (stale()) return
         const r = res.result
         const m = r.metrics
         const lines = [
@@ -1596,6 +1640,7 @@ export function initPipeline({
         out.textContent = lines.join('\n')
         message(`Photo Ruler: ${r.status}`)
       } catch (err) {
+        if (stale()) return
         out.hidden = false
         out.textContent = 'Photo Ruler error: ' + err.message
         message('Photo Ruler error: ' + err.message)
@@ -1604,7 +1649,7 @@ export function initPipeline({
   }
 
   // ---- Jobs & Live Logs ----
-  const lastNotifiedDone = new Set()
+  const lastNotifiedDone = new Set(), finishPreviews = new Set()
   let firstPoll = true
 
   // Jobs from the shared provider route land in the same preview as the original ones.
@@ -1750,7 +1795,10 @@ export function initPipeline({
   async function refreshJobs() {
     if (!backendOnline) return
     try {
-      const { jobs } = await api('jobs')
+      const epoch = projectEpoch
+      const result = await api('jobs')
+      if (epoch !== projectEpoch) return
+      const jobs = result.jobs.filter(j => j.kind !== 'cam_finish' || j.meta?.project === activeProject)
       const activeCount = jobs.filter(j => j.status === 'running' || j.status === 'queued').length
       const badge = $('job-badge')
       for (const node of [badge, $('queue-badge')]) {
@@ -1797,6 +1845,7 @@ export function initPipeline({
       for (const j of jobs) {
         if (j.status === 'done' && j.outputs?.length && !lastNotifiedDone.has(j.id)) {
           lastNotifiedDone.add(j.id)
+          if (j.kind === 'cam_finish') finishPreviews.add(j.id)
           const kind = previewKind(j)
           if (!previewed.has(kind)) renderJobOutputPreview(j, firstPoll)
           previewed.add(kind)
@@ -1843,6 +1892,7 @@ export function initPipeline({
 
       if (selectedJobId) {
         const detail = await api('jobs/' + selectedJobId)
+        if (epoch !== projectEpoch || selectedJobId !== detail.id) return
         $('log-title').textContent = `${detail.title} · ${detail.status}`
         $('log-lane').replaceChildren(...[laneBadge(detail)].filter(Boolean))
         $('btn-job-cancel').hidden = !(detail.status === 'running' || detail.status === 'queued')
@@ -2241,6 +2291,8 @@ export function initPipeline({
   async function boot() {
     try {
       await api('health')
+      const projects = await api('projects')
+      activeProject ??= projects.active
       setBackendState(true)
       await Promise.all([capabilities.refresh(), providers.refresh().then(refreshColab), refreshFiles(), refreshJobs(), loadSoundCatalog(), loadEngineRoom(false)])
     } catch {
@@ -2256,7 +2308,7 @@ export function initPipeline({
   boot()
 
   return {
-    syncStageSlots,
+    switchProject, syncStageSlots,
     refreshCatalog() {
       buildSlotSelectors()
       syncStageSlots(getCurrentRoom())

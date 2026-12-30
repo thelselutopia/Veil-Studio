@@ -67,6 +67,24 @@ class JobContext:
     def log(self, msg: str) -> None:
         self._manager._append_log(self.job_id, msg)
 
+    def publish_finish(self, staged, destination, role):
+        """Commit the file and terminal state together with respect to cancellation."""
+        manager = self._manager
+        with manager._lock:
+            if self.is_cancelled():
+                raise InterruptedError
+            projects.workspace_dir(self.output_dir)
+            if destination.parent != self.output_dir or destination.exists() or destination.is_symlink():
+                raise ValueError
+            os.replace(staged, destination)
+            try:
+                entry = manager.registry.register(destination, "workspace")
+            except Exception:
+                destination.unlink(missing_ok=True)
+                raise
+            manager._jobs[self.job_id].update(status="done", returncode=0, finished_at=time.time(),
+                                              outputs=[dict(entry, role=role)])
+
     def update_meta(self, patch: dict) -> None:
         manager = self._manager
         clean = manager._clean_meta(patch)
@@ -192,7 +210,7 @@ class JobManager:
         lane: str | None = None,
         step_inputs: dict[int, tuple[Path, Path]] | None = None,
         *,
-        runner: Callable[[JobContext], list[tuple[str, Path]]] | None = None,
+        runner: Callable[[JobContext], list[tuple[str, Path]] | None] | None = None,
         output_dir: Path | None = None,
     ) -> dict[str, Any]:
         if (argv is None) == (runner is None) or (runner is not None and (then or not callable(runner))):
@@ -338,7 +356,8 @@ class JobManager:
                     if job:
                         cancelled = job["cancel_requested"]
                         job["status"] = "cancelled" if cancelled else "failed"
-                        job["error"] = "Cancelled by user" if cancelled else self._message(str(exc))
+                        error = "Cam-Finish failed" if job["kind"] == "cam_finish" else self._message(str(exc))
+                        job["error"] = "Cancelled by user" if cancelled else error
                         job["finished_at"] = time.time()
                         job["logs"].append("[studio] Internal error: " + job["error"])
             finally:
@@ -371,7 +390,12 @@ class JobManager:
             ctx = self._contexts[jid]
             projects.workspace_dir(ctx.output_dir, create=True)
             if not ctx.is_cancelled():
-                expected = list(job["runner"](ctx))
+                result = job["runner"](ctx)
+                if job["kind"] == "cam_finish":
+                    if not job["outputs"]:
+                        raise ValueError("Missing Cam-Finish output")
+                    return
+                expected = list(result)
                 rc = 0
             steps = []
         for step, argv in enumerate(steps):

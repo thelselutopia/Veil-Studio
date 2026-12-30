@@ -124,7 +124,8 @@ def test_empty_json_posts(studio):
     import http.client
 
     # This fixture launches with an empty PATH and no real Colab controller.
-    for route, status in (("jobs/000000000000/cancel", 404), ("colab/stop", 503), ("packs/rescan", 200)):
+    for route, status in (("jobs/000000000000/cancel", 404), ("colab/stop", 503), ("packs/rescan", 200),
+                          ("cam-finish", 400), ("photo-ruler", 400)):
         conn = http.client.HTTPConnection("127.0.0.1", studio.port, timeout=10)
         try:
             conn.request("POST", "/api/" + route, b"", {"Content-Type": "application/json"})

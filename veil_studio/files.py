@@ -194,6 +194,13 @@ class FileRegistry:
             roots.extend(("cast_refs", p) for p in self.packs.resolve_cast_ref_dirs())
         return roots
 
+    def current_media(self, fid: str) -> Path | None:
+        """A new operation must use the current catalog, never history fallback."""
+        if not any(entry["id"] == fid for entry in self.scan()["all"]):
+            return None
+        with self._lock:
+            return self._by_id.get(fid)
+
     def _other_project(self, fid):
         """Job history spans projects, so its previews must still open after a restart."""
         for slug in projects.slugs():

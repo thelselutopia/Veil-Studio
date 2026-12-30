@@ -37,7 +37,7 @@ def test_symlink_escape(pack, launch, workspace):
 )
 def test_post_guards(studio, headers, allowed):
     for path in ("/api/packs/rescan", "/api/settings", "/api/settings/secrets",
-                 "/api/providers/test", "/api/jobs/execute"):
+                 "/api/providers/test", "/api/jobs/execute", "/api/cam-finish", "/api/photo-ruler"):
         assert studio.request(path, {}, **headers)[0] in allowed
 
 

@@ -25,7 +25,7 @@ from stage.compose_scene import (
     BACKDROPS_DIR, SLUG, battlemap_path, check_slug, list_backdrops, list_skyboxes, render_battlemap, validate_scene,
 )
 
-from . import __version__
+from . import __version__, finish
 from .config import (
     ALLOWED_MEDIA_EXTS, ALPHA_GPUS, AUDIO_EXTS, BLOODSHOT_SCRIPT, CACHE_DIR, CAST_REFS_DIR,
     COLAB_CTL, COLAB_H3, COLAB_LIPSYNC,
@@ -1138,13 +1138,14 @@ class StudioHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/jobs":
-            self._send_json(200, {"jobs": self.server.jobs.list_jobs()})
+            jobs = [j for j in self.server.jobs.list_jobs() if finish.visible(j)]
+            self._send_json(200, {"jobs": jobs})
             return
 
         m_job = re.fullmatch(r"/api/jobs/([a-f0-9]{12})", path)
         if m_job:
             snap = self.server.jobs.snapshot(m_job.group(1), include_logs=True)
-            if not snap:
+            if not snap or not finish.visible(snap):
                 self._send_error_json(404, "Job not found")
                 return
             self._send_json(200, snap)
@@ -1296,6 +1297,9 @@ class StudioHandler(BaseHTTPRequestHandler):
 
         m_cancel = re.fullmatch(r"/api/jobs/([a-f0-9]{12})/cancel", path)
         if m_cancel:
+            current = self.server.jobs.snapshot(m_cancel.group(1))
+            if current and not finish.visible(current):
+                return self._send_error_json(404, "Job not found")
             snap = self.server.jobs.cancel(m_cancel.group(1))
             if not snap:
                 self._send_error_json(404, "Job not found")
@@ -1768,115 +1772,48 @@ class StudioHandler(BaseHTTPRequestHandler):
     @staticmethod
     def _resolve_scene_craft_bin(name: str, env_var: str) -> str | None:
         override = os.environ.get(env_var, "").strip()
-        if override and Path(override).is_file():
-            return override
-        found = shutil.which(name, path=runtime_env().get("PATH", ""))
-        if found:
-            return found
-        local_bin = Path.home() / ".local" / "bin" / name
-        if local_bin.is_file():
-            return str(local_bin)
+        for candidate in (override, shutil.which(name, path=runtime_env()["PATH"]), Path.home() / ".local/bin" / name):
+            if candidate and Path(candidate).is_file() and os.access(candidate, os.X_OK):
+                return str(Path(candidate).absolute())
         return None
 
     def _handle_cam_finish(self, body: dict[str, Any]) -> None:
-        cam_bin = self._resolve_scene_craft_bin("cam-finish", "VEIL_STUDIO_CAM_FINISH")
-        if not cam_bin:
-            self._send_error_json(400, "cam-finish CLI not found on PATH (install scene-craft or set VEIL_STUDIO_CAM_FINISH)")
-            return
-        src_path = self.server.registry.resolve_id(str(body.get("source_id", "")).strip())
-        if src_path is None or src_path.suffix.lower() not in (IMAGE_EXTS | VIDEO_EXTS):
-            self._send_error_json(400, "Select a valid image or video source")
-            return
-        preset = str(body.get("preset", "bodycam-noir")).strip()
-        if preset not in {"phone-handheld", "bodycam-noir", "cctv-grain", "calm-only"}:
-            self._send_error_json(400, f"Invalid cam-finish preset: {preset}")
-            return
-        iso = max(50, min(integer(body.get("iso", 800)), 6400))
-        ev = max(-4.0, min(number(body.get("ev", 0.0)), 4.0))
-        stamp = "".join(ch for ch in str(body.get("stamp", "")).strip() if 32 <= ord(ch) <= 126)[:80]
-        use_calm = bool(body.get("calm", False))
-        use_ae = bool(body.get("ae", False))
+        binary = self._resolve_scene_craft_bin("cam-finish", "VEIL_STUDIO_CAM_FINISH")
+        if not binary:
+            return self._send_error_json(400, "Install the cam-finish CLI to use Finish")
+        path = finish.source(self.server.registry, body.get("source_id"), IMAGE_EXTS | VIDEO_EXTS)
+        opts = finish.options(body)
+        project = projects.active
+        folder = projects.path(OUTPUTS_DIR)
+        suffix = ".mp4" if path.suffix.lower() in VIDEO_EXTS else ".jpg"
+        destination = folder / f"cam_{opts['preset']}_{uuid.uuid4().hex}{suffix}"
 
-        is_video = src_path.suffix.lower() in VIDEO_EXTS
-        tag = f"cam_{preset.replace('-', '_')}_{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:5]}"
-        out_dir = projects.path(OUTPUTS_DIR)
-        if is_video:
-            out_path = out_dir / f"{tag}.mp4"
-            argv = [
-                cam_bin, "seq", str(src_path), str(out_path),
-                "--preset", preset, "--iso", str(iso), "--ev", f"{ev:.2f}",
-            ]
-            if use_calm:
-                argv.append("--calm")
-            if use_ae:
-                argv.append("--ae")
-            if stamp:
-                argv += ["--stamp", stamp]
-            ffprobe = shutil.which("ffprobe", path=runtime_env().get("PATH", ""))
-            if ffprobe:
-                try:
-                    probe = subprocess.run(
-                        [ffprobe, "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(src_path)],
-                        capture_output=True, text=True, timeout=5,
-                    )
-                    if probe.returncode == 0 and probe.stdout.strip():
-                        argv += ["--audio", str(src_path)]
-                except Exception:
-                    pass
-            expected = [("video", out_path)]
-        else:
-            out_path = out_dir / f"{tag}.jpg"
-            argv = [
-                cam_bin, "still", str(src_path), str(out_path),
-                "--preset", preset, "--iso", str(iso), "--ev", f"{ev:.2f}",
-            ]
-            if stamp:
-                argv += ["--stamp", stamp]
-            expected = [("image", out_path)]
+        def run(ctx):
+            finish.run_cam(ctx, binary, path, project, opts, destination)
 
         job = self.server.jobs.submit(
-            kind="cam_finish",
-            title=f"Cam-Finish ({preset}) · {src_path.name}",
-            argv=argv,
-            cwd=STUDIO_ROOT,
-            expected_outputs=expected,
-            meta={
-                "source_id": file_id_for(src_path),
-                "preset": preset,
-                "iso": iso,
-                "ev": ev,
-                "stamp": stamp,
-                "calm": use_calm,
-                "ae": use_ae,
-            },
+            kind="cam_finish", title=f"Cam-Finish ({opts['preset']})", runner=run, output_dir=folder,
+            meta=dict(project=project, source_id=file_id_for(path), preset=opts["preset"]),
         )
         self._send_json(202, {"ok": True, "job": job})
 
     def _handle_photo_ruler(self, body: dict[str, Any]) -> None:
-        ruler_bin = self._resolve_scene_craft_bin("photo-ruler", "VEIL_STUDIO_PHOTO_RULER")
-        if not ruler_bin:
-            self._send_error_json(400, "photo-ruler CLI not found on PATH (install scene-craft or set VEIL_STUDIO_PHOTO_RULER)")
-            return
-        src_path = self.server.registry.resolve_id(str(body.get("source_id", "")).strip())
-        if src_path is None or src_path.suffix.lower() not in IMAGE_EXTS:
-            self._send_error_json(400, "Select a valid image still for Photo Ruler")
-            return
-        profile = str(body.get("profile", "noir-interior")).strip()
+        binary = self._resolve_scene_craft_bin("photo-ruler", "VEIL_STUDIO_PHOTO_RULER")
+        if not binary:
+            return self._send_error_json(400, "Install the photo-ruler CLI to audit stills")
+        path = finish.source(self.server.registry, body.get("source_id"), IMAGE_EXTS)
+        profile = body.get("profile", "noir-interior")
         if profile not in {"noir-interior", "noir-street", "daylight-ext", "backlit-door", "closeup-prop"}:
-            self._send_error_json(400, f"Invalid Photo Ruler profile: {profile}")
-            return
+            return self._send_error_json(400, "Invalid Photo Ruler profile")
+        if not finish.RULERS.acquire(blocking=False):
+            return self._send_error_json(429, "Photo Ruler is busy")
         try:
-            proc = subprocess.run(
-                [ruler_bin, "stats", "--profile", profile, "--json", str(src_path)],
-                capture_output=True, text=True, timeout=15,
-            )
-            if proc.returncode != 0:
-                self._send_error_json(500, proc.stderr.strip() or "photo-ruler failed")
-                return
-            data = json.loads(proc.stdout)
-            self._send_json(200, {"ok": True, "profile": profile, "result": data[0]})
-        except Exception as exc:
-            self._send_error_json(500, f"Photo Ruler error: {exc}")
+            result = finish.audit(binary, path, profile)
+        except (ValueError, OSError, TypeError, KeyError, OverflowError, RecursionError, subprocess.SubprocessError):
+            return self._send_error_json(500, "Photo Ruler could not measure the still")
+        finally:
+            finish.RULERS.release()
+        self._send_json(200, {"ok": True, "profile": profile, "result": result})
 
     def _handle_rescue_alpha(self, body: dict[str, Any]) -> None:
         ai_path = self.server.registry.resolve_id(str(body.get("ai_video_id", "")).strip())
