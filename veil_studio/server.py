@@ -1330,6 +1330,10 @@ class StudioHandler(BaseHTTPRequestHandler):
             self._handle_rescue_patch(body)
         elif path == "/api/rescue/alpha":
             self._handle_rescue_alpha(body)
+        elif path == "/api/cam-finish":
+            self._handle_cam_finish(body)
+        elif path == "/api/photo-ruler":
+            self._handle_photo_ruler(body)
         elif path.startswith("/api/sound/"):
             self._handle_sound(path.removeprefix("/api/sound/"), body)
         else:
@@ -1760,6 +1764,119 @@ class StudioHandler(BaseHTTPRequestHandler):
             },
         )
         self._send_json(202, {"ok": True, "job": job})
+
+    @staticmethod
+    def _resolve_scene_craft_bin(name: str, env_var: str) -> str | None:
+        override = os.environ.get(env_var, "").strip()
+        if override and Path(override).is_file():
+            return override
+        found = shutil.which(name, path=runtime_env().get("PATH", ""))
+        if found:
+            return found
+        local_bin = Path.home() / ".local" / "bin" / name
+        if local_bin.is_file():
+            return str(local_bin)
+        return None
+
+    def _handle_cam_finish(self, body: dict[str, Any]) -> None:
+        cam_bin = self._resolve_scene_craft_bin("cam-finish", "VEIL_STUDIO_CAM_FINISH")
+        if not cam_bin:
+            self._send_error_json(400, "cam-finish CLI not found on PATH (install scene-craft or set VEIL_STUDIO_CAM_FINISH)")
+            return
+        src_path = self.server.registry.resolve_id(str(body.get("source_id", "")).strip())
+        if src_path is None or src_path.suffix.lower() not in (IMAGE_EXTS | VIDEO_EXTS):
+            self._send_error_json(400, "Select a valid image or video source")
+            return
+        preset = str(body.get("preset", "bodycam-noir")).strip()
+        if preset not in {"phone-handheld", "bodycam-noir", "cctv-grain", "calm-only"}:
+            self._send_error_json(400, f"Invalid cam-finish preset: {preset}")
+            return
+        iso = max(50, min(integer(body.get("iso", 800)), 6400))
+        ev = max(-4.0, min(number(body.get("ev", 0.0)), 4.0))
+        stamp = "".join(ch for ch in str(body.get("stamp", "")).strip() if 32 <= ord(ch) <= 126)[:80]
+        use_calm = bool(body.get("calm", False))
+        use_ae = bool(body.get("ae", False))
+
+        is_video = src_path.suffix.lower() in VIDEO_EXTS
+        tag = f"cam_{preset.replace('-', '_')}_{time.strftime('%Y%m%d_%H%M%S')}_{uuid.uuid4().hex[:5]}"
+        out_dir = projects.path(OUTPUTS_DIR)
+        if is_video:
+            out_path = out_dir / f"{tag}.mp4"
+            argv = [
+                cam_bin, "seq", str(src_path), str(out_path),
+                "--preset", preset, "--iso", str(iso), "--ev", f"{ev:.2f}",
+            ]
+            if use_calm:
+                argv.append("--calm")
+            if use_ae:
+                argv.append("--ae")
+            if stamp:
+                argv += ["--stamp", stamp]
+            ffprobe = shutil.which("ffprobe", path=runtime_env().get("PATH", ""))
+            if ffprobe:
+                try:
+                    probe = subprocess.run(
+                        [ffprobe, "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0", str(src_path)],
+                        capture_output=True, text=True, timeout=5,
+                    )
+                    if probe.returncode == 0 and probe.stdout.strip():
+                        argv += ["--audio", str(src_path)]
+                except Exception:
+                    pass
+            expected = [("video", out_path)]
+        else:
+            out_path = out_dir / f"{tag}.jpg"
+            argv = [
+                cam_bin, "still", str(src_path), str(out_path),
+                "--preset", preset, "--iso", str(iso), "--ev", f"{ev:.2f}",
+            ]
+            if stamp:
+                argv += ["--stamp", stamp]
+            expected = [("image", out_path)]
+
+        job = self.server.jobs.submit(
+            kind="cam_finish",
+            title=f"Cam-Finish ({preset}) · {src_path.name}",
+            argv=argv,
+            cwd=STUDIO_ROOT,
+            expected_outputs=expected,
+            meta={
+                "source_id": file_id_for(src_path),
+                "preset": preset,
+                "iso": iso,
+                "ev": ev,
+                "stamp": stamp,
+                "calm": use_calm,
+                "ae": use_ae,
+            },
+        )
+        self._send_json(202, {"ok": True, "job": job})
+
+    def _handle_photo_ruler(self, body: dict[str, Any]) -> None:
+        ruler_bin = self._resolve_scene_craft_bin("photo-ruler", "VEIL_STUDIO_PHOTO_RULER")
+        if not ruler_bin:
+            self._send_error_json(400, "photo-ruler CLI not found on PATH (install scene-craft or set VEIL_STUDIO_PHOTO_RULER)")
+            return
+        src_path = self.server.registry.resolve_id(str(body.get("source_id", "")).strip())
+        if src_path is None or src_path.suffix.lower() not in IMAGE_EXTS:
+            self._send_error_json(400, "Select a valid image still for Photo Ruler")
+            return
+        profile = str(body.get("profile", "noir-interior")).strip()
+        if profile not in {"noir-interior", "noir-street", "daylight-ext", "backlit-door", "closeup-prop"}:
+            self._send_error_json(400, f"Invalid Photo Ruler profile: {profile}")
+            return
+        try:
+            proc = subprocess.run(
+                [ruler_bin, "stats", "--profile", profile, "--json", str(src_path)],
+                capture_output=True, text=True, timeout=15,
+            )
+            if proc.returncode != 0:
+                self._send_error_json(500, proc.stderr.strip() or "photo-ruler failed")
+                return
+            data = json.loads(proc.stdout)
+            self._send_json(200, {"ok": True, "profile": profile, "result": data[0]})
+        except Exception as exc:
+            self._send_error_json(500, f"Photo Ruler error: {exc}")
 
     def _handle_rescue_alpha(self, body: dict[str, Any]) -> None:
         ai_path = self.server.registry.resolve_id(str(body.get("ai_video_id", "")).strip())

@@ -785,7 +785,10 @@ export function initPipeline({
         const b2 = el('button', '→ Animate', 'daily-btn')
         b2.type = 'button'
         b2.onclick = () => routeFile('animate-first', item.id, 'card-animate', `Loaded "${title}" into Animate Still`)
-        actions.append(b1, b2)
+        const b3 = el('button', '→ Finish', 'daily-btn')
+        b3.type = 'button'
+        b3.onclick = () => routeFile('cam-source', item.id, 'card-cam-finish', `Loaded "${title}" into Cam-Finish & Photo Ruler`)
+        actions.append(b1, b2, b3)
       } else if (bucket === 'photoreal') {
         const b1 = el('button', '→ Animate', 'daily-btn primary')
         b1.type = 'button'
@@ -793,7 +796,10 @@ export function initPipeline({
         const b2 = el('button', '→ Speak Line', 'daily-btn')
         b2.type = 'button'
         b2.onclick = () => routeFile('speak-image', item.id, 'card-speak', `Loaded "${title}" into Voice & Lip-Sync`)
-        actions.append(b1, b2)
+        const b3 = el('button', '→ Finish', 'daily-btn')
+        b3.type = 'button'
+        b3.onclick = () => routeFile('cam-source', item.id, 'card-cam-finish', `Loaded "${title}" into Cam-Finish & Photo Ruler`)
+        actions.append(b1, b2, b3)
       } else if (bucket === 'videos') {
         if (item.interaction_id) {
           const refine = el('button', '→ Refine Take', 'daily-btn primary refine-btn')
@@ -805,10 +811,13 @@ export function initPipeline({
         const b1 = el('button', '→ Sign-Rescue', 'daily-btn' + (item.interaction_id ? '' : ' primary'))
         b1.type = 'button'
         b1.onclick = () => routeFile('rescue-ai', item.id, 'card-rescue', `Loaded "${title}" into Sign-Rescue`)
-        const b2 = el('button', '▶ Play', 'daily-btn')
+        const b2 = el('button', '→ Finish', 'daily-btn')
         b2.type = 'button'
-        b2.onclick = () => showVideo?.('api/media?id=' + encodeURIComponent(item.id), title)
-        actions.append(b1, b2)
+        b2.onclick = () => routeFile('cam-source', item.id, 'card-cam-finish', `Loaded "${title}" into Cam-Finish`)
+        const b3 = el('button', '▶ Play', 'daily-btn')
+        b3.type = 'button'
+        b3.onclick = () => showVideo?.('api/media?id=' + encodeURIComponent(item.id), title)
+        actions.append(b1, b2, b3)
       } else {
         for (const slot of [1, 2, 3]) {
           const b = el('button', `Ref #${slot}`, 'daily-btn slot-btn')
@@ -1079,6 +1088,8 @@ export function initPipeline({
       fillSelect($('previs-first-frame'), filesState.images, { emptyLabel: 'None (text + layout only)' })
       fillSelect($('rescue-ai'), filesState.videos, { preferSubstr: 'previs_ltx' })
       fillSelect($('rescue-clean'), filesState.videos, { preferSubstr: 'clean_plate' })
+      const camMedia = [...(filesState.images || []), ...(filesState.videos || [])].sort((a, b) => (b.mtime || 0) - (a.mtime || 0))
+      if ($('cam-source')) fillSelect($('cam-source'), camMedia, { compact: true })
       loadRoiFrame()
     } catch (err) {
       console.warn('Could not list files', err)
@@ -1111,6 +1122,7 @@ export function initPipeline({
 
   $('upload-previs').onchange = () => handleUpload($('upload-previs'), 'previs-control')
   $('upload-rescue').onchange = () => handleUpload($('upload-rescue'), 'rescue-ai')
+  if ($('upload-cam-finish')) $('upload-cam-finish').onchange = () => handleUpload($('upload-cam-finish'), 'cam-source')
   $('btn-upload-relight').onclick = () => $('upload-relight').click()
   $('upload-relight').onchange = () => handleUpload($('upload-relight'), 'relight-source')
   $('btn-upload-audio').onclick = () => $('upload-audio').click()
@@ -1542,6 +1554,55 @@ export function initPipeline({
     }
   }
 
+  if ($('btn-cam-finish')) {
+    $('btn-cam-finish').onclick = async () => {
+      try {
+        const res = await post('cam-finish', {
+          source_id: $('cam-source').value,
+          preset: $('cam-preset').value,
+          iso: Number($('cam-iso').value) || 800,
+          ev: Number($('cam-ev').value) || 0,
+          stamp: $('cam-stamp').value.trim(),
+          calm: $('cam-calm').checked,
+          ae: $('cam-ae').checked,
+        })
+        selectedJobId = res.job.id
+        message(`Cam-Finish (${$('cam-preset').value}) started ($0 Local)`)
+        refreshJobs()
+      } catch (err) {
+        message('Cam-Finish error: ' + err.message)
+      }
+    }
+  }
+
+  if ($('btn-photo-ruler')) {
+    $('btn-photo-ruler').onclick = async () => {
+      const out = $('ruler-output')
+      try {
+        out.hidden = false
+        out.textContent = 'Measuring…'
+        const res = await post('photo-ruler', {
+          source_id: $('cam-source').value,
+          profile: $('cam-ruler-profile').value,
+        })
+        const r = res.result
+        const m = r.metrics
+        const lines = [
+          `[${r.status}] ${r.name} (${res.profile})`,
+          `d40=${m.d40.toFixed(1)}% · p50=${m.p50.toFixed(0)} · over=${m.over.toFixed(1)}% · S50=${m.S50.toFixed(0)}% · C95=${m.C95.toFixed(1)} · hf50=${m.hf50.toFixed(1)} · flat=${m.flat.toFixed(0)}%`,
+        ]
+        for (const fl of (r.flags || [])) lines.push(`! ${fl}`)
+        out.style.whiteSpace = 'pre-wrap'
+        out.textContent = lines.join('\n')
+        message(`Photo Ruler: ${r.status}`)
+      } catch (err) {
+        out.hidden = false
+        out.textContent = 'Photo Ruler error: ' + err.message
+        message('Photo Ruler error: ' + err.message)
+      }
+    }
+  }
+
   // ---- Jobs & Live Logs ----
   const lastNotifiedDone = new Set()
   let firstPoll = true
@@ -1627,6 +1688,19 @@ export function initPipeline({
       $('rescue-after').src = primary.media_url
       $('rescue-compare').hidden = false
       message('Sign-Rescue output ready')
+    } else if (kind === 'cam_finish' && primary) {
+      const isVid = primary.role === 'video'
+      $('cam-image').hidden = isVid
+      $('cam-open').hidden = isVid
+      $('cam-video').hidden = !isVid
+      if (isVid) {
+        $('cam-video').src = primary.media_url
+      } else {
+        $('cam-image').src = primary.media_url
+        $('cam-open').onclick = () => showImage('api/media?id=' + primary.id, primary.name)
+      }
+      $('cam-output').hidden = false
+      if (!historical) message(`Cam-Finish ready: ${primary.name}`)
     } else if (kind === 'previs_export') {
       const st = $('stage-job-status')
       st.className = 'mini-status'

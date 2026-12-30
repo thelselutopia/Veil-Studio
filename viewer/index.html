@@ -300,6 +300,7 @@
           <button type="button" role="tab" id="tool-tab-speak" data-tool="speak" aria-controls="tool-speak" aria-selected="false">Speak</button>
           <button type="button" role="tab" id="tool-tab-sound" data-tool="sound" aria-controls="tool-sound" aria-selected="false">Sound</button>
           <button type="button" role="tab" id="tool-tab-titles" data-tool="titles" aria-controls="tool-titles" aria-selected="false">Titles</button>
+          <button type="button" role="tab" id="tool-tab-finish" data-tool="finish" aria-controls="tool-finish" aria-selected="false">Finish</button>
           <button type="button" role="tab" id="tool-tab-queue" data-tool="queue" aria-controls="tool-queue" aria-selected="false">Queue<b id="queue-badge" class="pulse" hidden>0</b></button>
         </div>
         <div id="pipeline-tool-scroll" class="tool-scroll">
@@ -855,6 +856,53 @@
             <video id="bloodshot-video" controls playsinline preload="metadata"></video>
           </div>
         </form>
+        </div>
+        <div id="tool-finish" class="tool-panel" role="tabpanel" aria-labelledby="tool-tab-finish" data-tool-panel="finish" hidden>
+        <article class="pipe-card" id="card-cam-finish">
+          <div class="card-head">
+            <div><div class="eyebrow">Local Finish · $0</div><h3>Cam-Finish &amp; Photo Ruler</h3></div>
+            <label class="btn-ghost upload-label"><svg viewBox="0 0 24 24"><use href="#upload"/></svg>Upload Media<input id="upload-cam-finish" type="file" accept=".png,.jpg,.jpeg,.webp,.exr,.mp4,.mov,.webm" hidden></label>
+          </div>
+          <p class="hint">Apply realistic handheld phone, bodycam, or CCTV optics and grain locally ($0), or run a Photo Ruler lighting and micro-texture check on any still.</p>
+          <div class="form-grid">
+            <label class="field full"><span>Source Still or Clip</span><select id="cam-source"></select></label>
+            <label class="field full"><span>Camera Preset</span>
+              <select id="cam-preset">
+                <option value="bodycam-noir">bodycam-noir (Wide Bodycam)</option>
+                <option value="phone-handheld">phone-handheld (Smartphone)</option>
+                <option value="cctv-grain">cctv-grain (Security Cam)</option>
+                <option value="calm-only">calm-only (Cycles Flicker Denoiser)</option>
+              </select>
+            </label>
+            <label class="field"><span>ISO</span><input id="cam-iso" type="number" min="50" max="6400" value="800"></label>
+            <label class="field"><span>EV Offset</span><input id="cam-ev" type="number" step="0.1" min="-4" max="4" value="0.0"></label>
+            <label class="field full"><span>Ruler Profile</span>
+              <select id="cam-ruler-profile">
+                <option value="noir-interior">noir-interior (Calibrated NYC)</option>
+                <option value="noir-street">noir-street (Calibrated NYC)</option>
+                <option value="daylight-ext">daylight-ext</option>
+                <option value="backlit-door">backlit-door</option>
+                <option value="closeup-prop">closeup-prop</option>
+              </select>
+            </label>
+            <label class="field full"><span>Timestamp Stamp (optional)</span><input id="cam-stamp" type="text" placeholder="UNIT-04  2026-12-29 02:14:08"></label>
+          </div>
+          <div class="inline-row">
+            <label class="check-inline"><input id="cam-calm" type="checkbox"><span>Optical-flow flicker denoiser (videos)</span></label>
+            <label class="check-inline"><input id="cam-ae" type="checkbox"><span>Smooth auto-exposure (videos)</span></label>
+          </div>
+          <div class="btn-row">
+            <button id="btn-cam-finish" class="btn-primary" type="button"><svg viewBox="0 0 24 24"><use href="#spark"/></svg>Apply Cam-Finish ($0 Local)</button>
+            <button id="btn-photo-ruler" class="btn-secondary" type="button"><svg viewBox="0 0 24 24"><use href="#sliders"/></svg>Photo Ruler Audit ($0)</button>
+          </div>
+          <div id="ruler-output" class="mini-status" role="status" hidden></div>
+          <div id="cam-output" class="media-preview" hidden>
+            <div class="eyebrow">Latest Cam-Finish Output</div>
+            <img id="cam-image" alt="Cam-Finish output" hidden>
+            <button id="cam-open" class="btn-ghost" type="button" hidden>Open Full Size</button>
+            <video id="cam-video" controls playsinline hidden></video>
+          </div>
+        </article>
         </div>
         <div id="tool-queue" class="tool-panel" role="tabpanel" aria-labelledby="tool-tab-queue" data-tool-panel="queue" hidden>
         <section class="pipe-card jobs-card" id="card-jobs">
