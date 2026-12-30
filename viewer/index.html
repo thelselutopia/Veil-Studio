@@ -1075,7 +1075,14 @@
         </section>
         <div id="composer-inspector"></div>
         <section class="btn-stack" id="composer-actions">
-          <label class="check-inline"><input type="checkbox" id="composer-hide-actors">Hide Actors (Clean Room Plate)</label>
+          <input hidden type="checkbox" id="composer-hide-actors" aria-label="Hide Actors (Clean Room Plate)">
+          <div id="composer-cast-mode" role="group" aria-label="Cast visibility">
+            <button type="button" data-cast-mode="full">Full Cast</button>
+            <button type="button" data-cast-mode="pegdoll">Peg-Doll (Armless)</button>
+            <button type="button" data-cast-mode="hidden">Clean Plate</button>
+          </div>
+          <label class="check-inline" hidden><input type="checkbox" id="composer-previs-flat-light">Flat Previs Lighting</label>
+          <label class="check-inline" hidden><input type="color" id="composer-peg-color">Peg Color</label>
           <div id="composer-cap" hidden></div>
           <button class="btn-primary" id="composer-render" data-job="render"><svg viewBox="0 0 24 24"><use href="#spark"/></svg>Render Cycles Still (~5s, $0)</button>
           <button class="btn-secondary" id="composer-battlemap" data-job="battlemap"><svg viewBox="0 0 24 24"><use href="#grid"/></svg>Render Foundry Battlemap ($0)</button>

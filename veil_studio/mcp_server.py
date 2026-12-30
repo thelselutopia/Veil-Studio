@@ -60,7 +60,10 @@ TOOLS = [
          ["name", "scene"], name=STRING, scene=dict(OBJECT, description=(
              "Start from get_scene. Include shell (materials and skybox), lighting, lights, items "
              "(props or cast with pose, bone_rotations and hand_grips), battlemap and camera "
-             "(mode topdown for maps)."))),
+             "(mode topdown for maps). lighting.cast_mode: full (default), pegdoll (armless blocking) "
+             "or hidden (clean plate). Legacy hide_actors selects hidden when mode is omitted. "
+             "lighting.previs_flat_light is a boolean, default true for pegdoll. Optional cast item "
+             "peg_color is #rrggbb, otherwise assigned by cast order."))),
     tool("list_poses", "List built-in poses, Mixamo joints, grips and saved custom poses."),
     tool("save_custom_pose", "Save a reusable pose with XYZ degree offsets and left/right grips.",
          ["title"], title=STRING, base_pose=dict(STRING, default="standing_idle"),

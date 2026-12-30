@@ -32,6 +32,59 @@ const practicals = {
 const toView = ([x, y, z]) => new THREE.Vector3(x, z, -y)
 const toScene = ({ x, y, z }) => [x, -z, y].map(round)
 
+// Normalized proportions and wardrobe match stage/compose_scene.py.
+const pegColors = ['#ef4058', '#168bff', '#ffac18', '#06c58d', '#a560ff', '#f54db6', '#07cddd', '#98cd24']
+function pegColor(scene, item, assets) {
+  if (isTint(item.peg_color)) return item.peg_color
+  const index = scene.items.filter(i => isCast(assets.get(i.slug))).findIndex(i => i.id === item.id)
+  if (pegColors[index]) return pegColors[index]
+  const channel = n => {
+    const k = (n + 6 * (index * .61803398875 % 1)) % 6
+    return Math.round(255 * .96 * (1 - .84 * Math.max(0, Math.min(k, 4-k, 1)))).toString(16).padStart(2, '0')
+  }
+  return '#' + channel(5) + channel(3) + channel(1)
+}
+
+function makePeg(height, seated, scale) {
+  const body = new THREE.Group()
+  body.name = 'Peg'
+  body.scale.setScalar(height)
+  const coat = new THREE.MeshStandardMaterial({ roughness: .9 })
+  const hip = seated ? Math.max(.24, .46 / (height * scale)) : .48
+  function part(name, geometry, x, y, z, parent = body, material = coat) {
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.name = name
+    mesh.position.set(x, y, z)
+    mesh.castShadow = true
+    parent.add(mesh)
+    return mesh
+  }
+  for (const x of [-.055, .055]) {
+    if (seated) part('Thigh', new THREE.CylinderGeometry(.036, .036, .24, 32),
+      x, hip+.034, .12).rotation.x = Math.PI/2
+    const length = seated ? .274 : hip
+    part('Leg', new THREE.CylinderGeometry(.034, .034, length, 32),
+      x, hip + (seated ? .034 : 0) - length/2, seated ? .24 : 0)
+  }
+  part('Torso', new THREE.CylinderGeometry(1.25, 1, .30, 32), 0, hip+.15, 0).scale.set(.092, 1, .065)
+  part('Neck', new THREE.CylinderGeometry(.039, .039, .05, 32), 0, hip+.322, 0)
+  const gaze = new THREE.Group()
+  gaze.position.y = hip+.43
+  body.add(gaze)
+  part('Head', new THREE.SphereGeometry(1, 32, 16), 0, 0, 0, gaze).scale.set(.075, .09, .078)
+  part('Nose', new THREE.ConeGeometry(.027, .09, 32), 0, 0, .114, gaze,
+    new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false })).rotation.x = Math.PI/2
+  body.updatePeg = (item, color) => {
+    coat.color.set(color)
+    const [x, y, z] = item.bone_rotations?.Head ?? [0, 0, 0]
+    const rad = THREE.MathUtils.degToRad
+    // Apply the local Head delta after the look, mapping Blender XYZ into Three axes.
+    gaze.rotation.set(rad(-item.head_pitch_deg), rad(item.head_yaw_deg), 0, 'YZX')
+    gaze.quaternion.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(rad(x), rad(z), rad(-y), 'YZX')))
+  }
+  return body
+}
+
 const defaults = {
   shell: {
     width_m: 8, depth_m: 8, height_m: 3.2, open_front: true, outdoor: false,
@@ -354,7 +407,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
   function render() {
     if (panel.hidden) return
     const model = nodes.get(selected)
-    const actor = posing && !shot && model?.visible ? model.actor : null
+    const actor = posing && !shot && model?.visible && !model.peg?.parent ? model.actor : null
     poser.update(actor ?? null, joint, model?.userData.item.bone_rotations, limb)
     outline.visible = !!model?.visible && !!model.children.length && !shot && !actor
     if (outline.visible) outline.box.setFromObject(model)
@@ -542,6 +595,10 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     draw()
   }
 
+  const flat = () => spec.lighting.cast_mode === 'pegdoll' && spec.lighting.previs_flat_light
+  const ambient = new THREE.AmbientLight(0xffffff, 2.6)
+  world.add(ambient)
+
   function updateLight() {
     const light = spec.lighting
     const [side, pool] = moods[light.mood]
@@ -559,7 +616,18 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     world.fog = light.haze ? new THREE.FogExp2(key.color.clone().multiplyScalar(0.45), light.haze*0.066) : null
     renderer.toneMappingExposure = 0.86 * 2 ** light.exposure
     for (const node of props.children) {
-      if (isCast(assets.get(node.userData.item.slug))) node.visible = !light.hide_actors
+      if (node.light) node.light.visible = !flat()
+      else if (isCast(assets.get(node.userData.item.slug))) displayCast(node, node.userData.item)
+    }
+    for (const lamp of backlot?.lights ?? []) lamp.visible = !flat() && spec.shell.backlot_use_set_lights
+    ambient.visible = flat()
+    fill.visible = sky.visible = !flat()
+    if (flat()) {
+      key.color.setHex(0xffffff)
+      key.intensity = .85
+      world.environmentIntensity = .15
+      renderer.toneMappingExposure = 1
+      world.fog = null
     }
     draw()
   }
@@ -765,7 +833,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       backlotGroup.rotation.y = THREE.MathUtils.degToRad(degrees)
       backlotGroup.updateMatrixWorld(true)
       if (!backlot) loadBacklot(set)
-      for (const light of backlot.lights) light.visible = spec.shell.backlot_use_set_lights
+      for (const light of backlot.lights) light.visible = !flat() && spec.shell.backlot_use_set_lights
     }
     progress()
   }
@@ -882,11 +950,34 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     }
   }
 
+  function displayCast(root, item) {
+    root.visible = !spec.lighting.hide_actors
+    if (spec.lighting.cast_mode === 'pegdoll') {
+      root.real?.removeFromParent()
+      const seated = item.pose.startsWith('sitting')
+      const height = assets.get(item.slug)?.dimensions_m?.[2]
+      const shape = [height, seated, seated && item.scale].join('/')
+      if (root.shape !== shape) {
+        if (root.peg) disposeModel(root.peg.removeFromParent())
+        root.peg = makePeg(Number.isFinite(height) && height > 0 ? height : 1.75, seated, item.scale)
+        root.shape = shape
+      }
+      if (!root.peg.parent) root.add(root.peg)
+      root.peg.updatePeg(item, pegColor(spec, item, assets))
+    } else {
+      root.peg?.removeFromParent()
+      if (root.real && !root.real.parent) root.add(root.real)
+      root.applyPose?.(item)
+      paint(root, item)
+    }
+  }
+
   function transform(item) {
     const root = nodes.get(item.id)
     root.position.copy(toView(item.pos))
     if (root.light) {
       const light = root.light
+      light.visible = !flat()
       light.color.set(item.color)
       light.intensity = item.watts * 0.1
       if (light.target) {
@@ -905,8 +996,8 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     } else {
       root.rotation.y = THREE.MathUtils.degToRad(item.rot_z_deg)
       root.scale.setScalar(item.scale)
-      root.applyPose?.(item)
-      paint(root, item)
+      if (isCast(assets.get(item.slug))) displayCast(root, item)
+      else paint(root, item)
     }
     draw()
   }
@@ -964,7 +1055,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       const model = await models.get(url)
       if (root.parent && cast) {
         const actor = cloneActor(model)
-        root.add(actor.model)
+        root.real = actor.model
         root.applyPose = actor.applyPose
         root.actor = actor.model
         root.rig = actor.rig
@@ -988,6 +1079,10 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
           new THREE.MeshBasicMaterial({ color: 0xf3a572, wireframe: true }))
         proxy.position.y = h / 2
         root.add(proxy)
+        if (cast) {
+          root.real = proxy
+          displayCast(root, root.userData.item)
+        }
       }
     }
     progress()
@@ -998,7 +1093,9 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     const root = nodes.get(item.id)
     root.removeFromParent()
     nodes.delete(item.id)
-    root.traverse(n => n.skeleton?.dispose())
+    if (root.peg) disposeModel(root.peg)
+    const model = root.real ?? root
+    model.traverse(n => n.skeleton?.dispose())
     root.tinter?.dispose()
     if (root.light) {
       root.light.dispose()
@@ -1518,7 +1615,7 @@ export function initComposer({
   })
   $('actor').after(posePanel.root)
   function syncPosePanel() {
-    posePanel.root.hidden = $('actor').hidden
+    posePanel.root.hidden = $('actor').hidden || scene?.lighting.cast_mode === 'pegdoll'
     if (posePanel.root.hidden) return
     posePanel.sync({
       active: posing, joint, mode: poseMode, limb, rig, rotations: selected.bone_rotations, grips: selected.hand_grips, custom: currentCustom(),
@@ -1559,12 +1656,13 @@ export function initComposer({
     for (const id of ['watts', 'radius', 'spot-angle']) {
       $(id).parentElement.hidden = !light || (id === 'spot-angle' && item.kind !== 'spot')
     }
+    syncPegColor()
     $('actor').hidden = !isCast(assets.get(item?.slug))
     if (!same) {
       selectedCustom = null
       rig = undefined
     }
-    if (posing && (!same || $('actor').hidden)) setPosing(false)
+    if (posing && (!same || $('actor').hidden || scene.lighting.cast_mode !== 'full')) setPosing(false)
     view?.highlight(item)
     syncTransform()
   }
@@ -1727,6 +1825,7 @@ export function initComposer({
     const list = selected.kind ? scene.lights : scene.items
     list.splice(list.indexOf(selected), 1)
     view?.remove(selected)
+    view?.updateLight()
     listItems(null)
     mark()
   }
@@ -1849,6 +1948,12 @@ export function initComposer({
         (!lighting.key_color && button.textContent === 'Auto'))
     }
     $('hide-actors').checked = lighting.hide_actors
+    for (const button of $('cast-mode').children) {
+      button.setAttribute('aria-pressed', button.dataset.castMode === lighting.cast_mode)
+    }
+    $('previs-flat-light').parentElement.hidden = lighting.cast_mode !== 'pegdoll'
+    $('previs-flat-light').checked = lighting.previs_flat_light
+    syncPegColor()
   }
   function setLighting(changes, gesture) {
     Object.assign(scene.lighting, changes)
@@ -1871,7 +1976,25 @@ export function initComposer({
     $('swatches').append(button)
   }
   $('key-color').oninput = () => setLighting({ key_color: $('key-color').value }, 'key-color')
-  $('hide-actors').onchange = () => setLighting({ hide_actors: $('hide-actors').checked })
+  function syncPegColor() {
+    const show = scene.lighting.cast_mode === 'pegdoll' && isCast(assets.get(selected?.slug))
+    $('peg-color').parentElement.hidden = !show
+    if (show) $('peg-color').value = pegColor(scene, selected, assets)
+  }
+  function setCastMode(mode) {
+    if (posing && mode !== 'full') setPosing(false)
+    setLighting({ cast_mode: mode, hide_actors: mode === 'hidden' })
+    syncPosePanel()
+  }
+  for (const button of $('cast-mode').children) button.onclick = () => setCastMode(button.dataset.castMode)
+  $('hide-actors').onchange = () => setCastMode($('hide-actors').checked ? 'hidden' : 'full')
+  $('previs-flat-light').onchange = e => setLighting({ previs_flat_light: e.target.checked })
+  $('peg-color').oninput = e => {
+    if (!selected || !isTint(e.target.value)) return
+    selected.peg_color = e.target.value
+    view?.transform(selected)
+    mark('peg-color-' + selected.id)
+  }
 
   function fillEnvironments() {
     const studio = [new Option('Black Studio Void', 'black_void'), new Option('Green Screen (Chroma)', 'green_screen')]
@@ -2488,6 +2611,10 @@ export function initComposer({
   $('name').onblur = () => { $('name').value = scene.name }
 
   function open(doc, key = '') {
+    const lighting = doc.lighting
+    lighting.cast_mode ??= lighting.hide_actors ? 'hidden' : 'full'
+    lighting.hide_actors = lighting.cast_mode === 'hidden'
+    lighting.previs_flat_light ??= true
     doc.items.forEach(cleanTint)
     doc.items.forEach(cleanItemPose)
     const map = cleanBattlemap(doc.battlemap)

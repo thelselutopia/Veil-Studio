@@ -404,7 +404,9 @@ def validate_scene(spec, manifest):
     if isinstance(light, dict):
         for key, value in DIRECTOR.items():
             light.setdefault(key, value)
-    fields(light, ("mood", "exposure", *DIRECTOR), "Lighting")
+        light.setdefault("cast_mode", "hidden" if light["hide_actors"] else "full")
+        light.setdefault("previs_flat_light", True)
+    fields(light, ("mood", "exposure", "cast_mode", "previs_flat_light", *DIRECTOR), "Lighting")
     if check_slug(light["mood"], "mood") not in MOODS:
         raise ValueError("Unknown lighting mood")
     number(light["exposure"], -5, 5, "exposure")
@@ -417,6 +419,11 @@ def validate_scene(spec, manifest):
         color(light["key_color"])
     if type(light["hide_actors"]) is not bool:
         raise ValueError("hide_actors must be a boolean")
+    if light["cast_mode"] not in ("full", "hidden", "pegdoll"):
+        raise ValueError("Invalid cast_mode")
+    if type(light["previs_flat_light"]) is not bool:
+        raise ValueError("previs_flat_light must be a boolean")
+    light["hide_actors"] = light["cast_mode"] == "hidden"
     camera = normalize_camera(spec["camera"], shell)
     extra = ("mode", "ortho_scale", "grid_squares", "hide_ceiling", "grid_overlay", "topdown_height")
     fields(camera, ("pos", "target", "lens_mm", "motion", *(k for k in extra if k in camera)), "Camera")
@@ -447,6 +454,9 @@ def validate_scene(spec, manifest):
         else:
             tint = {}
         custom = [k for k in ("bone_rotations", "hand_grips") if isinstance(item, dict) and k in item]
+        if isinstance(item, dict) and "peg_color" in item:
+            color(item["peg_color"])
+            custom.append("peg_color")
         fields(item, ("id", "slug", "pos", "rot_z_deg", "scale", *ACTOR, *tint, *custom), "Item")
         if check_slug(item["id"], "item id") in ids:
             raise ValueError("Item IDs must be unique")
@@ -828,22 +838,108 @@ def image_path(kind, slug):
     return checked_path(path, ROOT / "assets") if path else None
 
 
+# Keep these normalized dimensions and colors in sync with viewer/composer.js.
+PEG_COLORS = ("#ef4058", "#168bff", "#ffac18", "#06c58d", "#a560ff", "#f54db6", "#07cddd", "#98cd24")
+
+
+def peg_color(index):
+    if index < len(PEG_COLORS):
+        return PEG_COLORS[index]
+    import colorsys
+    rgb = colorsys.hsv_to_rgb(index * 0.61803398875 % 1, .84, .96)
+    return "#" + "".join(f"{round(c*255):02x}" for c in rgb)
+
+
+def peg_material(name, color, glow=False):
+    mat = bpy.data.materials.new(name)
+    mat.diffuse_color = (*linear_rgb(color), 1)
+    shader = swap.node_tree(mat).nodes.get("Principled BSDF")
+    shader.inputs["Base Color"].default_value = mat.diffuse_color
+    shader.inputs["Roughness"].default_value = .9
+    shader.inputs["Specular IOR Level"].default_value = 0
+    if glow:
+        shader.inputs["Emission Color"].default_value = (1, 1, 1, 1)
+        shader.inputs["Emission Strength"].default_value = 1
+    return mat
+
+
+def add_peg(coll, item, asset, index):
+    from mathutils import Euler
+
+    dims = asset.get("dimensions_m")
+    height = dims[2] if isinstance(dims, (list, tuple)) and len(dims) >= 3 else None
+    if type(height) not in (int, float) or not math.isfinite(height) or height <= 0:
+        height = 1.75
+    root = bpy.data.objects.new(item["id"], None)
+    coll.objects.link(root)
+    root.location = item["pos"]
+    root.rotation_euler.z = math.radians(item["rot_z_deg"])
+    root.scale = (item["scale"],) * 3
+    body = bpy.data.objects.new("Peg", None)
+    coll.objects.link(body)
+    body.parent = root
+    body.scale = (height,) * 3
+    coat = peg_material("Wardrobe", item.get("peg_color") or peg_color(index))
+
+    def part(name, pos, size, top=1, parent=body, material=coat):
+        if name == "Head":
+            bpy.ops.mesh.primitive_uv_sphere_add(radius=1)
+        else:
+            bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=1, radius2=top, depth=1)
+        ob = bpy.context.object
+        for old in list(ob.users_collection):
+            old.objects.unlink(ob)
+        coll.objects.link(ob)
+        ob.name, ob.parent, ob.location, ob.scale = name, parent, pos, size
+        ob.data.materials.append(material)
+        for face in ob.data.polygons:
+            face.use_smooth = len(face.vertices) <= 4
+        return ob
+
+    seated = item["pose"].startswith("sitting")
+    hip = max(.24, .46 / (height * item["scale"])) if seated else .48
+    for x in (-.055, .055):
+        if seated:
+            part("Thigh", (x, -.12, hip+.034), (.036, .036, .24)).rotation_euler.x = math.pi/2
+        length = .274 if seated else hip
+        part("Leg", (x, -.24 if seated else 0, hip + (.034 if seated else 0) - length/2),
+             (.034, .034, length))
+    part("Torso", (0, 0, hip+.15), (.092, .065, .30), 1.25)
+    part("Neck", (0, 0, hip+.322), (.039, .039, .05))
+    gaze = bpy.data.objects.new("Gaze", None)
+    coll.objects.link(gaze)
+    gaze.parent = body
+    gaze.location.z = hip + .43
+    x, y, z = dict(pose_deltas(item)).get("Head", (0, 0, 0))
+    look = Euler(tuple(map(math.radians, (-item["head_pitch_deg"], 0, item["head_yaw_deg"]))))
+    gaze.rotation_mode = "QUATERNION"
+    gaze.rotation_quaternion = look.to_quaternion() @ Euler(tuple(map(math.radians, (x, y, z)))).to_quaternion()
+    part("Head", (0, 0, 0), (.075, .078, .09), parent=gaze)
+    nose = part("Nose", (0, -.114, 0), (.027, .027, .09), 0, gaze, peg_material("White", "#ffffff", True))
+    nose.rotation_euler.x = math.pi/2
+    return root
+
+
 def add_props(items, manifest, lighting):
     coll = stage.new_collection("Placed props")
     assets = {a["slug"]: a for a in manifest["assets"]}
+    index = 0
     for item in items:
         asset = assets[item["slug"]]
         cast = asset.get("rigged") or asset.get("category") == "cast"
         if cast and lighting["hide_actors"]:
             continue
-        path = asset_path(asset)
-        if cast:
-            ob = add_actor(coll, path, item)
+        peg = cast and lighting.get("cast_mode") == "pegdoll"
+        if peg:
+            ob = add_peg(coll, item, asset, index)
+            index += 1
+        elif cast:
+            ob = add_actor(coll, asset_path(asset), item)
         else:
-            mesh = stage.load_asset(item["slug"], path=path, expected=asset.get("dimensions_m"))
+            mesh = stage.load_asset(item["slug"], path=asset_path(asset), expected=asset.get("dimensions_m"))
             ob = stage.place(coll, mesh, *item["pos"], yaw=item["rot_z_deg"], scale=item["scale"],
                              name=f"{item['id']} · {item['slug']}")
-        if item.get("tint"):
+        if not peg and item.get("tint"):
             tint_object(ob, linear_rgb(item["tint"]), item.get("tint_strength", TINT_STRENGTH))
         ob["item_id"] = item["id"]
         ob["slug"] = item["slug"]
@@ -972,6 +1068,20 @@ def light_room(shell, lighting, lights):
     is_open = (not shell["has_ceiling"]) or shell["extended_floor"] or shell["outdoor"]
     key, pool, sky = MOODS[lighting["mood"]]
     rig = swap.clear_lights()
+    if lighting.get("cast_mode") == "pegdoll" and lighting.get("previs_flat_light", True):
+        swap.set_world((1, 1, 1), .85)
+        bpy.context.scene.view_settings.exposure = 0
+        # Shadowless fill reaches enclosed rooms and multi-level sets.
+        for obj in bpy.context.scene.objects:
+            if obj.type == "LIGHT":
+                obj.hide_render = True
+        for x, y, z in ((1, -1, 2), (-1, 1, 1), (-1, -1, 1), (1, 1, 1)):
+            data = bpy.data.lights.new("Previs fill", "SUN")
+            data.energy, data.use_shadow = 1.25, False
+            sun = bpy.data.objects.new("Previs fill", data)
+            rig.objects.link(sun)
+            sun.rotation_euler = Vector((x, y, z)).to_track_quat("Z", "Y").to_euler()
+        return rig
     set_skybox_world(shell, sky, is_open)
     bpy.context.scene.view_settings.exposure = lighting["exposure"]
     factor = (w*d / 64) ** 0.75

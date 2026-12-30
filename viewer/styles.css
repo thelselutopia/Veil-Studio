@@ -1681,3 +1681,17 @@ button.home-new:hover { border-color: var(--gold); background: #efbc6f0c; color:
 .backlot-field { min-width: 0 }
 .backlot-field > span { display: flex; justify-content: space-between; gap: 8px }
 .backlot-snap { color: var(--mint); line-height: 1.5 }
+
+#composer-cast-mode {
+  display: grid; grid-template-columns: 1fr 1.7fr 1.15fr; gap: 2px;
+  background: #101316; padding: 3px; border-radius: 8px;
+}
+#composer-actions #composer-cast-mode button {
+  border: 0; border-radius: 5px; background: transparent;
+  padding: 8px 2px; color: inherit; font-size: 11px; cursor: pointer;
+}
+#composer-cast-mode button:hover { outline: 1px solid var(--gold) }
+#composer-actions #composer-cast-mode button[aria-pressed=true] {
+  background: var(--gold); color: #181514; font-weight: 650;
+}
+#composer #composer-peg-color { width: 32px; height: 24px; padding: 1px; cursor: pointer }
