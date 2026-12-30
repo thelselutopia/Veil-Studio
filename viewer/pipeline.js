@@ -548,6 +548,9 @@ export function initPipeline({
     select.add(new Option(item.name, item.id))
   }
 
+  const finishExtensions = new Set($('upload-cam-finish').accept.split(','))
+  const canFinish = item => finishExtensions.has(item.ext?.toLowerCase())
+
   function routeFile(selectId, fileId, cardId, toastText) {
     const select = $(selectId)
     if (!select) return
@@ -813,6 +816,7 @@ export function initPipeline({
         b1.onclick = () => routeFile('rescue-ai', item.id, 'card-rescue', `Loaded "${title}" into Sign-Rescue`)
         const b2 = el('button', 'Finish', 'daily-btn')
         b2.type = 'button'
+        b2.hidden = !canFinish(item)
         b2.onclick = () => routeFile('cam-source', item.id, 'card-cam-finish', `Loaded "${title}" into Cam-Finish`)
         const b3 = el('button', '▶ Play', 'daily-btn')
         b3.type = 'button'
@@ -1118,7 +1122,8 @@ export function initPipeline({
       fillSelect($('previs-first-frame'), filesState.images, { emptyLabel: 'None (text + layout only)' })
       fillSelect($('rescue-ai'), filesState.videos, { preferSubstr: 'previs_ltx' })
       fillSelect($('rescue-clean'), filesState.videos, { preferSubstr: 'clean_plate' })
-      const camMedia = [...(filesState.images || []), ...(filesState.videos || [])].sort((a, b) => (b.mtime || 0) - (a.mtime || 0))
+      const camMedia = [...(filesState.images || []), ...(filesState.videos || [])]
+        .filter(canFinish).sort((a, b) => (b.mtime || 0) - (a.mtime || 0))
       const previous = $('cam-source').value
       fillSelect($('cam-source'), camMedia, { compact: true })
       if (!previous || previous !== $('cam-source').value) syncSource()
@@ -1133,6 +1138,9 @@ export function initPipeline({
     const file = input.files?.[0]
     input.value = ''
     if (!file) return
+    if (targetSelectId === 'cam-source' && !canFinish({ ext: file.name.slice(file.name.lastIndexOf('.')) })) {
+      return message('Choose a supported Finish image or video.')
+    }
     message(`Uploading ${file.name}…`)
     try {
       const res = await fetch('../api/upload?name=' + encodeURIComponent(file.name), {

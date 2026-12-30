@@ -17,6 +17,7 @@ from typing import Any, Callable
 
 from stage.content_paths import checked_path
 
+from . import windows_job
 from .config import CACHE_DIR, OUTPUTS_DIR, ALLOWED_MEDIA_EXTS, runtime_env
 from .files import FileRegistry
 from .projects import ProjectError, projects
@@ -33,24 +34,40 @@ def lane_for(kind):
     return "local_fast"
 
 
+def start_process(argv, **kwargs):
+    if os.name == "nt":
+        proc = subprocess.Popen(argv, creationflags=subprocess.CREATE_NEW_PROCESS_GROUP, **kwargs)
+        windows_job.attach(proc)
+        return proc
+    return subprocess.Popen(argv, start_new_session=True, **kwargs)
+
+
 def terminate(proc, interrupt=False):
-    try:
-        if os.name == "posix":
-            os.killpg(proc.pid, signal.SIGINT if interrupt else signal.SIGTERM)
-        else:
-            proc.terminate()
+    if os.name == "nt":
+        windows_job.close(proc, cancel=True)
+    else:
         try:
+            os.killpg(proc.pid, signal.SIGINT if interrupt else signal.SIGTERM)
             proc.wait(timeout=4)
-        except subprocess.TimeoutExpired:
+        except (ProcessLookupError, subprocess.TimeoutExpired):
             pass
-        if os.name == "posix":
-            # Descendants may still own the output pipe after their parent exits.
+        # Descendants may still own pipes or scratch files after their parent exits.
+        try:
             os.killpg(proc.pid, signal.SIGKILL)
-        elif proc.poll() is None:
-            proc.kill()
-        proc.wait(timeout=2)
-    except (OSError, subprocess.TimeoutExpired):
-        pass
+        except ProcessLookupError:
+            pass
+    proc.wait(timeout=2)
+
+
+def release_process(proc, *, cleanup_group=False):
+    if os.name == "nt":
+        windows_job.close(proc)
+    elif cleanup_group and proc.returncode is not None:
+        # A successful command may have left detached pipe-free helpers in its group.
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
 
 
 class JobContext:
@@ -461,19 +478,21 @@ class JobManager:
         with self._lock:
             if self._jobs[jid]["cancel_requested"]:
                 return -1
-            proc = subprocess.Popen(
+            proc = start_process(
                 argv, cwd=cwd, env={**runtime_env(), **(extra_env or {})}, stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                 text=True, errors="replace", bufsize=1,
-                **({"start_new_session": True} if os.name == "posix" else
-                   {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP}),
             )
             self._procs[jid] = proc
-        assert proc.stdout is not None
-        with proc.stdout:
-            for raw_line in proc.stdout:
-                self._append_log(jid, raw_line.rstrip("\r\n"))
-        rc = proc.wait()
-        with self._lock:
-            self._procs.pop(jid, None)
-        return rc
+        try:
+            with proc.stdout:
+                for raw_line in proc.stdout:
+                    self._append_log(jid, raw_line.rstrip("\r\n"))
+            return proc.wait()
+        finally:
+            with self._lock:
+                self._procs.pop(jid, None)
+            if proc.poll() is None:
+                terminate(proc)
+            else:
+                release_process(proc)

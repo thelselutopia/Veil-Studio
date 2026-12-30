@@ -14,7 +14,7 @@ from veil_studio import finish
 CAM = "/api/cam-finish"
 RULER = "/api/photo-ruler"
 STUB = r'''
-import json, os, subprocess, sys, time
+import json, os, subprocess, sys, tempfile, time
 from pathlib import Path
 home = Path(__file__).parent
 mode = (home / "mode").read_text()
@@ -24,6 +24,11 @@ print("Traceback " + str(home) + " /tmp/private", file=sys.stderr)
 if tool == "ffmpeg":
     Path(sys.argv[-1]).write_bytes((home / "frame.png").read_bytes())
     sys.exit()
+tmp = Path(tempfile.mkdtemp(prefix="cam_finish_"))
+(tmp / "frame.png").write_bytes(b"scratch")
+(home / (tool + ".scratch")).write_text(str(tmp))
+assert all(Path(os.environ[key]) == tmp.parent for key in ("TMPDIR", "TEMP", "TMP"))
+assert tmp.parent.stat().st_mode & 0o777 == 0o700
 if mode == "stderr":
     sys.stderr.write("x"*200000)
     sys.exit()
@@ -72,7 +77,8 @@ def tools(tmp_path, workspace):
     Image.open(workspace / "uploads/daily.png").convert("RGB").save(folder / "image.jpg")
     clip = b"".join(b"\0\0\0\x0c" + tag + b"test" for tag in (b"ftyp", b"moov", b"mdat"))
     (folder / "clip.mp4").write_bytes(clip)
-    (workspace / "uploads/clip.mp4").write_bytes(clip)
+    for ext in ("mp4", "m4v", "avi"):
+        (workspace / ("uploads/clip." + ext)).write_bytes(clip)
     return folder
 
 
@@ -160,6 +166,27 @@ def test_non_executable(launch, tools):
         private(client.api(endpoint, payload(client), status=400), tools)
 
 
+def check_scratch(tools, workspace, *names):
+    for name in names:
+        path = Path((tools / (name + ".scratch")).read_text())
+        assert path.parent.name == "tmp" and path.parent.parent.name.startswith(".finish-")
+        assert path.parent.parent.parent == workspace / "outputs"
+        assert not path.parent.parent.exists()
+    assert not list(tools.parent.glob("cam_finish_*"))
+    assert not list((workspace / "outputs").glob(".finish-*"))
+
+
+def test_finish_extensions(server, tools):
+    m4v = payload(server, "clip.m4v")
+    assert any(v["id"] == m4v["source_id"] for v in server.api("/api/files")["videos"])
+    server.api(CAM, m4v, status=400)
+    assert not (tools / "cam-finish.args").exists()
+    job = done(server, submit(server, **payload(server, "clip.avi")))
+    assert job["status"] == "done" and job["outputs"][0]["role"] == "video"
+    args = json.loads((tools / "cam-finish.args").read_text())
+    assert args[0] == "seq" and args[1].endswith(".mkv")
+
+
 def test_success(server, tools):
     data = server.api(RULER, payload(server))
     private(data, tools)
@@ -175,6 +202,7 @@ def test_success(server, tools):
             assert {"--ae", "--calm", "--audio"} <= set(args)
     assert not list((server.workspace / "outputs").glob(".finish-*"))
     private((server.workspace / "cache/jobs.json").read_text(), tools)
+    check_scratch(tools, server.workspace, "cam-finish", "ffprobe", "photo-ruler")
 
 
 @pytest.mark.parametrize("mode", ["missing", "bad", "error", "flood", "stderr"])
@@ -184,8 +212,10 @@ def test_failure(server, tools, mode):
     assert job["status"] == "failed" and not job["outputs"]
     assert not list((server.workspace / "outputs").iterdir())
     private(job, tools)
+    check_scratch(tools, server.workspace, "cam-finish")
     if mode != "missing":
         private(server.api(RULER, payload(server), status=500), tools)
+        check_scratch(tools, server.workspace, "photo-ruler")
 
 
 def stopped(pid):
@@ -196,7 +226,7 @@ def stopped(pid):
 @pytest.mark.skipif(os.name != "posix", reason="POSIX process groups")
 def test_cancel_and_queued_symlink(server, tools):
     (tools / "mode").write_text("hang")
-    first = submit(server)
+    first = submit(server, **payload(server, "clip.mp4"))
     wait_for((tools / "pid").exists)
     child = int((tools / "pid").read_text())
     second = submit(server)
@@ -207,6 +237,7 @@ def test_cancel_and_queued_symlink(server, tools):
     assert done(server, first)["status"] == "cancelled"
     assert done(server, second)["status"] == "failed"
     wait_for(lambda: stopped(child))
+    check_scratch(tools, server.workspace, "cam-finish", "ffprobe")
     assert not list((server.workspace / "outputs").iterdir())
 
 
@@ -214,6 +245,7 @@ def test_cancel_and_queued_symlink(server, tools):
 def test_timeout(tools, monkeypatch, workspace):
     (tools / "mode").write_text("hang")
     from unittest.mock import Mock
+    monkeypatch.setenv("TMPDIR", str(tools.parent))
     monkeypatch.setattr(finish, "CAM_TIMEOUT", .6)
     monkeypatch.setattr(finish.projects, "root", lambda slug: workspace)
     ctx = Mock(output_dir=workspace / "outputs")
@@ -223,6 +255,7 @@ def test_timeout(tools, monkeypatch, workspace):
         finish.run_cam(ctx, str(tools / "cam-finish"), workspace / "uploads/daily.png",
                        "default", finish.options({}), ctx.output_dir / "finished.jpg")
     ctx.publish_finish.assert_not_called()
+    check_scratch(tools, workspace, "cam-finish")
     assert not list(ctx.output_dir.iterdir())
     wait_for(lambda: stopped(int((tools / "pid").read_text())))
 
@@ -257,13 +290,15 @@ def test_finish_browser(server, tools):
         ruler = page.locator("#btn-photo-ruler")
         audit = page.locator("#ruler-output")
         select_media.select_option(label="clip.mp4")
+        expect(select_media.locator("option", has_text="clip.m4v")).to_have_count(0)
+        expect(select_media.locator("option", has_text="clip.avi")).to_have_count(1)
         expect(ruler).to_be_disabled()
         select_media.select_option(label="daily.png")
         expect(ruler).to_be_enabled()
         expect(page.locator("#cam-upload")).to_have_role("button")
         accept = page.locator("#upload-cam-finish").get_attribute("accept")
-        from veil_studio.config import IMAGE_EXTS, VIDEO_EXTS
-        assert set(accept.split(",")) == IMAGE_EXTS | VIDEO_EXTS
+        assert finish.VIDEO_EXTS == {".mp4", ".mov", ".webm", ".mkv", ".avi"}
+        assert set(accept.split(",")) == finish.STILL_EXTS | finish.VIDEO_EXTS
         ruler.click()
         expect(audit).to_contain_text("[PASS] daily.png")
         rows = page.locator(".daily-actions:visible")
@@ -311,3 +346,57 @@ def test_finish_browser(server, tools):
         expect(audit).to_be_empty()
         assert page.locator("#cam-image").get_attribute("src") is None
         expect(page.locator("#jobs-list")).not_to_contain_text("Cam-Finish")
+
+
+def test_windows_job_lifecycle(monkeypatch):
+    from unittest.mock import Mock
+    from veil_studio import jobs, windows_job
+
+    monkeypatch.setattr(jobs, "os", Mock(name="windows"))
+    jobs.os.name = "nt"
+    api = Mock()
+    monkeypatch.setattr(windows_job, "_kernel", lambda: api)
+    api.CreateJobObjectW.return_value = 0x123456789
+    proc = Mock(_handle=234)
+    launcher = Mock(CREATE_NEW_PROCESS_GROUP=512)
+    launcher.Popen.return_value = proc
+    monkeypatch.setattr(jobs, "subprocess", launcher)
+    assert jobs.start_process(["tool"]) is proc
+    launcher.Popen.assert_called_once_with(["tool"], creationflags=512)
+    handle, kind, limits, size = api.SetInformationJobObject.call_args.args
+    assert handle == 0x123456789 and kind == 9
+    assert limits._obj.BasicLimitInformation.LimitFlags == 0x2000
+    assert size == (144 if sys.maxsize > 2**32 else 112)
+    api.AssignProcessToJobObject.assert_called_once_with(handle, 234)
+    api.CloseHandle.assert_not_called()
+    jobs.terminate(proc)
+    jobs.release_process(proc)
+    proc.wait.assert_called_once_with(timeout=2)
+    api.TerminateJobObject.assert_called_once_with(handle, 1)
+    api.CloseHandle.assert_called_once_with(handle)
+
+
+@pytest.mark.parametrize("timeout", [False, True])
+def test_windows_taskkill_fallback(monkeypatch, timeout):
+    from unittest.mock import Mock
+    from veil_studio import jobs, windows_job
+
+    monkeypatch.setattr(jobs, "os", Mock(name="windows"))
+    jobs.os.name = "nt"
+    api = Mock()
+    monkeypatch.setattr(windows_job, "_kernel", lambda: api)
+    api.CreateJobObjectW.return_value = 123
+    api.AssignProcessToJobObject.return_value = False
+    proc = Mock(_handle=234, pid=456)
+    proc.poll.return_value = None if timeout else 1
+    run = Mock()
+    if timeout:
+        run.side_effect = windows_job.subprocess.TimeoutExpired("taskkill", 5)
+    monkeypatch.setattr(windows_job.subprocess, "run", run)
+    windows_job.attach(proc)
+    api.CloseHandle.assert_called_once_with(123)
+    jobs.terminate(proc)
+    proc.wait.assert_called_once_with(timeout=2)
+    assert run.call_args.args[0] == ["taskkill", "/PID", "456", "/T", "/F"]
+    assert run.call_args.kwargs["timeout"] == 5
+    assert proc.kill.called == timeout

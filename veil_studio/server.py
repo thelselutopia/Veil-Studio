@@ -1781,11 +1781,11 @@ class StudioHandler(BaseHTTPRequestHandler):
         binary = self._resolve_scene_craft_bin("cam-finish", "VEIL_STUDIO_CAM_FINISH")
         if not binary:
             return self._send_error_json(400, "Install the cam-finish CLI to use Finish")
-        path = finish.source(self.server.registry, body.get("source_id"), IMAGE_EXTS | VIDEO_EXTS)
+        path = finish.source(self.server.registry, body.get("source_id"), finish.STILL_EXTS | finish.VIDEO_EXTS)
         opts = finish.options(body)
         project = projects.active
         folder = projects.path(OUTPUTS_DIR)
-        suffix = ".mp4" if path.suffix.lower() in VIDEO_EXTS else ".jpg"
+        suffix = ".mp4" if path.suffix.lower() in finish.VIDEO_EXTS else ".jpg"
         destination = folder / f"cam_{opts['preset']}_{uuid.uuid4().hex}{suffix}"
 
         def run(ctx):
@@ -1801,7 +1801,7 @@ class StudioHandler(BaseHTTPRequestHandler):
         binary = self._resolve_scene_craft_bin("photo-ruler", "VEIL_STUDIO_PHOTO_RULER")
         if not binary:
             return self._send_error_json(400, "Install the photo-ruler CLI to audit stills")
-        path = finish.source(self.server.registry, body.get("source_id"), IMAGE_EXTS)
+        path = finish.source(self.server.registry, body.get("source_id"), finish.STILL_EXTS)
         profile = body.get("profile", "noir-interior")
         if profile not in {"noir-interior", "noir-street", "daylight-ext", "backlit-door", "closeup-prop"}:
             return self._send_error_json(400, "Invalid Photo Ruler profile")

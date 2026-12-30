@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import math
-import os
 import re
 import shutil
 import subprocess
@@ -13,10 +12,12 @@ import time
 import unicodedata
 from pathlib import Path
 
-from .config import STUDIO_ROOT, VIDEO_EXTS, runtime_env
-from .jobs import terminate
+from .config import OUTPUTS_DIR, STUDIO_ROOT, runtime_env
+from .jobs import release_process, start_process, terminate
 from .projects import projects
 
+STILL_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
+VIDEO_EXTS = {".mp4", ".mov", ".webm", ".mkv", ".avi"}
 RULERS = threading.BoundedSemaphore(2)
 METRICS = ("d40", "p50", "over", "S50", "C95", "hf50", "flat")
 CAM_TIMEOUT = 900
@@ -72,14 +73,19 @@ def options(body):
     return dict(preset=preset, iso=iso, ev=ev, stamp=stamp, calm=calm, ae=ae)
 
 
-def bounded(argv, timeout, cancelled=lambda: False):
+def bounded(argv, timeout, staging, cancelled=lambda: False):
     """Drain both pipes independently, including when a child inherits a writer."""
     deadline = time.monotonic() + timeout
     if cancelled():
         raise InterruptedError
-    proc = subprocess.Popen(argv, cwd=STUDIO_ROOT, env=runtime_env(), stdin=subprocess.DEVNULL,
-                            stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0,
-                            start_new_session=os.name == "posix")
+    scratch = Path(staging) / "tmp"
+    scratch.mkdir(mode=0o700, exist_ok=True)
+    if scratch.is_symlink() or scratch.resolve(strict=True) != scratch:
+        raise ValueError
+    env = runtime_env()
+    env.update(dict.fromkeys(("TMPDIR", "TEMP", "TMP"), str(scratch)))
+    proc = start_process(argv, cwd=STUDIO_ROOT, env=env, stdin=subprocess.DEVNULL,
+                         stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
     failed = threading.Event()
     output = bytearray()
 
@@ -108,16 +114,19 @@ def bounded(argv, timeout, cancelled=lambda: False):
         if failed.is_set() or proc.returncode or cancelled():
             raise ValueError
         return bytes(output)
-    except BaseException:
-        terminate(proc)
+    finally:
+        if proc.poll() is None or any(t.is_alive() for t in readers):
+            terminate(proc)
+        else:
+            release_process(proc, cleanup_group=True)
         for thread in readers:
             if thread.ident:
-                thread.join(.5)
-        raise
+                thread.join(2)
 
 
 def audit(binary, path, profile):
-    raw = bounded([binary, "stats", "--profile", profile, "--json", str(path)], 15)
+    with tempfile.TemporaryDirectory(prefix=".finish-", dir=projects.path(OUTPUTS_DIR)) as folder:
+        raw = bounded([binary, "stats", "--profile", profile, "--json", str(path)], 15, folder)
     records = json.loads(raw)
     if not isinstance(records, list) or len(records) != 1 or not isinstance(records[0], dict):
         raise ValueError
@@ -191,13 +200,20 @@ def run_cam(ctx, binary, path, project, opts, destination):
             if probe:
                 try:
                     audio = bounded([probe, "-v", "error", "-select_streams", "a", "-show_entries",
-                                     "stream=index", "-of", "csv=p=0", str(path)], 5, ctx.is_cancelled)
+                                     "stream=index", "-of", "csv=p=0", str(path)], 5, folder, ctx.is_cancelled)
                 except (OSError, ValueError):
                     audio = b""
                 if audio.strip().partition(b"\n")[0].isdigit():
                     argv.extend(["--audio", str(path)])
         check_source(path, project)
         ctx.log("Processing clip" if video else "Processing still")
-        bounded(argv, CAM_TIMEOUT, ctx.is_cancelled)
+        if path.suffix.lower() == ".avi":
+            # Older scene-craft releases accept MKV but reject the AVI suffix.
+            remux = Path(folder) / "source.mkv"
+            bounded(["ffmpeg", "-nostdin", "-v", "error", "-i", str(path), "-map", "0:v:0",
+                     "-c:v", "copy", str(remux)], 60, folder, ctx.is_cancelled)
+            argv[2] = str(remux)
+            check_source(path, project)
+        bounded(argv, CAM_TIMEOUT, folder, ctx.is_cancelled)
         check_output(staged, video)
         ctx.publish_finish(staged, destination, "video" if video else "image")

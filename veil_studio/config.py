@@ -24,7 +24,7 @@ MANIFEST_PATH = STUDIO_ROOT / "viewer" / "manifest.json"
 MAX_UPLOAD_BYTES = 250 * 1024 * 1024  # 250 MiB
 MAX_JSON_BYTES = 256 * 1024
 
-VIDEO_EXTS = {".mp4", ".mov", ".webm", ".mkv", ".m4v"}
+VIDEO_EXTS = {".mp4", ".mov", ".webm", ".mkv", ".m4v", ".avi"}
 AUDIO_EXTS = {".wav", ".mp3", ".flac", ".ogg", ".m4a"}
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 SCENE_EXTS = {".blend", ".glb"}
