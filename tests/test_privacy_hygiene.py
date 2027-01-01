@@ -71,7 +71,7 @@ def test_glb_privacy():
     failures = []
     for path in paths:
         content = json.dumps(gltf(path))
-        for term in ("/home/", "/Users/", "uv-modular-studio"):
+        for term in ("/home/", "/Users/", "-".join(("uv", "modular", "studio"))):
             if term in content:
                 failures.append(f"{path.relative_to(ROOT)} {term}")
     assert not failures, "\n".join(failures)
@@ -79,13 +79,13 @@ def test_glb_privacy():
 
 def test_public_text():
     terms = (
-        "/home/" + "thel",
+        "/home/",
         "MOTHERFUCKER",
         "NUKE IT",
-        "blender_claude",
-        "uv-modular-studio",
-        "OpenMontage",
-        "tarnished_noir_brass",
+        "_".join(("blender", "claude")),
+        "-".join(("uv", "modular", "studio")),
+        "Open" + "Montage",
+        "_".join(("tarnished", "noir", "brass")),
         "innerHTML",
         "outerHTML",
         "eval(",

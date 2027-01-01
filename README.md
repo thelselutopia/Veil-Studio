@@ -2,7 +2,7 @@
 
 Block out a tabletop encounter, rehearse a camera angle, or turn a floor plan into a set. Veil Studio gives GMs, indie filmmakers and worldbuilders a local 3D soundstage that runs in a browser. You can arrange props, pose characters and save scenes without a cloud account.
 
-![Scene Composer with the Studio Artist Mannequin, joint rotation rings and hand grips](docs/screenshots/composer_posing.png)
+![Quiet Soundstage showing the starter office, Room Inspector and shot strip](docs/screenshots/composer_studio.png)
 
 ## Quick start
 
@@ -42,11 +42,12 @@ Let an AI companion dress a set, pose cast and queue a local still, then open th
 
 ## New in v2.3.0
 
-- Pick Quiet Soundstage, Noir Gold or High-Contrast Slate / Teal in the header or Settings. The palette changes the controls and guides. Scene lights and materials stay the same.
-- In Scene Composer, use Add to open templates and assets. Select Room to return to set and lighting controls. Save Shot records a camera, lighting mood and cast pass. Click a shot to recall it, use its menu to rename, reorder or delete it, or preview the sequence. Save the scene to keep the shots in its JSON.
-- Unsaved edits are kept in this browser for the current project and scene when local storage is available. Discard draft returns to the last save or original template. Save before changing browsers.
-- Render opens a task-specific tool check. Quick Draft PNG downloads the current WebGL viewport, including visible guides, without Blender. Cycles stills and Foundry maps need Blender. Whole Room exports the entire floor north-up. Match Battlemap Cam Crop uses the camera center and 3:2 span. Snap rounds both dimensions outward to whole 1.5 m cells around the same center.
-- In Pipeline Desk, use Picture, Motion, Audio and Deliver. The Queue button opens live jobs and logs. Advanced reveals test files. Film Effects and Photo Ruler require their respective local CLIs.
+- **Backlot Set Mode.** Stage a full `.blend` or `.glb` set. Surface raycasting places props on the scenery, and camera bookmarks recall the set’s saved views.
+- **Peg-Doll Previs.** Switch between **Full Cast**, **Peg-Doll** and **Clean Plate**. Armless, color-coded stand-ins keep each performer easy to follow while you block a shot.
+- **Scene Composer.** The stage takes roughly 65% of the desktop layout. The Inspector follows your selection. Use the Shot & Variant Strip to save camera, lighting and cast choices, reorder shots and preview the sequence. Save the scene to keep the shots in its JSON.
+- **Three dark themes.** Choose Quiet Soundstage, Noir Gold or Slate / Teal without changing scene lighting or materials.
+- **Drafts and exports.** Browser autosave keeps a local draft when storage is available. A tab-close warning guards unsaved edits. Quick Draft PNG captures the viewport instantly, including visible guides. Match Battlemap Cam Crop uses the camera center and 3:2 span. Snap rounds outward to whole 1.5 m cells.
+- **Pipeline Desk.** Move between Picture, Motion, Audio and Deliver. Auto uses free local tools only. Optional local Finish tools include Cam-Finish and Photo Ruler. Select the paid OpenAI Images provider explicitly to use `gpt-image-2.6-sunburst`, `gpt-image-1.5` or `gpt-image-1`.
 
 ## New in v2.1.0
 
@@ -106,7 +107,7 @@ Choose **Cast → Generic NPCs**, place the mannequin and click **Pose Joints**.
 
 Choose the job first, then select a provider. Try **Titles → Local / Free ($0)** to create a title card. Other options include Google Gemini Omni and Nano Banana, RunPod, ComfyUI, ElevenLabs, Colab CLI and custom HTTP webhooks with fal.ai, Replicate and Higgsfield templates.
 
-![Pipeline Desk with dailies and the local title card provider selected](docs/screenshots/pipeline_desk.png)
+![Slate / Teal Pipeline Desk with starter dailies and the four workflow tabs](docs/screenshots/pipeline_desk.png)
 
 **Auto uses only local tools ($0). Choose a paid provider explicitly to accept charges.** Check the destination before sending media. The [provider guide](docs/PROVIDERS.md) covers setup and connection tests. The SecretStore API accepts keys and returns configuration status only. Keys are stored locally as plaintext with owner-only permissions (`0600` on POSIX).
 
