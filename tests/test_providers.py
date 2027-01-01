@@ -180,6 +180,9 @@ class Ctx:
         return self.returncode
 
 
+REAL_DOWNLOAD = net_guard.safe_download_media
+
+
 class Net:
     """Scripted transport. Each reply is (status, body), an exception, or a function of the call."""
 
@@ -573,6 +576,25 @@ def test_openai_generate_text_only_and_destinations(run, net, ctx, monkeypatch, 
     assert net.sent(1)["size"] == "1536x1024"
 
 
+@pytest.mark.parametrize("disguised", [STILL, REF], ids=["source", "reference"])
+@pytest.mark.parametrize("content", [WAV, b"plain text", MP4], ids=["wave", "text", "video"])
+def test_openai_rejects_disguised_images_before_upload(run, files, net, disguised, content):
+    path = files.paths[disguised].with_name("example.png")
+    path.write_bytes(content)
+    files.paths[disguised] = path
+    with pytest.raises(ProviderError, match="PNG, JPEG or WebP"):
+        run("openai", "image", "relight", prompt="Rain", source_id=STILL, ref_ids=[REF])
+    assert net.calls == []
+
+
+@pytest.mark.parametrize("mode", ["generate", "relight"])
+def test_openai_effective_sizes(registry, mode):
+    fields = registry.get("openai").option_schema()[mode]
+    hint = next(field["help"] for field in fields if field["key"] == "aspect")
+    for text in ("16:9", "4:3", "21:9", "1536×1024 (3:2)", "1024×1536 (2:3)", "1024×1024 (1:1)"):
+        assert text in hint
+
+
 def test_openai_generate_with_refs_uses_multipart_edits(run, net):
     net.on("POST", r"/v1/images/edits$", {"data": [{"b64_json": b64(png())}]})
     [(role, path)] = run("openai", "image", "generate", prompt="Match this lighting", ref_ids=[REF], aspect="3:4")
@@ -642,6 +664,8 @@ def test_openai_edit_error(run, net, status, retry):
     {"error": {"message": "bad " + SECRETS["OPENAI_API_KEY"]}},
     {"error": {"message": "Invalid", "code": "sk-synthetic-test"}},
     {"error": {"message": "token=private"}},
+    {"error": {"message": "Prompt rejected: Meeting with Pat", "code": "Meeting", "param": "Pat"}},
+    {"error": {"code": [], "param": {}}},
     {"error": {"message": "Bad /home/example/picture.png"}},
     {"error": {"message": r"Bad C:\Users\example"}},
     {"error": {"message": "Bad\ninjection"}},
@@ -653,11 +677,24 @@ def test_openai_unsafe_diagnostic_falls_back(run, net, body):
     assert str(exc.value) == "OpenAI returned HTTP 400"
 
 
+@pytest.mark.parametrize("code", ["unknown_parameter", "invalid_value", "content_policy_violation",
+                                  "moderation_blocked", "billing_hard_limit_reached",
+                                  "rate_limit_exceeded", "model_not_found", "unrecognized_code"])
+def test_openai_diagnostics_do_not_echo_prompt(net, code):
+    error = {"message": "Prompt rejected: Meeting with Pat", "code": code, "param": "prompt"}
+    net.on("GET", "/models$", (400, {"error": error}))
+    with pytest.raises(ProviderError) as exc:
+        base.http_call("https://api.openai.com/v1/models", label="OpenAI")
+    text = str(exc.value)
+    assert "Meeting with Pat" not in text and "HTTP 400" in text and "param=prompt" in text
+    assert (code in text) == (code != "unrecognized_code")
+
+
 def test_openai_error_display_limit(net):
     net.on("GET", "/models$", (400, {"error": {"message": "Invalid option " * 100}}))
     with pytest.raises(ProviderError) as exc:
         base.http_call("https://api.openai.com/v1/models", label="OpenAI")
-    assert len(str(exc.value)) == 240 and str(exc.value).endswith("…")
+    assert str(exc.value) == "OpenAI returned HTTP 400"
 
 
 def test_openai_error_read_limit(monkeypatch):
@@ -680,11 +717,24 @@ def test_openai_error_read_limit(monkeypatch):
 
 
 def test_openai_downloads_url_when_no_b64(run, net):
-    net.on("POST", r"/v1/images/generations$", {"data": [{"url": "https://cdn.openai.example/out.png"}]})
-    net.on("DOWNLOAD", r"cdn\.openai\.example/out\.png", png())
+    net.on("POST", r"/v1/images/generations$", {"data": [{"url": "https://oaidalleapiprodscus.blob.core.windows.net/out.png"}]})
+    net.on("DOWNLOAD", r"oaidalleapiprodscus\.blob\.core\.windows\.net/out\.png", png())
     [(role, path)] = run("openai", "image", "generate", prompt="Foggy dock", aspect="1:1")
     assert net.sent()["size"] == "1024x1024"
+    assert net.calls[-1]["hosts"] == ("api.openai.com", "oaidalleapiprodscus.blob.core.windows.net")
+    assert not net.calls[-1]["secret"]
     assert role == "image" and path.suffix == ".png"
+
+
+@pytest.mark.parametrize("host", ["example.org", "other.blob.core.windows.net"])
+def test_openai_rejects_unapproved_download_before_dns(run, net, monkeypatch, host):
+    net.on("POST", r"/v1/images/generations$", {"data": [{"url": f"https://{host}/output.png"}]})
+    # Exercise the real download policy offline, keeping generation mocked.
+    monkeypatch.setattr(net_guard, "safe_download_media", REAL_DOWNLOAD)
+    monkeypatch.setattr(net_guard.socket, "getaddrinfo", lambda *a, **kw: pytest.fail("Unexpected DNS"))
+    with pytest.raises(ProviderError, match="Disallowed URL"):
+        run("openai", "image", "generate", prompt="Fog")
+    assert [call["method"] for call in net.calls] == ["POST"]
 
 
 @pytest.mark.parametrize("mode,extra", [("edit_turn", {}), ("animate", {"first_frame_id": STILL})])

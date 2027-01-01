@@ -12,6 +12,8 @@ from .base import (FILENAME, FOREIGN_OPTIONS, MAX_INPUT_BYTES, MAX_JSON_MEDIA_BY
 
 HOST = "api.openai.com"
 API = f"https://{HOST}/v1"
+# Azure Blob Storage is multi-tenant. Trust only the named delivery account.
+DELIVERY_HOSTS = (HOST, "oaidalleapiprodscus.blob.core.windows.net")
 IMAGE_MODEL = "gpt-image-2.6-sunburst"
 QUALITIES = ("auto", "low", "medium", "high")
 FIDELITY_MODELS = ("gpt-image-1", "gpt-image-1.5")
@@ -27,6 +29,8 @@ ASPECT_SIZES = {
     "3:4": "1024x1536",
     "1:1": "1024x1024",
 }
+SIZE_HELP = ("OpenAI output: 16:9, 4:3, 21:9 and 3:2 use 1536×1024 (3:2). "
+             "9:16, 3:4 and 2:3 use 1024×1536 (2:3). Square uses 1024×1024 (1:1).")
 MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 MODEL_FIELD = Field("model", "Model", max_length=128, help="Leave empty to use the model from Settings")
 
@@ -69,7 +73,7 @@ class OpenAIProvider(BaseProvider):
             {"key": "default_quality", "label": "Default quality", "type": "select", "default": "high",
              "options": list(QUALITIES)},
             {"key": "default_aspect", "label": "Aspect", "type": "select", "default": "16:9",
-             "options": list(IMAGE_ASPECTS)},
+             "options": list(IMAGE_ASPECTS), "help": SIZE_HELP},
         ],
     )
 
@@ -83,7 +87,7 @@ class OpenAIProvider(BaseProvider):
                 Field("ref_ids", "Reference images", "files", max=4, input=True),
                 SAVE_AS,
                 FILENAME,
-                Field("aspect", "Aspect", "select", "16:9", options=IMAGE_ASPECTS, aliases=("aspect_ratio",)),
+                Field("aspect", "Aspect", "select", "16:9", options=IMAGE_ASPECTS, aliases=("aspect_ratio",), help=SIZE_HELP),
                 Field("quality", "Quality", "select", "high", options=QUALITIES),
                 MODEL_FIELD,
             ], aspect=aspect if aspect in IMAGE_ASPECTS else None,
@@ -93,7 +97,7 @@ class OpenAIProvider(BaseProvider):
             Field("source_id", "Source render", "file", required=True, input=True),
             Field("ref_ids", "Cast references", "files", max=4, input=True),
             Field("aspect", "Aspect", "select", options=IMAGE_ASPECTS, aliases=("aspect_ratio",),
-                  help="Leave empty to match the source"),
+                  help="Leave empty for automatic sizing. " + SIZE_HELP),
             Field("quality", "Quality", "select", "high", options=QUALITIES),
             Field("input_fidelity", "Input fidelity", "select", "high", options=FIDELITIES,
                   help="High preserves camera framing and cast faces more tightly"),
@@ -141,7 +145,7 @@ class OpenAIProvider(BaseProvider):
     def _load_images(self, ctx, ids):
         loaded, total = [], 0
         for idx, fid in enumerate(ids, 1):
-            data, mime, ext = read_input(ctx, fid)
+            data, mime, ext = read_input(ctx, fid, image_only=True)
             total += len(data)
             if total > MAX_INPUT_BYTES:
                 raise ProviderError(f"The images are too large together ({MAX_INPUT_BYTES // MIB} MB limit)")
@@ -225,7 +229,8 @@ class OpenAIProvider(BaseProvider):
             path = self.save_media(decode_media(first["b64_json"]), folder, stem, "image")
         elif first.get("url"):
             url = remote_url(first["url"], API)
-            path = self.download(url, folder, stem, "image", timeout=120)
+            path = self.download(url, folder, stem, "image", timeout=120,
+                                 allowed_hosts=DELIVERY_HOSTS, allowed_kinds=("image",))
         else:
             raise ProviderError("OpenAI returned no image")
         ctx.update_meta({"model": model})

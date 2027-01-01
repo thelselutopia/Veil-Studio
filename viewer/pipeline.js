@@ -261,12 +261,15 @@ export function initPipeline({
     const own = [...OWN_FIELDS, ...CARD_FIELDS[card] ?? [],
       ...card === 'animate' && provider?.id === 'google_gemini' ? OMNI_FIELDS : []]
     // A provider that only takes set lengths brings its own duration menu.
-    const fields = isLegacy(card) ? [] : optionFields(provider, job, mode)
-      .filter(field => !own.includes(field.key) || (field.key === 'duration' && field.type === 'select'))
+    const schema = isLegacy(card) ? [] : optionFields(provider, job, mode)
+    // Generate already has an aspect picker, so its provider field is filtered out below.
+    const aspectHelp = card === 'generate' && provider?.id === 'openai'
+      ? schema.find(field => field.key === 'aspect')?.help : ''
+    const fields = schema.filter(field => !own.includes(field.key) || (field.key === 'duration' && field.type === 'select'))
     // Redraw only when the fields change, so a refresh never wipes what someone typed.
     const rule = provider?.id === 'openai' && mode === 'relight'
       ? provider.option_schema?.relight?.find(field => field.key === 'input_fidelity') : null
-    const key = JSON.stringify([provider?.id, mode, fields, rule])
+    const key = JSON.stringify([provider?.id, mode, fields, rule, aspectHelp])
     if (options[card]?.key === key) return
     const built = fields.map(field => ({ ...buildField(field, { id: `${card}-opt-${field.key}`, files: optionFiles }), type: field.type }))
     if (rule) {
@@ -280,7 +283,8 @@ export function initPipeline({
     }
     options[card] = { key, fields: built }
     holder.replaceChildren(...built.map(field => field.node))
-    holder.hidden = !built.length
+    if (aspectHelp) holder.prepend(el('small', aspectHelp, 'hint'))
+    holder.hidden = !built.length && !aspectHelp
   }
 
   const optionFiles = type => ({ image: [...filesState.images ?? [], ...filesState.portraits ?? []],

@@ -394,8 +394,24 @@ def reason(exc: BaseException) -> str:
 OPENAI_ERROR_LIMIT = 16 * 1024
 
 
-def _openai_error_hint(raw: bytes, secret_headers: dict) -> str:
-    """Fail closed on malformed, sensitive or non-text diagnostics."""
+_OPENAI_ERRORS = {
+    "unknown_parameter": "Unsupported parameter",
+    "invalid_value": "Invalid parameter value",
+    "invalid_image": "Check the input image format and size",
+    "content_policy_violation": "The request was blocked by the content policy",
+    "moderation_blocked": "The request was blocked by moderation",
+    "billing_hard_limit_reached": "Check your OpenAI billing limit",
+    "insufficient_quota": "Check your OpenAI quota",
+    "rate_limit_exceeded": "Rate limit reached. Try again later",
+    "model_not_found": "Check the model name and account access",
+    "invalid_api_key": "Check the OpenAI key in Settings",
+}
+_OPENAI_PARAMS = frozenset(("input_fidelity", "image", "image[]", "model", "prompt", "n", "size",
+                            "quality", "output_format", "background", "moderation", "response_format"))
+
+
+def _openai_error_hint(raw: bytes) -> str:
+    """Only display local diagnostics. Any remote field can contain private prompt text."""
     if len(raw) >= OPENAI_ERROR_LIMIT:
         return ""
     try:
@@ -403,23 +419,18 @@ def _openai_error_hint(raw: bytes, secret_headers: dict) -> str:
     except (ValueError, RecursionError):
         return ""
     error = data.get("error") if isinstance(data, dict) else None
-    if not isinstance(error, dict) or not isinstance(error.get("message"), str):
+    if not isinstance(error, dict):
         return ""
-    message = error["message"].strip()
-    if not message:
+    code, param = error.get("code"), error.get("param")
+    known = isinstance(code, str) and code in _OPENAI_ERRORS
+    field = isinstance(param, str) and param in _OPENAI_PARAMS
+    if not known and not field:
         return ""
-    for name in ("param", "code"):
-        value = error.get(name)
-        if isinstance(value, str) and re.fullmatch(r"[a-zA-Z0-9_.\[\]-]{1,64}", value):
-            message += f" ({name}={value})"
-    # Reject the whole detail before truncating, including echoed credentials,
-    # paths, URLs, markup, opaque tokens and invisible formatting characters.
-    if any(part in message for value in secret_headers.values() for part in value.split()):
-        return ""
-    if (not message.isprintable() or re.search(
-            r"(?i)[<>/\\]|sk-|bearer|authorization|password|secret|token|api[ _-]?key|"
-            r"credential|cookie|[a-z0-9_-]{32,}", message)):
-        return ""
+    message = _OPENAI_ERRORS[code] if known else "Check request parameter"
+    if field:
+        message += f" (param={param})"
+    if known:
+        message += f" (code={code})"
     return ": " + message
 
 
@@ -449,7 +460,7 @@ def http_call(url: str, *, label: str, method: str = "GET", payload: Any = None,
                       and b"background is not supported" in raw.lower())
         hint = ": background is not supported" if background else ""
         if openai:
-            hint = _openai_error_hint(raw, secret_headers or {})
+            hint = _openai_error_hint(raw)
         message = f"{label} returned HTTP {status}{hint}"
         raise ProviderError(message if len(message) <= 240 else message[:239] + "…", status,
                             status in (408, 425, 429) or status >= 500)
@@ -573,13 +584,15 @@ def decode_media(value: str) -> bytes:
         raise ProviderError("The provider returned damaged media") from None
 
 
-def read_input(ctx, file_id: str) -> tuple[bytes, str, str]:
+def read_input(ctx, file_id: str, *, image_only: bool = False) -> tuple[bytes, str, str]:
     """(bytes, MIME type, extension) for an input the registry already allows."""
     path = Path(ctx.resolve_file(file_id))
     if path.stat().st_size > MAX_INPUT_BYTES:
         raise ProviderError(f"{path.name} is too large to send ({MAX_INPUT_BYTES // MIB} MB limit)")
     data = path.read_bytes()
     found = sniff(data)
+    if image_only and (not found or found[2] not in ("image/png", "image/jpeg", "image/webp")):
+        raise ProviderError("Expected a PNG, JPEG or WebP image")
     if not found:
         raise ProviderError(f"{path.name} is not a supported media file")
     return data, found[2], found[1]
