@@ -8,6 +8,8 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
+from tests.e2e.test_browser_e2e import select_pipeline_tool
+
 from tests.test_projects_imports import new_project, select
 from veil_studio import finish
 
@@ -285,7 +287,7 @@ def test_finish_browser(server, tools):
     new_project(server, "Other")
     with studio_page(server) as page:
         page.locator("#tab-pipeline").click()
-        page.locator("#tool-tab-finish").click()
+        select_pipeline_tool(page, 'finish')
         select_media = page.locator("#cam-source")
         ruler = page.locator("#btn-photo-ruler")
         audit = page.locator("#ruler-output")

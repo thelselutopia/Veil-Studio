@@ -8,6 +8,11 @@
   <title>Veil Studio • Modular 3D Soundstage &amp; Filmmaking Studio</title>
   <link rel="icon" href="./mark.svg">
   <link rel="manifest" href="manifest.webmanifest">
+  <script>
+    let theme = 'quiet'
+    try { theme = localStorage.getItem('veil_studio_theme') } catch {}
+    document.documentElement.dataset.theme = ['noir', 'teal'].includes(theme) ? theme : 'quiet'
+  </script>
   <link rel="stylesheet" href="./styles.css">
   <script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
   <script type="module" src="./plugins_api.js"></script>
@@ -18,6 +23,7 @@
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <defs>
+      <path id="person" d="M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/>
       <path id="cube" d="M12 2 3 7v10l9 5 9-5V7L12 2ZM3 7l9 5 9-5M12 12v10"/>
       <path id="layers" d="m12 2 10 5-10 5L2 7l10-5ZM2 12l10 5 10-5M2 17l10 5 10-5"/>
       <path id="film" d="M3 10h18v11H3zM3 10l-1-5 18-3 1 5zM7 4l3 4m3-5 3 4"/>
@@ -69,10 +75,11 @@
     <div class="tools">
       <div id="plugin-topbar" class="plugin-actions" hidden></div>
       <button class="project-pill" id="project-pill" type="button" aria-haspopup="dialog" aria-label="Projects" aria-describedby="project-name" hidden><svg viewBox="0 0 24 24"><use href="#folder"/></svg><span id="project-name"></span><svg class="chevron" viewBox="0 0 24 24"><use href="#next"/></svg></button>
+      <select aria-label="Theme" class="theme-select"><option value="quiet">Quiet</option><option value="noir">Noir Gold</option><option value="teal">Slate / Teal</option></select>
       <button class="project-pill packs-pill" id="packs-pill" type="button" aria-haspopup="dialog"><b id="packs-count"></b><span id="packs-word">Packs</span></button>
-      <button class="btn-guide" id="btn-engine-room" type="button" title="Local AI Engines &amp; Hugging Face Model Auto-Checker"><span class="engine-dot" id="engine-dot"></span><span>Engine Room</span></button>
       <button class="btn-guide" id="btn-settings" type="button" aria-haspopup="dialog" aria-label="Settings" title="Settings: tools, providers and API keys"><svg viewBox="0 0 24 24"><use href="#gear"/></svg><span>Settings</span></button>
-      <button class="btn-guide" id="director-guide" type="button" title="Plain-English Director’s Guide"><svg viewBox="0 0 24 24"><use href="#spark"/></svg><span>Director’s Guide</span></button>
+      <button class="btn-guide" id="director-guide" type="button" title="Plain-English Director’s Guide">Help</button>
+      <button id="render-menu" class="btn-primary">Render ($0)</button>
       <span class="offline" id="backend-status">Offline</span>
       <button class="icon" id="shortcuts" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (?)"><svg viewBox="0 0 24 24"><use href="#keyboard"/></svg></button>
     </div>
@@ -110,7 +117,7 @@
           <button type="button" id="studio-cats-next" aria-label="Scroll categories right" title="Scroll right · Shift-click for end" hidden>›</button>
         </div>
         <div class="studio-stage" role="tablist" aria-label="Soundstage">
-          <button type="button" class="btn-ghost" role="tab" data-tab="stage" id="tab-stage" aria-controls="stage" aria-selected="false" title="See one room dressed in different materials"><svg viewBox="0 0 24 24"><use href="#film"/></svg><span><span class="wide" id="stage-ways"></span>Soundstage<span class="wide"> Swap</span></span></button>
+          <button type="button" class="btn-ghost" role="tab" data-tab="stage" id="tab-stage" aria-controls="stage" aria-selected="false" title="See one room dressed in different materials"><svg viewBox="0 0 24 24"><use href="#film"/></svg><span hidden id="stage-ways"></span>Compare room looks</button>
         </div>
         <button id="studio-import" class="btn-ghost import-button" type="button" title="Import your own 3D prop" hidden><svg viewBox="0 0 24 24"><use href="#plus"/></svg>Import</button>
       </div>
@@ -266,6 +273,7 @@
           <button id="btn-colab-refresh" class="btn-ghost" type="button">Refresh</button>
           <button id="btn-colab-stop" class="btn-danger" type="button"><svg viewBox="0 0 24 24"><use href="#stop"/></svg>Stop Colab GPU</button>
         </div>
+          <button type="button" class="btn-ghost" id="tool-tab-queue" data-tool="queue" aria-controls="tool-queue" aria-expanded="false">Queue<b id="queue-badge" class="pulse" hidden>0</b></button>
         <button id="pipeline-side-toggle" class="btn-ghost" type="button" aria-expanded="true" aria-controls="pipeline-side">Hide Tools ⇥</button>
         </div>
       </div>
@@ -287,21 +295,26 @@
             <button type="button" data-filter="portraits" aria-pressed="false">Cast Portraits</button>
             <button type="button" data-filter="all" aria-pressed="false">All</button>
           </div>
-          <label class="check-inline dailies-toggle"><input id="dailies-show-tests" type="checkbox"><span>Show test files</span></label>
+          <details><summary>Advanced</summary><label class="check-inline dailies-toggle"><input id="dailies-show-tests" type="checkbox"><span>Show test files</span></label></details>
         </div>
         <div id="dailies-grid" class="dailies-grid"></div>
         <div id="dailies-empty" class="empty-note" hidden>No matching dailies yet. Render a still in Scene Composer or upload media from the tools sidebar.</div>
       </section>
       <aside id="pipeline-side" class="pipeline-side" aria-label="Generative tools">
-        <div id="pipeline-tools" class="tool-tabs" role="tablist" aria-label="Pipeline tools">
-          <button type="button" role="tab" id="tool-tab-create" data-tool="create" aria-controls="tool-create" aria-selected="true">Create</button>
-          <button type="button" role="tab" id="tool-tab-35mm" data-tool="35mm" aria-controls="tool-35mm" aria-selected="false">35mm</button>
-          <button type="button" role="tab" id="tool-tab-animate" data-tool="animate" aria-controls="tool-animate" aria-selected="false">Animate</button>
-          <button type="button" role="tab" id="tool-tab-speak" data-tool="speak" aria-controls="tool-speak" aria-selected="false">Speak</button>
-          <button type="button" role="tab" id="tool-tab-sound" data-tool="sound" aria-controls="tool-sound" aria-selected="false">Sound</button>
-          <button type="button" role="tab" id="tool-tab-titles" data-tool="titles" aria-controls="tool-titles" aria-selected="false">Titles</button>
-          <button type="button" role="tab" id="tool-tab-finish" data-tool="finish" aria-controls="tool-finish" aria-selected="false">Finish</button>
-          <button type="button" role="tab" id="tool-tab-queue" data-tool="queue" aria-controls="tool-queue" aria-selected="false">Queue<b id="queue-badge" class="pulse" hidden>0</b></button>
+        <div id="creative-tabs" role="tablist" aria-label="Creative tools">
+          <button role="tab" aria-selected="true" data-group="create 35mm">Picture</button>
+          <button role="tab" aria-selected="false" data-group="animate">Motion</button>
+          <button role="tab" aria-selected="false" data-group="speak sound">Audio</button>
+          <button role="tab" aria-selected="false" data-group="titles finish">Deliver</button>
+        </div>
+        <div id="pipeline-tools" class="tool-tabs" role="group" aria-label="Pipeline tools">
+          <button type="button" id="tool-tab-create" data-tool="create" aria-controls="tool-create" aria-pressed="true">Create</button>
+          <button type="button" id="tool-tab-35mm" data-tool="35mm" aria-controls="tool-35mm" aria-pressed="false">35mm Relight</button>
+          <button type="button" id="tool-tab-animate" data-tool="animate" aria-controls="tool-animate" aria-pressed="false">Animate</button>
+          <button type="button" id="tool-tab-speak" data-tool="speak" aria-controls="tool-speak" aria-pressed="false">Speak</button>
+          <button type="button" id="tool-tab-sound" data-tool="sound" aria-controls="tool-sound" aria-pressed="false">Sound &amp; Mix</button>
+          <button type="button" id="tool-tab-titles" data-tool="titles" aria-controls="tool-titles" aria-pressed="false">Titles</button>
+          <button type="button" id="tool-tab-finish" data-tool="finish" aria-controls="tool-finish" aria-pressed="false">Film Effects</button>
         </div>
         <div id="pipeline-tool-scroll" class="tool-scroll">
         <div id="tool-create" class="tool-panel" role="tabpanel" aria-labelledby="tool-tab-create" data-tool-panel="create">
@@ -858,6 +871,7 @@
         </form>
         </div>
         <div id="tool-finish" class="tool-panel" role="tabpanel" aria-labelledby="tool-tab-finish" data-tool-panel="finish" hidden>
+          <p id="finish-hint"></p>
         <article class="pipe-card" id="card-cam-finish">
           <div class="card-head">
             <div><div class="eyebrow">Local Finish · $0</div><h3>Cam-Finish &amp; Photo Ruler</h3></div>
@@ -925,7 +939,21 @@
       </div>
     </section>
     <section id="composer" role="tabpanel" aria-labelledby="tab-composer" hidden>
-      <aside class="library" aria-label="Templates and props">
+      <div id="composer-rail" aria-label="Stage tools">
+        <button data-drawer="all"><svg viewBox="0 0 24 24"><use href="#plus"/></svg>Add</button>
+        <button data-drawer="cast"><svg viewBox="0 0 24 24"><use href="#person"/></svg>Cast</button>
+        <button data-drawer="props"><svg viewBox="0 0 24 24"><use href="#cube"/></svg>Props</button>
+        <button data-drawer="lights"><svg viewBox="0 0 24 24"><use href="#sun"/></svg>Lights</button>
+        <button data-drawer="room" title="Room / Set"><svg viewBox="0 0 24 24"><use href="#house"/></svg>Room</button>
+      </div>
+      <aside id="composer-drawer" hidden class="library" aria-label="Templates and props">
+        <div id="composer-practicals" role="group" aria-label="Place a practical light">
+          <h3>Practical lights</h3>
+          <button class="btn-ghost" data-light="Spot">+ Spot</button>
+          <button class="btn-ghost" data-light="Lamp">+ Lamp</button>
+          <button class="btn-ghost" data-light="Neon">+ Neon</button>
+          <button class="btn-ghost" data-light="Arcane">+ Arcane</button>
+        </div>
         <div class="composer-templates">
           <label class="field"><span>Starter templates</span>
             <select id="composer-template"></select>
@@ -960,13 +988,32 @@
           <span id="composer-progress" role="status" hidden></span>
         </div>
         <p class="composer-hint" id="composer-hint">Drag to move · Shift + drag to raise or lower · Alt + drag or Q / E to turn · Drag empty space to orbit · Click floor to set drop point</p>
-        <div id="composer-practicals" role="group" aria-label="Place a practical light">
-          <h3>Practical lights</h3>
-          <button class="btn-ghost" data-light="Spot">+ Spot</button>
-          <button class="btn-ghost" data-light="Lamp">+ Lamp</button>
-          <button class="btn-ghost" data-light="Neon">+ Neon</button>
-          <button class="btn-ghost" data-light="Arcane">+ Arcane</button>
+        <div class="shots">
+          <div id="composer-shots"></div>
+          <button id="composer-add-shot">＋ Save Shot</button>
+          <button id="composer-play">▶ Preview Sequence</button>
         </div>
+        <dialog id="composer-edit-shot" aria-label="Edit shot">
+          <form method="dialog">
+            <label class="field">Shot name<input id="composer-shot-name" maxlength="64" required></label>
+            <label class="field">Sequence position<input id="composer-shot-index" type="number" min="1" required></label>
+            <div class="shot-buttons">
+              <button class="btn-danger-sm" value="delete" formnovalidate>Delete</button>
+              <button class="btn-ghost" value="cancel" formnovalidate>Cancel</button>
+              <button class="btn-primary" value="save">Save</button>
+            </div>
+          </form>
+        </dialog>
+        <section class="composer-preview" id="composer-preview" aria-label="Latest render" hidden>
+          <button class="picture" id="composer-zoom" title="Enlarge render" hidden><img id="composer-image" alt=""><span><svg viewBox="0 0 24 24"><use href="#zoom"/></svg></span></button>
+          <div><h3 id="composer-result"></h3><div id="composer-downloads"></div></div>
+        </section>
+      </article>
+
+      <aside class="details" id="composer-side" aria-label="Scene controls">
+        <div id="composer-restored" hidden>Draft restored <button id="composer-discard">Discard draft</button></div>
+        <section id="composer-context">
+          <h3 id="composer-kind">Room</h3>
         <div class="composer-selection">
           <select id="composer-items" aria-label="Select prop, actor or light"></select>
           <button id="composer-duplicate" class="btn-ghost"><svg viewBox="0 0 24 24"><use href="#copy"/></svg>Duplicate</button>
@@ -1019,35 +1066,24 @@
           <label class="field"><span>Head tilt <output id="composer-pitch-value"></output></span><input type="range" min="-25" max="25" id="composer-pitch"></label>
           <small id="composer-rig-note" hidden></small>
         </fieldset>
-        <section class="composer-preview" id="composer-preview" aria-label="Latest render" hidden>
-          <button class="picture" id="composer-zoom" title="Enlarge render" hidden><img id="composer-image" alt=""><span><svg viewBox="0 0 24 24"><use href="#zoom"/></svg></span></button>
-          <div><h3 id="composer-result"></h3><div id="composer-downloads"></div></div>
         </section>
-      </article>
-
-      <aside class="details" id="composer-side" aria-label="Scene controls">
-        <section>
-          <h3>Scene <small id="composer-dirty"></small></h3>
-          <div class="composer-files form-grid">
-            <input type="text" id="composer-name" maxlength="64" placeholder="scene_name" aria-label="Scene name" autocomplete="off">
-            <button id="composer-save" class="btn-ghost" title="Save scene (Ctrl+S)">Save</button>
-            <select id="composer-scenes" aria-label="Saved scenes"></select>
-            <button id="composer-load" class="btn-ghost" disabled>Load</button>
-          </div>
-        </section>
+        <div id="composer-room">
         <section>
           <h3>Room shell <small>metres</small></h3>
+          <details id="composer-dimensions"><summary>Room dimensions</summary>
           <div class="form-grid composer-size">
             <label class="field"><span>Width</span><input type="number" id="composer-width" min="1" max="50" step="0.5"></label>
             <label class="field"><span>Depth</span><input type="number" id="composer-depth" min="1" max="50" step="0.5"></label>
             <label class="field"><span>Height</span><input type="number" id="composer-height" min="1" max="20" step="0.1"></label>
           </div>
+          </details>
           <div class="shell-presets" id="composer-shell-presets" role="group" aria-label="Stage layout presets">
             <button type="button" class="btn-ghost" data-shell="indoor">Indoor Room</button>
             <button type="button" class="btn-ghost" data-shell="alley">Open Alley</button>
             <button type="button" class="btn-ghost" data-shell="outdoor">Open Outdoor</button>
             <button type="button" class="btn-ghost" id="composer-shell-backlot" data-shell-mode="backlot" title="Stage the scene in a full 3D world from your packs">Backlot Set</button>
           </div>
+          <details id="composer-walls"><summary>Walls, backdrop &amp; battlemap floor</summary>
           <div class="shell-toggles">
             <label class="check-inline"><input type="checkbox" id="composer-ceiling">Ceiling</label>
             <label class="check-inline"><input type="checkbox" id="composer-extended-floor">60m Floor</label>
@@ -1077,11 +1113,15 @@
             <label class="field"><span>Horizon Height <output id="composer-bd-height-value"></output></span><input type="range" id="composer-bd-height" min="-10" max="12" step="0.25" value="0"></label>
             <label class="field"><span>Backdrop Scale <output id="composer-bd-scale-value"></output></span><input type="range" id="composer-bd-scale" min="0.5" max="2.2" step="0.05" value="1"></label>
           </div>
+          </details>
+          <details id="composer-finishes"><summary>Surface finishes</summary>
+          <button class="btn-ghost" id="composer-compare">Compare room looks</button>
           <h3>Patina materials <button id="composer-browse-materials" class="link-btn" type="button">Browse Materials →</button></h3>
           <div class="slot-grid" id="composer-slots"></div>
+          </details>
         </section>
         <section>
-          <h3>Lighting &amp; camera <small>49 frames</small></h3>
+          <h3>Lighting</h3>
           <div class="form-grid composer-shot-settings">
             <label class="field"><span>Lighting mood</span><select id="composer-mood">
               <option value="noir_night">Noir night</option><option value="rain_dusk">Rain dusk</option>
@@ -1090,6 +1130,9 @@
             </select></label>
             <label class="field"><span>Exposure</span><input type="number" id="composer-exposure" step="0.05" min="-5" max="5"></label>
             <p class="composer-help">Brightness · −1 darker / +1 brighter</p>
+          </div>
+          <details id="composer-camera"><summary>Shot camera &amp; motion</summary>
+          <div class="form-grid composer-shot-settings">
             <label class="field"><span>Motion</span><select id="composer-motion">
               <option value="static">Static</option><option value="dolly_in">Dolly in</option><option value="pan_right">Pan right</option>
             </select></label>
@@ -1099,7 +1142,10 @@
             <p class="composer-help">24mm Wide · 28mm Noir · 35mm Natural · 50mm Close-up</p>
           </div>
           <button id="composer-use-camera" class="btn-secondary">Use Current View as Shot Camera</button>
+          </details>
         </section>
+        <section>
+          <details id="composer-lighting"><summary>Director’s lighting &amp; haze</summary>
         <section id="composer-director">
           <h3>Director’s Lighting</h3>
           <div class="composer-key" role="group" aria-label="Key direction">
@@ -1122,26 +1168,48 @@
             <small>Clear <span>Noir Haze</span></small>
           </label>
         </section>
+          </details>
+        </section>
+        </div>
         <div id="composer-inspector"></div>
         <section class="btn-stack" id="composer-actions">
           <input hidden type="checkbox" id="composer-hide-actors" aria-label="Hide Actors (Clean Room Plate)">
+          <h3>Cast render mode</h3>
           <div id="composer-cast-mode" role="group" aria-label="Cast visibility">
             <button type="button" data-cast-mode="full">Full Cast</button>
-            <button type="button" data-cast-mode="pegdoll">Peg-Doll (Armless)</button>
+            <button type="button" data-cast-mode="pegdoll">Peg-Doll</button>
             <button type="button" data-cast-mode="hidden">Clean Plate</button>
           </div>
           <label class="check-inline" hidden><input type="checkbox" id="composer-previs-flat-light">Flat Previs Lighting</label>
           <label class="check-inline" hidden><input type="color" id="composer-peg-color">Peg Color</label>
+          <details id="composer-delivery"><summary>Render &amp; export</summary>
           <div id="composer-cap" hidden></div>
-          <button class="btn-primary" id="composer-render" data-job="render"><svg viewBox="0 0 24 24"><use href="#spark"/></svg>Render Cycles Still (~5s, $0)</button>
+          <button class="btn-primary" id="composer-render" data-job="render"><svg viewBox="0 0 24 24"><use href="#spark"/></svg>Render Cycles Still ($0)</button>
+          <button id="composer-draft" class="btn-primary">Quick Draft PNG ($0)</button>
+          <select aria-label="Foundry framing" id="composer-framing">
+            <option value="room">Whole Room (North-Up)</option>
+            <option value="crop">Match Battlemap Cam Crop</option>
+          </select>
+          <label><input type="checkbox" id="composer-snap"> Snap to Whole 5ft Cells</label>
+          <output id="composer-density"></output>
           <button class="btn-secondary" id="composer-battlemap" data-job="battlemap"><svg viewBox="0 0 24 24"><use href="#grid"/></svg>Render Foundry Battlemap ($0)</button>
           <button class="btn-secondary" id="composer-export" data-job="blend"><svg viewBox="0 0 24 24"><use href="#download"/></svg>Export .blend</button>
           <button class="btn-secondary" id="composer-previs" data-job="export"><svg viewBox="0 0 24 24"><use href="#film"/></svg>Export .blend + Previs MP4s ($0)</button>
+          </details>
           <div class="composer-job">
             <div id="composer-job-status" class="mini-status" role="status"></div>
             <button id="composer-cancel" class="btn-danger-sm" type="button" hidden>Cancel render</button>
           </div>
           <div id="composer-passes" hidden></div>
+        </section>
+        <section id="composer-files">
+          <h3>Scene <small id="composer-dirty"></small></h3>
+          <div class="composer-files form-grid">
+            <input type="text" id="composer-name" maxlength="64" placeholder="scene_name" aria-label="Scene name" autocomplete="off">
+            <button id="composer-save" class="btn-ghost" title="Save scene (Ctrl+S)">Save</button>
+            <select id="composer-scenes" aria-label="Saved scenes"></select>
+            <button id="composer-load" class="btn-ghost" disabled>Load</button>
+          </div>
         </section>
       </aside>
     </section>
@@ -1231,7 +1299,7 @@
           <div><dt>Keep GPU warm</dt><dd>Leaves your Colab GPU running between shots so you skip the ~2 min boot. Click the red <strong>Stop Colab GPU</strong> button when you’re done filming so you don’t burn CU.</dd></div>
           <div><dt>Sound Department</dt><dd>Generate local <strong>$0 Foley/SFX</strong>, seamless <strong>Ambience</strong>, <strong>ACE-Step Scores</strong>, and <strong>ZONOS3 Dialogue</strong>, then layer them onto any video with <strong>4-Track Mix</strong>, all in the <strong>Sound</strong> tab.</dd></div>
           <div><dt>Title Cards</dt><dd>Use the <strong>Titles</strong> tab in Pipeline Desk to make noir title stings, case dossiers and lower-thirds on your own computer for <strong>$0</strong>. Cards are silent, and lower-thirds have a see-through background so they can sit over a shot.</dd></div>
-          <div><dt>Engine Room</dt><dd>Click <strong>Engine Room</strong> in the top bar to see your GPU/VRAM, which local AIs are running live, and recommended open-weight Hugging Face models that fit your hardware.</dd></div>
+          <div><dt>Engine Room</dt><dd>Open <strong>Settings → Engine Room</strong> to see your GPU/VRAM, which local AIs are running live, and recommended open-weight Hugging Face models that fit your hardware.</dd></div>
         </dl>
       </section>
     </div>
@@ -1444,6 +1512,7 @@
       <div id="settings-load" class="mini-status" role="status"></div>
       <div id="settings-body" hidden>
         <div id="settings-panel-general" role="tabpanel" aria-labelledby="settings-tab-general">
+          <div class="theme-options">Theme <select aria-label="Theme" class="theme-select"><option value="quiet">Quiet Soundstage</option><option value="noir">Noir Gold</option><option value="teal">High-Contrast Slate / Teal</option></select><button class="btn-guide" id="btn-engine-room" type="button" title="Local AI Engines &amp; Hugging Face Model Auto-Checker"><span class="engine-dot" id="engine-dot"></span><span>Engine Room</span></button></div>
           <form id="settings-general" class="settings-form" autocomplete="off">
             <section>
               <h3>Default providers</h3>

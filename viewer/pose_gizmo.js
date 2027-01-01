@@ -342,7 +342,7 @@ export function createPosePanel({
   const switcher = el('div', null, 'ik-mode-switch')
   switcher.setAttribute('role', 'group')
   switcher.setAttribute('aria-label', 'Posing mode')
-  const modes = [['fk', 'Joints (FK)'], ['ik', 'Grab Limbs (IK)']].map(([mode, label]) => {
+  const modes = [['fk', 'Fine-Tune Joints (FK)'], ['ik', 'Drag Limbs (IK)']].map(([mode, label]) => {
     const choice = button(label, 'ik-mode-btn', () => onMode(mode))
     choice.id = 'composer-pose-mode-' + mode
     choice.dataset.mode = mode

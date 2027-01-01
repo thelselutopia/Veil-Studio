@@ -352,7 +352,8 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
   cursor.material.transparent = true
   cursor.renderOrder = 1
   world.add(cursor)
-  const outline = new THREE.Box3Helper(new THREE.Box3(), 0xffc26d)
+  const accent = () => getComputedStyle(document.documentElement).getPropertyValue('--gold').trim()
+  const outline = new THREE.Box3Helper(new THREE.Box3(), accent())
   outline.material.depthTest = false
   outline.material.transparent = true
   outline.renderOrder = 10
@@ -430,6 +431,10 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     })
   }
   orbit.addEventListener('change', schedule)
+  window.addEventListener('studio-theme', () => {
+    for (const node of [outline, grid, squares, cursor]) node?.material.color.set(accent())
+    schedule()
+  })
 
   function resize() {
     let { clientWidth: w, clientHeight: h } = canvas.parentElement
@@ -455,8 +460,10 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     const { ortho_scale: span, topdown_height: height } = spec.camera
     const halfW = span / 2, halfH = halfW / shotAspect
     Object.assign(overhead, { left: -halfW, right: halfW, top: halfH, bottom: -halfH })
-    overhead.position.set(0, height, 0)
-    overhead.lookAt(0, 0, 0)
+    const { center_x: x = 0, center_y: y = 0 } = spec.camera
+    overhead.position.set(x, height, -y)
+    overhead.lookAt(x, 0, -y)
+    squares?.position.set(x, 0, -y)
     overhead.updateProjectionMatrix()
     overhead.updateMatrixWorld()
     if (squares?.userData.span === span) return
@@ -468,11 +475,12 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3))
     squares = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
-      color: 0xffffff, transparent: true, opacity: 0.45, depthTest: false, depthWrite: false, fog: false, toneMapped: false,
+      color: accent(), transparent: true, opacity: 0.45, depthTest: false, depthWrite: false, fog: false, toneMapped: false,
     }))
     squares.name = 'battlecam-grid'
     squares.renderOrder = 5
     squares.userData.span = span
+    squares.position.set(x, 0, -y)
     world.add(squares)
   }
   function dropSquares() {
@@ -909,7 +917,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
     const geometry = new THREE.BufferGeometry()
     geometry.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3))
     grid = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
-      color: 0xe1f4ff, transparent: true, opacity: 0.38, depthWrite: false,
+      color: accent(), transparent: true, opacity: 0.38, depthWrite: false,
     }))
     shell.add(grid)
     const radius = Math.max(w, d, h)
@@ -1311,6 +1319,7 @@ function createView({ $, assets, packs, imageUrl, select, move, lift, spin, mess
       buildShell()
     },
     add, remove, transform, frame, look, buildShell, buildBattlemap, updateLight, finish, draw, resize,
+    render,
     dropPoint() {
       if (!cursor.visible) {
         const set = stageSet()
@@ -1412,7 +1421,40 @@ export function initComposer({
     for (const id of ['frame', 'shot', 'use-camera', 'grid']) $(id).disabled = true
   }
 
+  let timer, draftKey, draftProject, baseline, previewTimer, activeShot = -1
+  const projectKey = () => 'veil_draft:' + (find('project-pill').dataset.project || 'default')
+  function persist() {
+    if (!draftKey || !history.dirty) return
+    try {
+      localStorage.setItem(draftKey, JSON.stringify({ baseline, template, scene }))
+      localStorage.setItem(draftProject, draftKey)
+    } catch { $('dirty').textContent = 'Unsaved · draft storage unavailable' }
+  }
+  function clearDraft() {
+    clearTimeout(timer)
+    try {
+      localStorage.removeItem(draftKey)
+      if (localStorage.getItem(draftProject) === draftKey) localStorage.removeItem(draftProject)
+    } catch {}
+    $('restored').hidden = true
+  }
+  window.addEventListener('beforeunload', event => {
+    if (!history.dirty) return
+    persist()
+    event.preventDefault()
+    event.returnValue = true
+  })
+  $('discard').addEventListener('click', () => {
+    clearDraft()
+    open(structuredClone(baseline), template)
+  })
   function syncHistory() {
+    clearTimeout(timer)
+    if (history.dirty) timer = setTimeout(persist, 350)
+    else clearDraft()
+    drawShots()
+    density()
+
     $('dirty').textContent = history.dirty ? 'Unsaved changes' : ''
     $('title').textContent = (scene.name || 'Untitled').replaceAll('_', ' ')
     $('undo').disabled = !history.canUndo
@@ -1425,6 +1467,8 @@ export function initComposer({
   }
 
   function travel(step) {
+    stopSequence()
+    activeShot = -1
     const before = new Set(placed().map(item => item.id))
     const state = history[step]()
     if (!state) return
@@ -1644,6 +1688,12 @@ export function initComposer({
   function select(item) {
     const same = !!item && item.id === selected?.id
     selected = item
+    const kind = !item ? 'Room' : item.kind ? 'Light' : isCast(assets.get(item.slug)) ? 'Actor' : 'Prop'
+    $('kind').textContent = kind
+    $('room').hidden = !!item
+    if (!item && !$('transform').hidden) $('exact').click()
+    for (const id of ['duplicate', 'delete', 'adjust']) $(id).hidden = !item
+    if (!same) $('side').scrollTop = 0
     $('items').value = item?.id || ''
     const light = !!item?.kind
     for (const button of $('adjust').querySelectorAll('button')) button.disabled = !item && button !== $('exact')
@@ -1882,9 +1932,14 @@ export function initComposer({
     const pool = cards.filter(c => category === 'all' || category === c.type)
     renderShelves(pool)
     // Until a category is picked, the pills are the list. Typing searches all of them.
-    const choosing = category !== 'all' && !shelf && !query && pool.length > 0
+    const choosing = category !== 'all' && !shelf && !query && pool.length > 1
     const matches = choosing ? [] : pool.filter(c => (category === 'all' || onShelf(c.asset, shelf ?? 'all')) &&
       words.every(word => c.keywords.includes(word)))
+    if (!scene?.shell.outdoor && !onBacklot()) {
+      const rank = c => /chair|desk|table|sofa|couch|lamp|book/i.test(c.asset.slug) ? 0
+        : /car|street|taxi|cab_|vehicle/i.test(c.asset.slug) ? 2 : 1
+      matches.sort((a, b) => rank(a) - rank(b))
+    }
     $('palette').replaceChildren(...matches.map(c => c.button))
     $('palette').scrollTop = 0
     $('count').textContent = choosing ? pool.length + ' ' + category : matches.length + ' / ' + pool.length
@@ -2112,6 +2167,7 @@ export function initComposer({
     const on = onBacklot() || browsing, set = stageSet(), { shell, camera } = scene
     setPanel.hidden = !on
     for (const node of roomControls) node.hidden = on
+    $('dimensions').hidden = $('finishes').hidden = on
     $('frame').textContent = onBacklot() ? 'Frame set' : 'Frame room'
     if (!on) return
     setPicker.hidden = !sets.length
@@ -2382,7 +2438,35 @@ export function initComposer({
   camActions.append(camReturn)
   camPanel.append(el('h3', 'Battlemap camera'), camField, camChecks, camReadout,
     el('small', 'Render Cycles Still uses this view. The grid is only a guide and stays out of the picture.', 'battlecam-note'), camActions)
-  $('side').querySelector('section').prepend(camPanel)
+  $('context').before(camPanel)
+  for (const axis of ['x', 'y']) {
+    const label = el('label', 'Center ' + axis.toUpperCase() + ' · m ')
+    const input = el('input')
+    input.type = 'number'
+    input.step = '0.5'
+    input.id = 'composer-center-' + axis
+    input.addEventListener('change', () => {
+      scene.camera['center_' + axis] = THREE.MathUtils.clamp(Number(input.value), -500, 500)
+      changeBattlecam()
+    })
+    label.append(input)
+    camPanel.append(label)
+  }
+  $('framing').addEventListener('change', () => {
+    if ($('framing').value === 'crop') setBattlecam(true)
+    density()
+  })
+  $('snap').addEventListener('change', density)
+  function density() {
+    const crop = $('framing').value === 'crop'
+    const snap = $('snap').checked
+    let w = crop ? scene.camera.ortho_scale : scene.shell.width_m
+    let d = crop ? w / 1.5 : scene.shell.depth_m
+    if (snap) [w, d] = [w, d].map(n => Math.ceil(n / 1.5) * 1.5)
+    let ppm = 2 * Math.min(Math.floor(1024 / Math.max(w, d)), Math.max(64, Math.ceil(512 / Math.min(w, d))))
+    if (crop && !snap) ppm = 3 * Math.floor(w * ppm / 3) / w
+    $('density').textContent = [w, d].map(n => +(n / 1.5).toFixed(2)).join(' × ') + ' cells · ' + +(ppm * 1.5).toFixed(2) + ' px/cell'
+  }
 
   const overheadOn = () => scene.camera.mode === 'topdown'
   function syncBattlecam() {
@@ -2390,6 +2474,8 @@ export function initComposer({
     const on = overheadOn()
     camButton.setAttribute('aria-pressed', on)
     camPanel.hidden = !on
+    if (!on) $('framing').value = 'room'
+    for (const axis of ['x', 'y']) $('center-' + axis).value = camera['center_' + axis] ?? 0
     // These act on the perspective shot, which is not in use while overhead.
     for (const id of ['shot', 'use-camera']) $(id).disabled = on || !view
     for (const id of ['lens', 'motion']) $(id).disabled = on
@@ -2610,7 +2696,13 @@ export function initComposer({
   }
   $('name').onblur = () => { $('name').value = scene.name }
 
-  function open(doc, key = '') {
+  function open(doc, key = '', restored = null) {
+    stopSequence()
+    activeShot = -1
+    clearTimeout(timer)
+    draftProject = projectKey()
+    draftKey = draftProject + ':' + (key || 'scene:' + doc.name)
+    $('restored').hidden = !restored
     const lighting = doc.lighting
     lighting.cast_mode ??= lighting.hide_actors ? 'hidden' : 'full'
     lighting.hide_actors = lighting.cast_mode === 'hidden'
@@ -2631,8 +2723,11 @@ export function initComposer({
     $('reset').disabled = !template
     syncSettings()
     view?.reset(doc)
-    listItems(doc.items[0])
-    history.reset(scene)
+    listItems(key ? null : doc.items[0])
+    filter()
+    baseline = structuredClone(restored || scene)
+    history.reset(baseline)
+    if (restored) history.record(scene)
     syncHistory()
   }
   function fillTemplates() {
@@ -2661,15 +2756,142 @@ export function initComposer({
   })
   $('template').onchange = $('reset').onclick = async () => {
     const key = $('template').value
-    if (await replace()) open(starter(key, manifest), key)
+    if (await replace()) { clearDraft(); open(starter(key, manifest), key) }
     else $('template').value = template
   }
   fillTemplates()
   function openStarter() {
     const templates = templatesFor(manifest)
     const { id } = templates.find(t => t.id === 'office') ?? templates[0]
+    try {
+      const pointer = localStorage.getItem(projectKey())
+      if (pointer?.startsWith(projectKey() + ':')) {
+        const draft = JSON.parse(localStorage.getItem(pointer))
+        if (draft?.scene && draft.baseline) {
+          open(draft.scene, draft.template, draft.baseline)
+          draftKey = pointer
+          return
+        }
+      }
+    } catch {}
     open(starter(id, manifest), id)
   }
+  const rail = [...$('rail').children]
+  for (const button of rail) button.addEventListener('click', () => {
+    const key = button.dataset.drawer
+    const close = key === 'room' || button.getAttribute('aria-pressed') === 'true'
+    $('drawer').hidden = close
+    for (const other of rail) other.setAttribute('aria-pressed', !close && button === other)
+    if (key === 'room') {
+      openSidebar(true)
+      select(null)
+    } else if (!close) {
+      $('drawer').classList.toggle('lights-only', key === 'lights')
+      if (key !== 'lights') {
+        $('query').value = ''
+        $('filters').querySelector('[data-filter="' + key + '"]').click()
+      }
+    }
+    view?.resize()
+  })
+  $('compare').addEventListener('click', () => find('tab-stage').click())
+  find('render-menu').addEventListener('click', () => {
+    openSidebar(true)
+    $('delivery').open = true
+    $('delivery').scrollIntoView({ block: 'nearest' })
+    $('draft').focus({ preventScroll: true })
+  })
+  $('draft').disabled = !view
+  $('draft').addEventListener('click', () => {
+    view.render()
+    const link = el('a')
+    link.download = (scene.name || 'scene') + '-viewport-draft.png'
+    link.href = $('canvas').toDataURL('image/png')
+    link.click()
+    message('Viewport draft PNG · $0')
+  })
+
+  function stopSequence() {
+    clearInterval(previewTimer)
+    previewTimer = null
+    $('play').textContent = '▶ Preview Sequence'
+  }
+  function recall(index) {
+    const shot = scene.shots?.[index]
+    if (!shot) return stopSequence()
+    activeShot = index
+    const next = structuredClone(scene)
+    next.camera = structuredClone(shot.camera)
+    next.lighting.mood = shot.mood
+    next.lighting.cast_mode = shot.cast_mode === 'clean' ? 'hidden' : shot.cast_mode
+    next.lighting.hide_actors = shot.cast_mode === 'clean'
+    scene = next
+    syncSettings()
+    view?.sync(scene)
+    view?.frame(true)
+    listItems(placed().find(item => item.id === selected?.id))
+    mark(previewTimer ? 'sequence' : null)
+  }
+  function drawShots() {
+    const shots = scene.shots || []
+    $('play').disabled = !shots.length
+    $('add-shot').disabled = shots.length >= 64
+    $('shots').replaceChildren(...shots.map(({ name }, index) => {
+      const group = el('div', null, 'shot-chip')
+      const jump = el('button', name)
+      jump.setAttribute('aria-pressed', activeShot === index)
+      jump.addEventListener('click', () => { stopSequence(); recall(index) })
+      const edit = el('button', '⋯')
+      edit.title = 'Edit ' + name
+      edit.setAttribute('aria-label', edit.title)
+      edit.addEventListener('click', () => {
+        stopSequence()
+        const dialog = $('edit-shot')
+        dialog.returnValue = ''
+        $('shot-name').value = name
+        $('shot-index').max = shots.length
+        $('shot-index').value = index + 1
+        dialog.addEventListener('close', () => {
+          if (scene.shots !== shots || !['delete', 'save'].includes(dialog.returnValue)) return
+          const current = shots[activeShot]
+          const [shot] = shots.splice(index, 1)
+          if (dialog.returnValue === 'save') {
+            shot.name = $('shot-name').value.trim() || name
+            shots.splice($('shot-index').valueAsNumber - 1, 0, shot)
+          }
+          activeShot = shots.indexOf(current)
+          mark()
+        }, { once: true })
+        dialog.showModal()
+      })
+      group.append(jump, edit)
+      return group
+    }))
+  }
+  $('add-shot').addEventListener('click', () => {
+    stopSequence()
+    if (!overheadOn()) view?.capture()
+    const shots = (scene.shots ??= [])
+    activeShot = shots.length
+    const { mood, cast_mode } = scene.lighting
+    let serial = activeShot + 1
+    while (shots.some(shot => shot.name === 'Shot ' + serial)) serial++
+    shots.push({ name: 'Shot ' + serial, camera: structuredClone(scene.camera),
+      mood, cast_mode: cast_mode === 'hidden' ? 'clean' : cast_mode })
+    mark()
+    $('shots').scrollLeft = $('shots').scrollWidth
+  })
+  $('play').addEventListener('click', () => {
+    if (previewTimer) return stopSequence()
+    let i = 0
+    $('play').textContent = '■ Stop'
+    previewTimer = setInterval(() => {
+      if (panel.hidden || i >= scene.shots.length) stopSequence()
+      else recall(i++)
+    }, 1800)
+    recall(i++)
+  })
+
   openStarter()
 
   function status(text, error = false) {
@@ -2696,6 +2918,7 @@ export function initComposer({
     try {
       const saved = await post('composer/save', { scene })
       await refreshScenes(saved.name)
+      baseline = JSON.parse(snapshot)
       history.markSaved(snapshot)
       syncHistory()
       message('Saved ' + saved.name)
@@ -2707,6 +2930,7 @@ export function initComposer({
     if (!await replace()) return
     try {
       const data = await api('composer/load?name=' + encodeURIComponent($('scenes').value))
+      clearDraft()
       open(data.scene)
       message('Loaded ' + data.scene.name)
     } catch (err) { message(err.message) }
@@ -2749,8 +2973,10 @@ export function initComposer({
   let working = false, activeJob = null, cancelling = false
   function syncActions() {
     capabilityRow($('cap'), capabilities, [
-      { label: 'Render', tools: needs.render, local: true },
-      { label: 'Previs', tools: needs.export, local: true },
+      { label: 'Foundry Battlemap', tools: needs.battlemap, local: true },
+      { label: 'Film Effects', tools: ['cam-finish'], local: true },
+      { label: 'Cycles Still', tools: needs.render, local: true },
+      { label: 'Previs MP4', tools: needs.export, local: true },
     ])
     for (const button of buttons) {
       const missing = capabilities.missing(needs[button.dataset.job])
@@ -2777,7 +3003,10 @@ export function initComposer({
       working = true
       syncActions()
       try {
-        let { job } = await post('composer/' + action, { scene })
+        const payload = action === 'battlemap' ? { ...scene, map_export: {
+          frame: $('framing').value, snap: $('snap').checked,
+        } } : scene
+        let { job } = await post('composer/' + action, { scene: payload })
         activeJob = job.id
         $('cancel').textContent = ['blend', 'export'].includes(action) ? 'Cancel export' : 'Cancel render'
         syncActions()

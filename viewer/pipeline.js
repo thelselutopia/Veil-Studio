@@ -67,7 +67,7 @@ export function initPipeline({
     const engine = $(id).value
     return { tools: engineTools[engine] || [], local: ['acestep', 'zonos3', 'bank'].includes(engine) }
   }
-  const nobody = { ready: false, detail: 'No provider for this job is turned on. Add or turn one on in Settings.' }
+  const nobody = { ready: false, detail: 'Auto is local only. Choose a provider to accept possible charges.' }
   const providerCheck = card => {
     const provider = cardProvider(card) ?? nobody
     return { provider, tools: [], local: provider.pricing_tier === 'free_local' }
@@ -152,7 +152,7 @@ export function initPipeline({
   const cardNode = card => $(CARDS[card].element ?? 'card-' + card)
   const cardProvider = card => providers.get($(card + '-provider').value)
   // An older server only has the original routes.
-  const isLegacy = card => !providers.known || CARDS[card].legacy.includes(cardProvider(card)?.id)
+  const isLegacy = card => CARDS[card].legacy.includes(cardProvider(card)?.id)
   const modeOf = card => [CARDS[card].mode].flat()[0]
 
   function providerChoices(card) {
@@ -162,7 +162,7 @@ export function initPipeline({
   }
 
   function fillProviders() {
-    for (const [card, { job, mode, localFirst }] of Object.entries(CARDS)) {
+    for (const [card, { job, mode }] of Object.entries(CARDS)) {
       const select = $(card + '-provider')
       const choices = providerChoices(card)
       select.replaceChildren(...choices.map(provider => {
@@ -170,10 +170,9 @@ export function initPipeline({
         return new Option(provider.title + free + (provider.ready === false ? ' · needs setup' : ''), provider.id)
       }))
       if (!choices.length) select.add(new Option('No provider turned on', ''))
-      const auto = !providers.defaults[job] || providers.defaults[job] === 'auto'
       const wanted = choices.find(provider => provider.id === chosen[card])
-        ?? (localFirst && auto ? choices.find(provider => provider.ready !== false) : providers.preferred(job, mode))
-        ?? choices[0]
+        ?? providers.preferred(job, mode)
+      if (!wanted && choices.length) select.prepend(new Option('Choose provider · charges may apply', ''))
       select.value = wanted?.id ?? ''
       syncCard(card)
     }
@@ -299,6 +298,7 @@ export function initPipeline({
 
   /** Run a card on any provider through the shared job route. */
   function executeJob(card, inputs, extra = {}, mode = modeOf(card)) {
+    if (!cardProvider(card)) throw new Error(nobody.detail)
     return post('jobs/execute', {
       job_type: CARDS[card].job, mode, provider: $(card + '-provider').value, inputs,
       options: { ...readOptions(card), ...extra },
@@ -500,15 +500,45 @@ export function initPipeline({
   const desk = $('pipeline-desk')
   const toolTabs = [...$('pipeline-tools').children]
   const toolPanels = [...desk.querySelectorAll('[data-tool-panel]')]
+  const groups = [...$('creative-tabs').children]
+  const queue = $('tool-tab-queue')
+  let lastTool = 'create'
+  for (const group of groups) {
+    group.addEventListener('click', () => showTool(group.dataset.group.split(' ')[0]))
+    group.addEventListener('keydown', event => {
+      const i = groups.indexOf(group)
+      const key = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: groups.length - 1 }[event.key]
+      if (key == null) return
+      event.preventDefault()
+      const target = groups[(key + groups.length) % groups.length]
+      target.focus()
+      target.click()
+    })
+  }
+  queue.onclick = () => {
+    openSidebar(true)
+    showTool(queue.getAttribute('aria-expanded') === 'true' ? lastTool : 'queue')
+  }
   function showTool(tool) {
+    if (tool !== 'queue') lastTool = tool
+    queue.setAttribute('aria-expanded', tool === 'queue')
+    const active = groups.find(group => group.dataset.group.split(' ').includes(lastTool))
+    for (const group of groups) {
+      group.setAttribute('aria-selected', group === active && tool !== 'queue')
+      group.tabIndex = group === active ? 0 : -1
+    }
+    $('pipeline-tools').hidden = tool === 'queue' || !active.dataset.group.includes(' ')
+    for (const button of toolTabs) button.hidden = !active.dataset.group.split(' ').includes(button.dataset.tool)
+
     for (const tab of toolTabs) {
       const on = tab.dataset.tool === tool
-      tab.setAttribute('aria-selected', on)
+      tab.setAttribute('aria-pressed', on)
       tab.tabIndex = on ? 0 : -1
     }
     for (const panel of toolPanels) panel.hidden = panel.dataset.toolPanel !== tool
     $('pipeline-tool-scroll').scrollTop = 0
   }
+  showTool('create')
   function showCard(cardId) {
     const card = $(cardId)
     const panel = card.closest('[data-tool-panel]')
@@ -527,14 +557,16 @@ export function initPipeline({
     button.setAttribute('aria-expanded', open)
     button.textContent = open ? 'Hide Tools ⇥' : '⇤ Show Tools'
   }
-  toolTabs.forEach((tab, i) => {
+  toolTabs.forEach(tab => {
     tab.onclick = () => showTool(tab.dataset.tool)
     tab.onkeydown = event => {
-      const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: toolTabs.length - 1 }[event.key]
+      const visible = toolTabs.filter(t => !t.hidden)
+      const i = visible.indexOf(tab)
+      const next = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: visible.length - 1 }[event.key]
       if (next == null) return
       event.preventDefault()
       event.stopPropagation()
-      const other = toolTabs[(next + toolTabs.length) % toolTabs.length]
+      const other = visible[(next + visible.length) % visible.length]
       other.focus()
       other.click()
     }
@@ -667,6 +699,47 @@ export function initPipeline({
     }
   }
 
+  // Sample playback only. No decoding, fetching or indexing the audio library.
+  let audioContext
+  function audioScope(audio, box) {
+    if (!window.AudioContext) return
+    const trace = el('canvas')
+    trace.width = 360
+    trace.height = 32
+    trace.setAttribute('aria-hidden', 'true')
+    const pen = trace.getContext('2d')
+    let analyser, frame
+    const samples = new Uint8Array(256)
+    function draw() {
+      if (!audio.isConnected) return
+      analyser.getByteTimeDomainData(samples)
+      pen.clearRect(0, 0, trace.width, trace.height)
+      pen.beginPath()
+      for (const [i, value] of samples.entries()) pen.lineTo(i * trace.width / samples.length, value / 8)
+      pen.strokeStyle = getComputedStyle(trace).color
+      pen.lineWidth = 2
+      pen.stroke()
+      if (!audio.paused) frame = requestAnimationFrame(draw)
+    }
+    audio.addEventListener('play', () => {
+      audioContext ??= new AudioContext()
+      audioContext.resume()
+      if (!analyser) {
+        analyser = audioContext.createAnalyser()
+        analyser.fftSize = samples.length
+        audioContext.createMediaElementSource(audio).connect(analyser)
+        analyser.connect(audioContext.destination)
+        box.insertBefore(trace, audio)
+      }
+      cancelAnimationFrame(frame)
+      draw()
+    })
+    audio.addEventListener('pause', () => {
+      cancelAnimationFrame(frame)
+      pen.clearRect(0, 0, trace.width, trace.height)
+    })
+  }
+
   function renderDailies() {
     const grid = $('dailies-grid')
     const empty = $('dailies-empty')
@@ -715,6 +788,7 @@ export function initPipeline({
         aud.preload = 'none'
         aud.src = `../api/media?id=${encodeURIComponent(item.id)}`
         box.append(aud)
+        audioScope(aud, box)
         if (item.group !== 'stage' && item.group !== 'smoke_test') {
           const delBtn = el('button', '×', 'daily-delete')
           delBtn.type = 'button'
@@ -857,11 +931,20 @@ export function initPipeline({
         }
       }
 
+      const missingFinish = capabilities.missing(['cam-finish'])
+      if (missingFinish.length && (bucket === 'videos' || capabilities.missing(['photo-ruler']).length)) {
+        for (const action of actions.children) if (action.textContent.includes('Finish')) action.hidden = true
+      }
       card.append(mediaBtn, meta, actions)
       return card
     }))
   }
 
+  $('dailies-grid').addEventListener('click', event => {
+    const card = event.target.closest('.daily-card')
+    if (!card) return
+    for (const other of $('dailies-grid').children) other.classList.toggle('selected-take', other === card)
+  })
   const dailiesFilterBar = $('dailies-filters')
   if (dailiesFilterBar) {
     for (const btn of dailiesFilterBar.children) {
@@ -1098,10 +1181,12 @@ export function initPipeline({
     $('ruler-output').hidden = true
     $('ruler-output').textContent = ''
     const still = filesState.images.some(i => i.id === $('cam-source').value)
-    $('btn-photo-ruler').disabled = !still
+    $('finish-hint').textContent = capabilities.missing(['cam-finish', 'photo-ruler']).join(' · ')
+    $('btn-photo-ruler').disabled = !still || capabilities.missing(['photo-ruler']).length > 0
     $('btn-photo-ruler').title = still ? 'Audit the selected still' : 'Photo Ruler requires a still image'
-    $('btn-cam-finish').disabled = !$('cam-source').value
+    $('btn-cam-finish').disabled = capabilities.missing(['cam-finish']).length > 0 || !$('cam-source').value
   }
+  capabilities.onChange(syncSource)
   $('cam-upload').onclick = () => $('upload-cam-finish').click()
   $('cam-source').onchange = $('cam-ruler-profile').onchange = syncSource
   function switchProject(project) {
@@ -1201,14 +1286,16 @@ export function initPipeline({
     $('roi-readout').textContent = text
   }
 
+  window.addEventListener('studio-theme', drawRoi)
   function drawRoi() {
+    const colors = getComputedStyle(document.documentElement)
     ctx.clearRect(0, 0, canvas.width, canvas.height)
     if (roiImage && roiImage.complete && roiImage.naturalWidth) {
       ctx.drawImage(roiImage, 0, 0, canvas.width, canvas.height)
     } else {
-      ctx.fillStyle = '#0c0f13'
+      ctx.fillStyle = colors.getPropertyValue('--field').trim()
       ctx.fillRect(0, 0, canvas.width, canvas.height)
-      ctx.fillStyle = '#7e8894'
+      ctx.fillStyle = colors.getPropertyValue('--mute').trim()
       ctx.font = '13px Manrope, sans-serif'
       ctx.textAlign = 'center'
       ctx.fillText('Select a clean 3D plate video to load Frame 1', canvas.width / 2, canvas.height / 2)
@@ -1220,8 +1307,8 @@ export function initPipeline({
     const rw = roiBox.w * sx
     const rh = roiBox.h * sy
     ctx.save()
-    ctx.fillStyle = 'rgba(239, 188, 111, 0.18)'
-    ctx.strokeStyle = '#efbc6f'
+    ctx.fillStyle = colors.getPropertyValue('--gold').trim() + '2e'
+    ctx.strokeStyle = colors.getPropertyValue('--gold').trim()
     ctx.lineWidth = 2.2
     ctx.fillRect(rx, ry, rw, rh)
     ctx.strokeRect(rx, ry, rw, rh)
@@ -1824,7 +1911,7 @@ export function initPipeline({
       const badge = $('job-badge')
       for (const node of [badge, $('queue-badge')]) {
         node.textContent = String(activeCount)
-        node.hidden = activeCount === 0
+        node.hidden = node === badge && activeCount === 0
       }
 
       const list = $('jobs-list')
@@ -2292,6 +2379,7 @@ export function initPipeline({
 
   if ($('btn-engine-room') && $('engine-room')) {
     $('btn-engine-room').onclick = () => {
+      document.getElementById('settings-dialog').close()
       $('engine-room').showModal()
       loadEngineRoom(false)
     }

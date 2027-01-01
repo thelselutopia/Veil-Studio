@@ -324,7 +324,7 @@ def validate_scene(spec, manifest):
 
     if isinstance(spec, dict):
         spec.setdefault("lights", [])
-    optional = ("battlemap",) if isinstance(spec, dict) and "battlemap" in spec else ()
+    optional = [k for k in ("battlemap", "shots", "map_export") if isinstance(spec, dict) and k in spec]
     fields(spec, ("name", "shell", "lighting", "camera", "items", "lights", *optional), "Scene")
     if spec.get("battlemap") is not None:
         bm = spec["battlemap"]
@@ -424,16 +424,40 @@ def validate_scene(spec, manifest):
     if type(light["previs_flat_light"]) is not bool:
         raise ValueError("previs_flat_light must be a boolean")
     light["hide_actors"] = light["cast_mode"] == "hidden"
-    camera = normalize_camera(spec["camera"], shell)
-    extra = ("mode", "ortho_scale", "grid_squares", "hide_ceiling", "grid_overlay", "topdown_height")
-    fields(camera, ("pos", "target", "lens_mm", "motion", *(k for k in extra if k in camera)), "Camera")
-    for key in ("pos", "target"):
-        vector(camera[key], f"camera.{key}")
-    if math.dist(camera["pos"], camera["target"]) < 0.2:
-        raise ValueError("Camera and target must be at least 20 cm apart")
-    if camera["motion"] not in ("static", "dolly_in", "pan_right"):
-        raise ValueError("Unknown camera motion")
-    number(camera["lens_mm"], 12, 200, "lens_mm")
+
+    def validate_camera(camera):
+        camera = normalize_camera(camera, shell)
+        extra = ("mode", "ortho_scale", "grid_squares", "hide_ceiling", "grid_overlay", "topdown_height", "center_x", "center_y")
+        fields(camera, ("pos", "target", "lens_mm", "motion", *(k for k in extra if k in camera)), "Camera")
+        for key in ("pos", "target"):
+            vector(camera[key], f"camera.{key}")
+        if math.dist(camera["pos"], camera["target"]) < 0.2:
+            raise ValueError("Camera and target must be at least 20 cm apart")
+        if camera["motion"] not in ("static", "dolly_in", "pan_right"):
+            raise ValueError("Unknown camera motion")
+        number(camera["lens_mm"], 12, 200, "lens_mm")
+        for key in ("center_x", "center_y"):
+            number(camera.get(key, 0), -500, 500, key)
+
+    validate_camera(spec["camera"])
+    shots = spec.get("shots", [])
+    if not isinstance(shots, list) or len(shots) > 64:
+        raise ValueError("Expected up to 64 shots")
+    for shot in shots:
+        fields(shot, ("name", "camera", "mood", "cast_mode"), "Shot")
+        name = shot["name"]
+        if not isinstance(name, str) or not name.strip() or len(name) > 64 or not name.isprintable():
+            raise ValueError("Invalid shot name")
+        if check_slug(shot["mood"], "mood") not in MOODS or shot["cast_mode"] not in ("full", "pegdoll", "clean"):
+            raise ValueError("Invalid shot lighting")
+        validate_camera(shot["camera"])
+    if "map_export" in spec:
+        options = spec["map_export"]
+        fields(options, ("frame", "snap"), "Map export")
+        if options["frame"] not in ("room", "crop") or type(options["snap"]) is not bool:
+            raise ValueError("Invalid map framing")
+        if options["frame"] == "crop" and spec["camera"].get("mode") != "topdown":
+            raise ValueError("Select Battlemap Cam to match its crop")
     items = spec["items"]
     if not isinstance(items, list) or len(items) > 256:
         raise ValueError("items must be a list of up to 256 props")
@@ -1141,8 +1165,8 @@ def shot_camera(scene, shot, ceiling=None):
             ceiling.hide_render = shot["hide_ceiling"]
         cam.data.type = "ORTHO"
         cam.data.ortho_scale = shot["ortho_scale"]
-        # build_shell centers every room at the world origin.
-        cam.location = (0.0, 0.0, shot["topdown_height"])
+        # Center offsets are in scene metres, with north along +Y.
+        cam.location = (shot.get("center_x", 0), shot.get("center_y", 0), shot["topdown_height"])
         cam.rotation_euler = (0.0, 0.0, 0.0)
         scene.frame_set(1)
         return
@@ -1165,25 +1189,42 @@ def shot_camera(scene, shot, ceiling=None):
     scene.frame_set(1)
 
 
+def map_frame(spec):
+    options = spec.get("map_export", {})
+    shell, camera = spec["shell"], spec["camera"]
+    w, d = shell["width_m"], shell["depth_m"]
+    x = y = 0
+    if options.get("frame") == "crop":
+        w = camera["ortho_scale"]
+        d = w / 1.5
+        x, y = camera.get("center_x", 0), camera.get("center_y", 0)
+    if options.get("snap"):
+        w, d = (math.ceil(n / 1.5) * 1.5 for n in (w, d))
+    ppm = 2 * min(math.floor(1024 / max(w, d)), max(64, math.ceil(512 / min(w, d))))
+    width, height = math.ceil(w * ppm), math.ceil(d * ppm)
+    if options.get("frame") == "crop" and not options["snap"]:
+        width = 3 * math.floor(w * ppm / 3)
+        height = width * 2 // 3
+        ppm = width / w
+    return x, y, w, d, ppm, width, height
+
+
 def render_map(scene, spec, ceiling, rig, path):
     shell = spec["shell"]
-    w, d, h = shell["width_m"], shell["depth_m"], shell["height_m"]
+    h = shell["height_m"]
     if ceiling:
         ceiling.hide_render = True
     cam = new_camera(scene, "Foundry · north up")
     cam.data.type = "ORTHO"
-    cam.location = (0, 0, 1000)
-    # An even pixel density gives each 1.5 m Foundry cell an integer pixel size.
-    # Round dimensions outwards to include the full floor of fractional rooms.
-    ppm = 2 * min(math.floor(1024 / max(w, d)), max(64, math.ceil(512 / min(w, d))))
-    width, height = math.ceil(w * ppm), math.ceil(d * ppm)
+    x, y, w, d, ppm, width, height = map_frame(spec)
+    cam.location = (x, y, 1000)
     scene.render.resolution_x, scene.render.resolution_y = width, height
     cam.data.ortho_scale = max(width, height) / ppm
     swap.add_light(rig, swap.area("map_softbox", (0, 0, h*1.5), (0, 0, 0),
                                     10*w*d, (1, 0.96, 0.88), (w, d), glossy=False))
     png = swap.render_still(path)
     data = dict(width_m=w, depth_m=d, grid_size_m=1.5, pixels_per_meter=ppm,
-                resolution_px=[width, height], items=spec["items"], shell=shell)
+                resolution_px=[width, height], center_m=[x, y], items=spec["items"], shell=shell)
     sidecar = png.with_name(png.stem + "_foundry.json")
     sidecar.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
     print(f"[composer] {sidecar}")

@@ -20,9 +20,6 @@ __all__ = ["ProviderRegistry", "WEBHOOK_TEMPLATES", "JOB_TYPES", "BaseProvider",
 
 BUILTINS = (LocalFreeProvider, GoogleGeminiProvider, OpenAIProvider, ColabCliProvider, RunPodProvider, ComfyUIProvider,
             ElevenLabsProvider)
-# Local tools win where they do the same work for free. Elsewhere they are the last resort.
-FREE_FIRST_JOBS = ("audio", "titles")
-FREE_FIRST_MODES = ("dialogue", "rescue", "previs_export", "stage_render")
 
 
 class ProviderRegistry:
@@ -105,8 +102,8 @@ class ProviderRegistry:
         able = [p for p in providers.values() if p.supports(job_type, mode)]
         if not able:
             raise ValueError(f"No provider supports {job_type}" + (f" / {mode}" if mode else ""))
-        free_first = job_type in FREE_FIRST_JOBS or mode in FREE_FIRST_MODES
-        able.sort(key=lambda p: (p.info.id == "local_free") != free_first)
+        # Auto is an allowlist. Third-party adapters cannot opt themselves in.
+        able = [p for p in able if p.info.id == "local_free"]
         hints = []
         for provider in able:
             if not self._enabled(provider):
@@ -115,7 +112,7 @@ class ProviderRegistry:
             if ready["ready"]:
                 return provider
             hints.append(f"{provider.info.title}: {ready['detail']}")
-        raise LookupError(f"No provider is ready for {job_type}. " + (". ".join(hints) or "Enable one in Settings") + ".")
+        raise LookupError(f"No provider is ready for {job_type}. " + (". ".join(hints) or "Auto is local only. Select a provider explicitly to accept possible charges") + ".")
 
     def test_provider(self, provider_id: str, draft: dict | None = None) -> dict:
         """Read-only check that never starts a generation. Unsaved custom providers can be tested by draft."""

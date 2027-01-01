@@ -318,16 +318,20 @@ def test_gemini_option_schema_uses_live_settings(registry, settings):
     assert "prompt" not in schema
 
 
-def test_auto_prefers_first_ready_cloud_provider_for_video(registry, settings):
-    assert registry.resolve("video", mode="animate").info.id == "google_gemini"
-    assert registry.resolve("video", "auto", "animate").info.id == "google_gemini"
+def test_auto_refuses_cloud_even_when_ready(registry, settings):
+    with pytest.raises(LookupError, match="No provider is ready"):
+        registry.resolve("video", mode="animate")
+    with pytest.raises(LookupError, match="No provider is ready"):
+        registry.resolve("video", "auto", "animate")
     del settings.keys["GEMINI_API_KEY"]
-    assert registry.resolve("video", mode="animate").info.id == "runpod"
+    with pytest.raises(LookupError, match="No provider is ready"):
+        registry.resolve("video", mode="animate")
 
 
 def test_auto_skips_disabled(registry, settings):
     settings.data["providers"]["google_gemini"]["enabled"] = False
-    assert registry.resolve("video", mode="animate").info.id == "runpod"
+    with pytest.raises(LookupError, match="No provider is ready"):
+        registry.resolve("video", mode="animate")
     row = next(r for r in registry.list_providers() if r["id"] == "google_gemini")
     assert row["enabled"] is False and row["ready"] is False
     with pytest.raises(LookupError, match="disabled"):
@@ -341,12 +345,14 @@ def test_auto_prefers_local_for_audio_and_titles(registry, settings, tmp_path, m
     assert registry.resolve("audio", mode="sfx").info.id == "local_free"
     assert registry.resolve("titles").info.id == "local_free"
     settings.data["tools"]["earshot"] = ""
-    assert registry.resolve("audio", mode="sfx").info.id == "elevenlabs"
+    with pytest.raises(LookupError, match="No provider is ready"):
+        registry.resolve("audio", mode="sfx")
 
 
 def test_default_that_lacks_the_mode_falls_back(registry, settings, tmp_path):
     install_tools(settings, tmp_path, "colab", "colab_foley")
-    assert registry.resolve("audio", mode="video_foley").info.id == "colab_cli"
+    with pytest.raises(LookupError, match="No provider is ready"):
+        registry.resolve("audio", mode="video_foley")
 
 
 def test_default_provider_is_returned_even_when_not_ready(registry, settings):
@@ -356,7 +362,7 @@ def test_default_provider_is_returned_even_when_not_ready(registry, settings):
 
 def test_resolve_errors(registry, settings):
     settings.keys.clear()
-    with pytest.raises(LookupError, match="No provider is ready for video.*Gemini API key"):
+    with pytest.raises(LookupError, match="No provider is ready for video.*local only"):
         registry.resolve("video", mode="animate")
     with pytest.raises(LookupError, match="Unknown provider"):
         registry.resolve("video", "nope")
@@ -372,7 +378,8 @@ def test_rescue_modes_pick_the_right_tool(registry, settings, tmp_path):
     install_tools(settings, tmp_path, "colab", "sign_rescue")
     assert registry.resolve("video", mode="rescue").info.id == "local_free"
     assert registry.resolve("video", mode="rescue_patch").info.id == "local_free"
-    assert registry.resolve("video", mode="rescue_alpha").info.id == "colab_cli"
+    with pytest.raises(LookupError, match="No provider is ready"):
+        registry.resolve("video", mode="rescue_alpha")
 
 
 def test_test_provider_redacts_and_never_raises(registry, net):

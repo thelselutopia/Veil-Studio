@@ -9,6 +9,8 @@ import time
 
 import pytest
 
+from tests.e2e.test_browser_e2e import select_pipeline_tool
+
 from scripts import bloodshot_card as cards
 from tests.conftest import ROOT
 
@@ -267,15 +269,16 @@ def test_titles_tab_without_bloodshot(studio):
         failed = []
         page.on("response", lambda r: failed.append(r.url) if r.status >= 400 else None)
         page.locator("#tab-pipeline").click()
-        page.locator("#tool-tab-titles").click()
+        select_pipeline_tool(page, 'titles')
         expect(page.locator("#card-titles")).to_be_visible()
         expect(page.locator("#cap-bloodshot .cap-pill")).to_have_text("Setup Required")
         expect(page.locator("#cap-bloodshot .cap-hint")).to_contain_text("Bloodshot")
         expect(page.locator("#btn-bloodshot")).to_be_disabled()
         # Every tab label must fit on the one row.
-        assert page.evaluate("""() => [...document.querySelectorAll('#pipeline-tools [role=tab]')]
+        assert page.evaluate("""() => [...document.querySelectorAll('#creative-tabs [role=tab]')]
             .every(t => t.scrollWidth <= t.clientWidth) &&
-            document.querySelector('#pipeline-tools').scrollWidth <= document.querySelector('#pipeline-tools').clientWidth""")
+            document.querySelector('#creative-tabs').scrollWidth <= document.querySelector('#creative-tabs').clientWidth""")
+        page.locator("#btn-settings").click()
         page.locator("#btn-engine-room").click()
         expect(page.locator("#engine-status-grid")).to_contain_text("Bloodshot Titles")
         assert not failed
@@ -300,7 +303,7 @@ def test_titles_tab_submits_each_template(launch, install):
         page.route("**/api/jobs", lambda route: route.fulfill(json={"jobs": [job] if sent else []}))
         page.route("**/api/jobs/" + job["id"], lambda route: route.fulfill(json=job))
         page.locator("#tab-pipeline").click()
-        page.locator("#tool-tab-titles").click()
+        select_pipeline_tool(page, 'titles')
         expect(page.locator("#cap-bloodshot .cap-pill")).to_have_text("Ready ($0)")
         button = page.locator("#btn-bloodshot")
         expect(button).to_have_text("Render Title Card ($0 Local)")

@@ -2,7 +2,7 @@
 
 Open **Settings** to set tool paths, local service URLs and defaults for image, video, voice and lip-sync, audio, and titles. Changes apply to new requests immediately. Use **AI Providers & Keys** to enable an adapter, enter a key if needed, and run **Test Connection**. This read-only check submits no generation job. A successful probe cannot guarantee model access, quota or output quality.
 
-Choose a specific provider in Pipeline Desk to control where inputs go. **Auto** can select a ready paid provider. Check the destination and billing terms before sending prompts, portraits, audio or footage. Keep cloud providers disabled for local-only work.
+Choose a specific provider in Pipeline Desk to control where inputs go. **Auto** uses only local tools ($0). Paid providers require explicit selection. Check the destination and billing terms before sending prompts, portraits, audio or footage. Keep cloud providers disabled for local-only work.
 
 | Provider | Setup and use |
 |---|---|

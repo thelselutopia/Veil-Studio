@@ -133,6 +133,7 @@ def test_backlot(launch, pack):
         page.locator("#composer-palette .item", has_text=MANNEQUIN).first.click()
         expect(page.locator("#composer-progress")).to_be_hidden()
         page.locator("#composer-pose").select_option("pointing")
+        page.locator("[data-drawer=room]").click()
         shots.last.scroll_into_view_if_needed()
         capture(page, "composer")
         scale = page.locator("#composer-backlot-scale")
@@ -148,6 +149,7 @@ def test_backlot(launch, pack):
         # The save response precedes the scene-list refresh and markSaved().
         expect(page.locator("#composer-save")).to_be_enabled()
         expect(page.locator("#composer-dirty")).to_have_text("")
+        page.locator("[data-drawer=all]").click()
         page.locator("#composer-template").select_option("office")
         page.wait_for_function("() => !view.scene.getObjectByName('Platform')")
         expect(page.locator("#composer-progress")).to_be_hidden()
@@ -155,6 +157,7 @@ def test_backlot(launch, pack):
         page.wait_for_function("() => !!view.scene.getObjectByName('Platform')")
         expect(scale).to_have_value("1.05")
         expect(rotation).to_have_value("1")
+        page.locator("[data-drawer=room]").click()
         expect(page.locator("#composer-backlot-use-set-lights")).not_to_be_checked()
         page.locator("#composer-battlecam-btn").click()
         page.wait_for_function("""() => view.camera.isOrthographicCamera &&

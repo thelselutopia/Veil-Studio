@@ -110,7 +110,7 @@ def test_grab_limbs(studio):
         page.locator('#composer-categories [data-shelf="generic"]').click()
         page.locator("#composer-palette .item", has_text=MANNEQUIN).first.click()
         page.locator("#composer-pose-toggle").click()
-        page.get_by_role("button", name="Grab Limbs (IK)").click()
+        page.get_by_role("button", name="Drag Limbs (IK)").click()
         expect(page.locator(".ik-limb:enabled")).to_have_count(4)
         canvas = page.locator("#composer-canvas")
         canvas.hover()

@@ -228,7 +228,7 @@ export function initSettings({ $, message, manifest, providers, capabilities, on
       if (saved && saved !== 'auto' && !options.some(option => option.value === saved)) {
         options.push({ value: saved, label: providers.title(saved) + ' (off)' })
       }
-      return add('defaults.' + job, choice(job, label, [{ value: 'auto', label: 'Auto (first one that is ready)' }, ...options]))
+      return add('defaults.' + job, choice(job, label, [{ value: 'auto', label: 'Auto ($0 · local only)' }, ...options]))
     }))
     $('settings-workspace').replaceChildren(
       add('workspace.default_cycles_samples', { label: 'Default Cycles samples', type: 'integer', min: 1, max: 512 }),
@@ -361,6 +361,11 @@ export function initSettings({ $, message, manifest, providers, capabilities, on
       ready.textContent = off ? 'Off' : gaps.length ? 'Setup Required' : 'Ready'
       ready.className = 'cap-pill ' + (off ? 'off' : gaps.length ? 'setup' : 'ready')
       ready.title = gaps.join(' ') || info?.detail || ''
+      if (id === 'local_free' && !off) {
+        ready.textContent = 'Check each task'
+        ready.className = 'cap-pill'
+        jobs.textContent = info?.detail || about
+      }
     }
     return { node, head, line, syncReady }
   }

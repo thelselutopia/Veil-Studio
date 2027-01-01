@@ -93,6 +93,7 @@ def test_bridges(launch, tmp_path):
 def empty_stage(page):
     page.locator("#tab-composer").click()
     expect(page.locator("#composer-progress")).to_be_hidden()
+    page.locator("[data-drawer=all]").click()
     page.locator("#composer-template").select_option("empty")
     expect(page.locator("#composer-progress")).to_be_hidden()
 
@@ -152,6 +153,7 @@ def test_battlemap(studio):
         tab(window, "Battlemap").click()
         drop_file(window, "Gallery.png", blueprint(page))
         window.locator(".battlemap-load").click()
+        page.locator("#composer-walls summary").click()
         expect(page.locator("#composer-battlemap-clear")).to_be_visible()
         assert pixels(page, "#composer-canvas") != before
         capture(page, "composer-battlemap")

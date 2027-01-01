@@ -40,7 +40,7 @@ def pixels(page, canvas):
     """A canvas after two quiet frames, for before and after comparisons."""
     page.wait_for_load_state("networkidle")
     page.evaluate("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
-    return page.locator(canvas).screenshot(animations="disabled")
+    return page.locator(canvas).screenshot(animations="disabled", timeout=60000)
 
 
 @pytest.mark.parametrize("external", [False, True], ids=["core", "sample"])
@@ -121,6 +121,7 @@ def test_viewer(launch, pack, tmp_path, external):
                         page.locator('#studio-tint [data-tint="#1f7a80"]').click()
                     if tab == "composer":
                         expect(page.locator("#composer-progress")).to_be_hidden(timeout=45000)
+                        page.locator("[data-drawer=all]").click()
                         page.locator('#composer-filters [data-filter="props"]').click()
                         expect(page.locator("#composer-categories")).to_be_visible()
                     shot(tab)
@@ -150,6 +151,7 @@ def test_viewer(launch, pack, tmp_path, external):
                         expect(dialog).not_to_be_visible()
                         assert (server.workspace / "uploads/daily.png").is_file()
 
+                page.locator("#btn-settings").click()
                 page.locator("#btn-engine-room").click()
                 engine = page.locator("#engine-room")
                 expect(engine).to_be_visible()
@@ -183,6 +185,7 @@ def test_viewer(launch, pack, tmp_path, external):
                         templates.locator("option", has_text="Test Set")
                     ).to_have_count(1)
                 templates.select_option("alley")
+                page.locator("#composer-dimensions summary").click()
                 width = page.locator("#composer-width")
                 alley = next(
                     t
@@ -292,6 +295,7 @@ def test_studio_library_and_tint(studio):
         expect(page.locator("#maps .picture")).to_have_count(6)
         expect(page.locator('#material-files a[href$=".pat"]')).to_have_count(1)
         page.locator("#tab-composer").click()
+        page.locator("#composer-finishes summary").click()
         page.locator("#composer-browse-materials").click()
         expect(page.locator("#materials")).to_be_visible()
 
@@ -310,14 +314,14 @@ def test_pipeline_sidebar(studio):
         assert visible() == ["generate"]
         for tool, card in [("35mm", "relight"), ("animate", "animate"), ("speak", "speak"),
                            ("sound", "sfx"), ("titles", "titles"), ("queue", "jobs"), ("create", "generate")]:
-            page.locator("#tool-tab-" + tool).click()
-            expect(page.locator("#tool-tab-" + tool)).to_have_attribute("aria-selected", "true")
+            select_pipeline_tool(page, tool)
+            expect(page.locator("#tool-tab-" + tool)).to_have_attribute("aria-expanded" if tool == "queue" else "aria-pressed", "true")
             assert visible() == [card]
         for card in cards:
             if card in ("previs", "rescue"):
-                page.locator("#tool-tab-animate").click()
+                select_pipeline_tool(page, 'animate')
             elif card in ("ambience", "score", "dialogue", "mix"):
-                page.locator("#tool-tab-sound").click()
+                select_pipeline_tool(page, 'sound')
             else:
                 continue
             page.locator(f'[data-card="card-{card}"]').click()
@@ -337,8 +341,8 @@ def test_pipeline_sidebar(studio):
         assert visible() == ["animate"]
         assert "daily" in page.locator("#animate-first option:checked").text_content()
 
-        # The queue badge appears whenever something is running.
-        expect(page.locator("#queue-badge")).to_be_hidden()
+        # The queue badge stays visible even when idle.
+        expect(page.locator("#queue-badge")).to_have_text("0")
         page.route("**/api/jobs", lambda route: route.fulfill(json={"jobs": [
             {"id": "x", "title": "Still", "status": "running", "kind": "stage_render", "outputs": []}]}))
         page.route("**/api/jobs/x", lambda route: route.fulfill(json={
@@ -346,12 +350,15 @@ def test_pipeline_sidebar(studio):
         expect(page.locator("#queue-badge")).to_have_text("1")
 
 
-def test_composer_direct_controls(studio):
+def test_composer_direct_controls(studio, tmp_path):
     from playwright.sync_api import expect
 
     with open_viewer(studio) as page:
+        # Keep the software renderer at laptop size for repeated pixel comparisons.
+        page.set_viewport_size({"width": 1280, "height": 800})
         page.locator("#tab-composer").click()
         expect(page.locator("#composer-progress")).to_be_hidden()
+        page.locator("#composer-items").select_option(index=1)
         adjust = page.locator("#composer-adjust")
         numbers = page.locator("#composer-transform")
         expect(numbers).to_be_hidden()
@@ -399,12 +406,18 @@ def test_composer_direct_controls(studio):
         expect(numbers).to_be_hidden()
 
         # Tint: recolor, save, undo.
-        plain = pixels(page, "#composer-canvas")
+        def frame(name):
+            expect(page.locator("#toast")).to_be_hidden()
+            image = pixels(page, "#composer-canvas")
+            (tmp_path / f"{name}.png").write_bytes(image)
+            return image
+
+        plain = frame("plain")
         page.locator("#composer-tint-toggle").click()
         page.locator('#composer-tint [data-tint="#1f8a52"]').click()
         page.keyboard.press("Escape")
         expect(page.locator("#composer-tint")).to_be_hidden()
-        assert pixels(page, "#composer-canvas") != plain
+        assert frame("tinted") != plain
         page.locator("#composer-save").click()
         expect(page.locator("#composer-dirty")).to_be_empty()
         name = page.locator("#composer-name").input_value()
@@ -412,7 +425,7 @@ def test_composer_direct_controls(studio):
         tinted = [i for i in items if "tint" in i]
         assert len(tinted) == 1 and tinted[0]["tint"] == "#1f8a52" and tinted[0]["tint_strength"] == 0.9
         undo.click()
-        assert pixels(page, "#composer-canvas") == plain
+        assert frame("undone") == plain
 
         # Zero strength is a real value: it looks like the original, saves and loads as 0.
         page.locator("#composer-tint-toggle").click()
@@ -420,7 +433,7 @@ def test_composer_direct_controls(studio):
         strength = page.locator("#composer-tint input[type=range]")
         strength.fill("0")
         page.keyboard.press("Escape")
-        assert pixels(page, "#composer-canvas") == plain
+        assert frame("zero") == plain
         page.locator("#composer-save").click()
         expect(page.locator("#composer-dirty")).to_be_empty()
         items = studio.api("/api/composer/load?name=" + name)["scene"]["items"]
@@ -437,6 +450,7 @@ def test_composer_direct_controls(studio):
         page.keyboard.press("Escape")
 
         # A lone sofa in an empty room sits at the middle of the framed stage.
+        page.locator("[data-drawer=all]").click()
         page.locator("#composer-template").select_option("empty")
         if page.locator(".confirm-dialog").count():
             page.locator(".confirm-dialog [data-choice=confirm]").click()
@@ -477,6 +491,7 @@ def test_composer_direct_controls(studio):
         assert value("x") > 0.2 and value("z") == 0
 
         # Lights keep height, brightness and color, without turn, size or tint.
+        page.locator("[data-drawer=lights]").click()
         page.locator('#composer-practicals [data-light="Lamp"]').click()
         for hidden in ("turn", "size", "tint-toggle"):
             expect(page.locator("#composer-" + hidden)).to_be_hidden()
@@ -523,6 +538,7 @@ def test_palette_categories_and_pack_wording(launch, pack):
     (pack / "pack.json").write_text(json.dumps(descriptor))
     with open_viewer(launch(pack)) as page:
         page.locator("#tab-composer").click()
+        page.locator("[data-drawer=all]").click()
         pills = page.locator("#composer-categories button")
         items = page.locator("#composer-palette .item")
         expect(page.locator("#composer-categories")).to_be_hidden()
@@ -595,8 +611,10 @@ def test_malformed_template_tint(launch, pack, raw):
         page.route("**/api/manifest", lambda route: route.fulfill(json=manifest))
         page.reload(wait_until="networkidle")
         page.locator("#tab-composer").click()
+        page.locator("[data-drawer=all]").click()
         page.locator("#composer-template").select_option("test_set")
         expect(page.locator("#composer-items option")).to_have_count(7)  # six props and the empty choice
+        page.locator("#composer-items").select_option(index=1)
         dot = page.locator("#composer-tint-dot")
         expect(dot).to_be_visible()
         assert dot.evaluate("node => getComputedStyle(node).backgroundImage").startswith("conic-gradient(")
@@ -628,3 +646,10 @@ def test_malformed_template_tint(launch, pack, raw):
                 return isStrength(value) || tinter.material(material) !== material
             })
         }""", BAD_STRENGTHS) == [False] * 7
+
+
+def select_pipeline_tool(page, tool):
+    if tool != "queue":
+        page.locator(f'#creative-tabs [data-group~="{tool}"]').click()
+    if tool != "animate":
+        page.locator("#tool-tab-" + tool).click()

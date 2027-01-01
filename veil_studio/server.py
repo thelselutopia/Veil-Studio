@@ -1040,8 +1040,11 @@ class StudioHandler(BaseHTTPRequestHandler):
                      "colab", "colab_ideogram", "colab_previs", "sign_rescue", "colab_foley", "bloodshot")
             voices = packs.get_manifest().get("voices") or [
                 {"id": v, "label": v.title()} for v in sound_dept.ELEVENLABS_VOICES]
-            return self._send_json(200, {"ok": True, "tools": {n: tool_status(n, settings, registry) for n in names},
-                                         "voices": voices})
+            tools = {n: tool_status(n, settings, registry) for n in names}
+            for name in ("cam-finish", "photo-ruler"):
+                ready = bool(self._resolve_scene_craft_bin(name, "VEIL_STUDIO_" + name.upper().replace("-", "_")))
+                tools[name] = {"ready": ready, "detail": "Installed" if ready else f"Install the {name} CLI"}
+            return self._send_json(200, {"ok": True, "tools": tools, "voices": voices})
         if path == "/" or path == "":
             self.send_response(302)
             self.send_header("Location", "viewer/")

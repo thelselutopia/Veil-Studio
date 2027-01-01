@@ -376,11 +376,11 @@ export function createProviders() {
         return !Array.isArray(modes) || [mode].flat().some(name => modes.includes(name))
       })
     },
-    /** The provider a card starts on: the saved default, else the first one that is ready. */
+    /** The provider a card starts on: an explicit default or the built-in local adapter. */
     preferred(job, mode) {
       const choices = store.choices(job, mode)
       return choices.find(provider => provider.id === store.defaults[job])
-        ?? choices.find(provider => provider.ready === true) ?? choices[0]
+        ?? choices.find(provider => provider.id === 'local_free')
     },
   }
   return store

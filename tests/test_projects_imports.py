@@ -484,6 +484,7 @@ def test_project_and_import_windows(studio, tmp_path):
         # Drag and drop onto the Scene Composer palette button's window.
         page.locator("#tab-composer").click()
         expect(page.locator("#composer-progress")).to_be_hidden()
+        page.locator("[data-drawer=all]").click()
         page.locator("#composer-import").click()
         transfer = page.evaluate_handle("""files => {
             const data = new DataTransfer()

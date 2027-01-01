@@ -926,6 +926,7 @@ async function init() {
   const projects = initProjects({
     $, message, isDirty: () => !!composer?.dirty, onSwitch: switchProject, onImport: showImports, onBattlemap: showBattlemap, importKind,
   })
+  await projects.ready
   home = initHome({
     $, projects, openDaily, go: switchTab, isOpen: () => currentMode === 'home',
     openPacks: () => packManager.open(), openSettings: section => settings.openTab(section),
@@ -953,3 +954,15 @@ init().catch(error => {
   $('status').textContent = 'Catalog unavailable. ' + error.message
   console.error(error)
 })
+
+// The head bootstrap has already selected a palette before the first paint.
+const themeMenus = [...document.querySelectorAll('.theme-select')]
+for (const menu of themeMenus) {
+  menu.value = document.documentElement.dataset.theme
+  menu.addEventListener('change', () => {
+    document.documentElement.dataset.theme = menu.value
+    for (const other of themeMenus) other.value = menu.value
+    try { localStorage.setItem('veil_studio_theme', menu.value) } catch {}
+    window.dispatchEvent(new Event('studio-theme'))
+  })
+}

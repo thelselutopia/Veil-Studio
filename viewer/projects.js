@@ -67,6 +67,7 @@ export function initProjects({ $, message, isDirty, onSwitch, onImport, onBattle
 
   function show(data) {
     active = data.active
+    $('project-pill').dataset.project = active
     projects = data.projects
     const title = projects.find(p => p.id === active)?.title || active
     $('project-name').textContent = $('import-project').textContent = title
@@ -521,7 +522,7 @@ export function initProjects({ $, message, isDirty, onSwitch, onImport, onBattle
   })
 
   // An older server or a static copy has no projects, so the controls stay hidden.
-  refresh().catch(() => {})
+  const ready = refresh().catch(() => {})
 
   // Studio Home runs the same actions from its cards. They report by returning a sentence or throwing.
   const alone = action => async (...details) => {
@@ -534,6 +535,6 @@ export function initProjects({ $, message, isDirty, onSwitch, onImport, onBattle
     }
   }
   return {
-    open: alone(open), create: alone(create), rename: alone(changeName), duplicate: alone(duplicate), remove: alone(remove),
+    ready, open: alone(open), create: alone(create), rename: alone(changeName), duplicate: alone(duplicate), remove: alone(remove),
   }
 }

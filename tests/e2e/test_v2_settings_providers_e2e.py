@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.e2e.test_browser_e2e import select_pipeline_tool
+
 SECRET = "sk-e2e-never-show-this-0123456789"
 JOBS = {
     "image": ["generate", "relight"], "video": ["animate"], "voice_lipsync": ["lipsync"],
@@ -234,7 +236,7 @@ def assert_hidden_everywhere(page, secret):
 
 def open_tool(page, tool):
     page.locator("#tab-pipeline").click()
-    page.locator("#tool-tab-" + tool).click()
+    select_pipeline_tool(page, tool)
 
 
 def test_settings_tabs_and_paths(studio):
@@ -424,10 +426,10 @@ def test_speak_and_sound_providers(studio):
         expect(page.locator("#speak-text")).to_be_hidden()
 
         for tool, card in [("sound", "sfx"), ("titles", "titles")]:
-            page.locator("#tool-tab-" + tool).click()
+            select_pipeline_tool(page, tool)
             expect(page.locator(f"#{card}-provider")).to_have_value("local_free")
             assert "($0)" in page.locator(f"#{card}-provider option").first.text_content()
-        page.locator("#tool-tab-sound").click()
+        select_pipeline_tool(page, 'sound')
         # The source and its provider always agree.
         page.locator("#sfx-mode").select_option("prompt")
         expect(page.locator("#sfx-provider")).to_have_value("elevenlabs")
@@ -529,7 +531,9 @@ def test_older_server(studio):
             status=404, json={"ok": False, "error": "Unknown API route"}))
         page.goto(studio.url + "/viewer/", wait_until="networkidle")
         open_tool(page, "animate")
-        expect(page.locator("#animate-provider")).to_have_value("colab_cli")
+        expect(page.locator("#animate-provider")).to_have_value("")
+        expect(page.locator("#btn-animate")).to_be_disabled()
+        page.locator("#animate-provider").select_option("colab_cli")
         expect(page.locator("#animate-engine")).to_be_visible()
         expect(page.locator("#colab-strip")).to_be_visible()
         page.locator("header").get_by_role("button", name="Settings").click()

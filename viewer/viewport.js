@@ -25,7 +25,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 function scaleGrid() {
   const material = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, side: THREE.DoubleSide,
-    uniforms: { extent: { value: 1 } },
+    uniforms: { extent: { value: 1 }, accent: { value: new THREE.Color() } },
     vertexShader: `
       varying vec2 ground;
       void main() {
@@ -36,6 +36,7 @@ function scaleGrid() {
     fragmentShader: `
       varying vec2 ground;
       uniform float extent;
+      uniform vec3 accent;
       float grid(vec2 p) {
         vec2 derivative = max(fwidth(p), vec2(0.0001));
         vec2 dist = abs(fract(p - .5) - .5) / derivative;
@@ -46,7 +47,7 @@ function scaleGrid() {
       void main() {
         float opacity = grid(ground * 10.) * .041 + grid(ground) * .19;
         vec2 axis = 1. - smoothstep(vec2(.1), vec2(1.3), abs(ground) / max(fwidth(ground), vec2(.0001)));
-        vec3 ink = mix(vec3(.74,.80,.87), vec3(.4,.88,.65), axis.x);
+        vec3 ink = mix(vec3(.74,.80,.87), accent, axis.x);
         ink = mix(ink, vec3(.99,.46,.43), axis.y);
         float fade = 1. - smoothstep(.22, 1., length(ground)/extent);
         gl_FragColor = vec4(ink, fade * (opacity + .16 * max(axis.x,axis.y)));
@@ -200,6 +201,12 @@ export function createViewport(canvas, compass) {
     renderer.render(scene, camera)
     if (orbit.autoRotate) invalidate()
   }
+  function updateGridColor() {
+    grid.material.uniforms.accent.value.set(getComputedStyle(document.documentElement).getPropertyValue('--accent').trim())
+    invalidate()
+  }
+  window.addEventListener('studio-theme', updateGridColor)
+  updateGridColor()
   orbit.addEventListener('change', invalidate)
   orbit.addEventListener('start', () => { tween = null })
 

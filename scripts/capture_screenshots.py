@@ -111,7 +111,7 @@ def capture(page, url: str, out: Path) -> None:
     page.locator("#studio-tint .tint-swatch").nth(3).click()
     shot("studio_library")
     click("#tab-pipeline")
-    click("#tool-tab-titles")
+    click('#creative-tabs [data-group~="titles"]')
     page.locator("#colab-strip").wait_for(state="hidden")
     shot("pipeline_desk")
     click("#btn-settings")
@@ -122,6 +122,7 @@ def capture(page, url: str, out: Path) -> None:
 
     click("#tab-composer")
     page.locator("#composer-progress").wait_for(state="hidden")
+    click("[data-drawer=all]")
     page.select_option("#composer-template", "empty")
     page.locator("#composer-progress").wait_for(state="hidden")
     click('#composer-filters [data-filter="cast"]')
@@ -173,6 +174,7 @@ def capture(page, url: str, out: Path) -> None:
     page.locator("#import-file").set_input_files({
         "name": "Observatory.png", "mimeType": "image/png", "buffer": base64.b64decode(blueprint)})
     click(".battlemap-load")
+    click("#composer-walls summary")
     page.locator("#composer-battlemap-clear").wait_for()
     page.locator("#toast").wait_for(state="hidden")
     shot("composer_battlemap")

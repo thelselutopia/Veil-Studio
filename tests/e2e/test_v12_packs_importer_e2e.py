@@ -128,6 +128,7 @@ def test_pack_manager(launch, shot):
         expect(page.locator("#packs .item")).to_have_count(1)
         shot(page, "catalog-core-off")
         page.locator("#tab-composer").click()
+        page.locator("[data-drawer=all]").click()
         page.locator('#composer-filters [data-filter="all"]').click()
         page.locator("#composer-query").fill("yellow cab")
         expect(page.locator("#composer-palette .item")).to_have_count(0)
@@ -253,6 +254,7 @@ def test_mannequin_renders_and_poses(studio, shot):
 
         page.locator("#tab-composer").click()
         expect(page.locator("#composer-progress")).to_be_hidden()
+        page.locator("[data-drawer=all]").click()
         page.locator('#composer-filters [data-filter="cast"]').click()
         page.locator('#composer-categories [data-shelf="generic"]').click()
         placed = page.locator("#composer-items option")

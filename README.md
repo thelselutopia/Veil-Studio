@@ -1,4 +1,4 @@
-# Veil Studio 2.1.0
+# Veil Studio 2.3.0
 
 Block out a tabletop encounter, rehearse a camera angle, or turn a floor plan into a set. Veil Studio gives GMs, indie filmmakers and worldbuilders a local 3D soundstage that runs in a browser. You can arrange props, pose characters and save scenes without a cloud account.
 
@@ -39,6 +39,14 @@ For later sessions, activate the same environment before running `veil-studio`.
 ## AI Companion / MCP Mode (`veil-studio mcp`)
 
 Let an AI companion dress a set, pose cast and queue a local still, then open the saved take in Scene Composer to direct it. Run `veil-studio mcp` or attach to an open window with `veil-studio mcp --url http://127.0.0.1:4329`. Paid jobs are disabled by default. See the [MCP setup guide](docs/MCP.md) and [Set-Dresser & Grip skill](skills/veil-studio/SKILL.md).
+
+## New in v2.3.0
+
+- Pick Quiet Soundstage, Noir Gold or High-Contrast Slate / Teal in the header or Settings. The palette changes the controls and guides. Scene lights and materials stay the same.
+- In Scene Composer, use Add to open templates and assets. Select Room to return to set and lighting controls. Save Shot records a camera, lighting mood and cast pass. Click a shot to recall it, use its menu to rename, reorder or delete it, or preview the sequence. Save the scene to keep the shots in its JSON.
+- Unsaved edits are kept in this browser for the current project and scene when local storage is available. Discard draft returns to the last save or original template. Save before changing browsers.
+- Render opens a task-specific tool check. Quick Draft PNG downloads the current WebGL viewport, including visible guides, without Blender. Cycles stills and Foundry maps need Blender. Whole Room exports the entire floor north-up. Match Battlemap Cam Crop uses the camera center and 3:2 span. Snap rounds both dimensions outward to whole 1.5 m cells around the same center.
+- In Pipeline Desk, use Picture, Motion, Audio and Deliver. The Queue button opens live jobs and logs. Advanced reveals test files. Film Effects and Photo Ruler require their respective local CLIs.
 
 ## New in v2.1.0
 
@@ -100,7 +108,7 @@ Choose the job first, then select a provider. Try **Titles → Local / Free ($0)
 
 ![Pipeline Desk with dailies and the local title card provider selected](docs/screenshots/pipeline_desk.png)
 
-**Auto can select a paid provider.** Check the destination before sending media. The [provider guide](docs/PROVIDERS.md) covers setup and connection tests. The SecretStore API accepts keys and returns configuration status only. Keys are stored locally as plaintext with owner-only permissions (`0600` on POSIX).
+**Auto uses only local tools ($0). Choose a paid provider explicitly to accept charges.** Check the destination before sending media. The [provider guide](docs/PROVIDERS.md) covers setup and connection tests. The SecretStore API accepts keys and returns configuration status only. Keys are stored locally as plaintext with owner-only permissions (`0600` on POSIX).
 
 ![Settings showing local tools and an unconfigured Gemini key](docs/screenshots/settings_providers.png)
 
