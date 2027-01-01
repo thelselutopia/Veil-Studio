@@ -50,6 +50,13 @@ const builtins = [
       choice('default_aspect', 'Aspect', ['16:9', '9:16', '1:1', '4:3', '3:4', '3:2', '2:3', '5:4', '4:5', '21:9']),
       { key: 'relax_safety', label: 'Relax text safety by default', type: 'boolean' },
     ] },
+  { id: 'openai', title: 'OpenAI', tier: 'byo_api', secret: 'OPENAI_API_KEY',
+    about: 'Photoreal 35mm relighting and still generation with GPT Image models.',
+    fields: [
+      text('image_model', 'Image model'),
+      choice('default_quality', 'Default quality', ['auto', 'low', 'medium', 'high']),
+      choice('default_aspect', 'Aspect', ['16:9', '9:16', '1:1', '4:3', '3:4', '3:2', '2:3', '21:9']),
+    ] },
   { id: 'colab_cli', title: 'Colab CLI', tier: 'byo_gpu',
     about: 'Ideogram, MiniMax H3, LTX-2.5 and foley on your own Colab account. The CLI keeps its own sign-in, so there is no key here.',
     fields: [text('r2_bucket', 'R2 model bucket (optional)')] },

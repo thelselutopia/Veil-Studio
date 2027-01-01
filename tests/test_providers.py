@@ -2,6 +2,7 @@
 import base64
 import copy
 import importlib.util
+import io
 import json
 import re
 import struct
@@ -46,7 +47,7 @@ def b64(data):
     return base64.b64encode(data).decode()
 
 
-SECRETS = {"GEMINI_API_KEY": "gem-secret-123", "ELEVENLABS_API_KEY": "el-secret-123",
+SECRETS = {"GEMINI_API_KEY": "gem-secret-123", "OPENAI_API_KEY": "oa-secret-123", "ELEVENLABS_API_KEY": "el-secret-123",
            "RUNPOD_API_KEY": "rp-secret-123", "COMFYUI_API_KEY": "cf-secret-123", "custom:hook": "hook-secret-123"}
 SETTINGS = {
     "tools": {n: "" for n in ("blender", "ffmpeg", "bloodshot_dir", "earshot", "colab", "colab_ideogram", "colab_previs",
@@ -60,6 +61,8 @@ SETTINGS = {
         "google_gemini": {"enabled": True, "video_model": "gemini-omni-1.2-flash", "image_model": "gemini-2.5-flash-image",
                           "imagen_model": "imagen-3.0-generate-002", "default_resolution": "1080p",
                           "default_aspect": "16:9", "relax_safety": False},
+        "openai": {"enabled": True, "image_model": "gpt-image-2.6-sunburst", "default_quality": "high",
+                   "default_aspect": "16:9"},
         "colab_cli": {"enabled": True, "r2_bucket": ""},
         "runpod": {"enabled": True, "endpoints": {"image": "", "video": "ep1", "voice_lipsync": "", "audio": ""},
                    "payload_preset": "wan_i2v_v1"},
@@ -206,7 +209,7 @@ class Net:
         raise AssertionError(f"Unexpected request: {call['method']} {call['url']}")
 
     def request(self, url, *, method="GET", headers=None, unredirected_headers=None, body=None, timeout=30.0,
-                max_bytes=0, allow_private_network=False, allowed_hosts=None):
+                max_bytes=0, allow_private_network=False, allowed_hosts=None, error_limit=None):
         status, data = self._reply(dict(url=url, method=method, headers=headers or {}, secret=unredirected_headers or {},
                                         body=body, private=allow_private_network, hosts=allowed_hosts))
         return status, {}, data if isinstance(data, bytes) else json.dumps(data).encode()
@@ -296,7 +299,7 @@ def test_no_leftovers_after_a_job(run, net, ctx):
 
 def test_list_providers_shape(registry):
     rows = registry.list_providers()
-    assert [r["id"] for r in rows] == ["local_free", "google_gemini", "colab_cli", "runpod", "comfyui", "elevenlabs"]
+    assert [r["id"] for r in rows] == ["local_free", "google_gemini", "openai", "colab_cli", "runpod", "comfyui", "elevenlabs"]
     for row in rows:
         assert set(row) == {"id", "title", "jobs", "modes", "pricing_tier", "lane", "enabled", "ready", "detail", "missing",
                             "secret_keys", "config_schema", "option_schema"}
@@ -451,6 +454,13 @@ def test_custom_provider_cannot_name_another_secret():
     ("colab_cli", "voice_lipsync", "lipsync", {"prompt": "x", "image_id": STILL}, "either a recording"),
     ("colab_cli", "voice_lipsync", "lipsync",
      {"prompt": "x", "image_id": STILL, "text": "Hi", "voice": "nobody"}, "valid voice"),
+    ("openai", "image", "generate", {}, "Prompt is required"),
+    ("openai", "image", "generate", {"prompt": "x", "model": "bad model!"}, "Invalid OpenAI model name"),
+    ("openai", "image", "generate", {"prompt": "x", "model": "oa-secret-123"}, "cannot contain credentials"),
+    ("openai", "image", "generate", {"prompt": "x", "quality": "ultra"}, "Quality must be one of"),
+    ("openai", "image", "generate", {"prompt": "x", "aspect": "5:4"}, "Aspect must be one of"),
+    ("openai", "image", "relight", {"prompt": "x"}, "Source render is required"),
+    ("openai", "image", "relight", {"prompt": "x", "source_id": STILL, "input_fidelity": "ultra"}, "Input fidelity must be one of"),
 ])
 def test_invalid_params(registry, files, net, pid, job, mode, params, message):
     with pytest.raises(ValueError, match=message):
@@ -515,6 +525,159 @@ def test_gemini_safety_is_off_by_default(run, net):
     net.on("POST", "interactions$", omni(**clip_step(data=b64(MP4))))
     run("google_gemini", "video", "animate", prompt="x")
     assert "safety_settings" not in net.sent() and len(net.calls) == 1
+
+
+# ---- OpenAI GPT Image ----
+
+def test_openai_ready_and_test_connection(registry, settings, net):
+    provider = registry.get("openai")
+    net.on("GET", r"/v1/models$", {"data": []})
+    assert provider.check_ready(settings)["ready"]
+    assert registry.test_provider("openai")["ok"]
+    call = net.calls[0]
+    assert call["secret"] == {"Authorization": f"Bearer {SECRETS['OPENAI_API_KEY']}"}
+    assert tuple(call["hosts"]) == ("api.openai.com",)
+    net.routes.clear()
+    net.on("GET", r"/v1/models$", (401, {"error": {"message": f"Invalid key {SECRETS['OPENAI_API_KEY']}"}}))
+    res = registry.test_provider("openai")
+    assert res["ok"] is False and "oa-secret" not in res["detail"] and "401" in res["detail"]
+    settings.keys.pop("OPENAI_API_KEY", None)
+    assert not provider.check_ready(settings)["ready"] and not registry.test_provider("openai")["ok"]
+
+
+def test_openai_generate_text_only_and_destinations(run, net, ctx, monkeypatch, tmp_path):
+    monkeypatch.setattr("stage.compose_scene.BACKDROPS_DIR", tmp_path / "backdrops")
+    net.on("POST", r"/v1/images/generations$", {"data": [{"b64_json": b64(png())}]})
+    [(role, path)] = run("openai", "image", "generate", prompt="Rainy alley", aspect="16:9", quality="medium")
+    body = net.sent()
+    assert body == {
+        "model": "gpt-image-2.6-sunburst",
+        "prompt": "Rainy alley",
+        "n": 1,
+        "size": "1536x1024",
+        "quality": "medium",
+        "output_format": "png",
+    }
+    assert "response_format" not in body
+    assert role == "image" and path.suffix == ".png" and path.name.startswith("openai_generate_")
+    assert ctx.meta["model"] == "gpt-image-2.6-sunburst"
+    assert net.calls[0]["secret"] == {"Authorization": f"Bearer {SECRETS['OPENAI_API_KEY']}"}
+    run("openai", "image", "generate", prompt="Wide skyline", aspect="21:9", save_as="backdrop", filename="night_sky")
+    assert net.sent(1)["size"] == "1536x1024"
+
+
+def test_openai_generate_with_refs_uses_multipart_edits(run, net):
+    net.on("POST", r"/v1/images/edits$", {"data": [{"b64_json": b64(png())}]})
+    [(role, path)] = run("openai", "image", "generate", prompt="Match this lighting", ref_ids=[REF], aspect="3:4")
+    call = net.calls[0]
+    assert call["headers"]["Content-Type"].startswith("multipart/form-data; boundary=----VeilStudio")
+    raw = call["body"]
+    assert b'name="image[]"; filename="input_1.png"' in raw
+    assert b'name="size"\r\n\r\n1024x1536' in raw
+    assert b'name="output_format"\r\n\r\npng' in raw
+    assert b'name="response_format"' not in raw
+    assert role == "image" and path.suffix == ".png"
+
+
+def test_openai_relight_source_and_cast_refs(run, net):
+    net.on("POST", r"/v1/images/edits$", {"data": [{"b64_json": b64(png())}]})
+    [(role, path)] = run("openai", "image", "relight", prompt="Wet sodium streetlamp", source_id=STILL,
+                         ref_ids=[END], input_fidelity="high")
+    call = net.calls[0]
+    assert call["url"] == "https://api.openai.com/v1/images/edits"
+    raw = call["body"]
+    assert b'name="image[]"; filename="input_1.png"' in raw
+    assert b'name="image[]"; filename="input_2.jpg"' in raw
+    assert raw.index(b'input_1.png') < raw.index(b'input_2.jpg')
+    assert b'name="size"\r\n\r\nauto' in raw
+    assert b'name="input_fidelity"' not in raw
+    assert b"Image 1 is a 3D render." in raw and b"The other images show the cast." in raw
+    assert role == "image" and path.name.startswith("openai_relight_")
+
+
+@pytest.mark.parametrize("model", ["gpt-image-2.6-sunburst", "gpt-image-2", "gpt-image-3", "unknown"])
+def test_openai_modern_edits_omit_fidelity(run, net, model):
+    net.on("POST", r"/v1/images/edits$", {"data": [{"b64_json": b64(png())}]})
+    run("openai", "image", "relight", prompt="Rain", source_id=STILL, model=model, input_fidelity="low")
+    assert b'name="input_fidelity"' not in net.calls[0]["body"]
+
+
+@pytest.mark.parametrize("model", ["gpt-image-1", "gpt-image-1.5"])
+def test_openai_legacy_edits_preserve_fidelity(run, net, model):
+    net.on("POST", r"/v1/images/edits$", {"data": [{"b64_json": b64(png())}]})
+    run("openai", "image", "relight", prompt="Rain", source_id=STILL, model=model, input_fidelity="low")
+    assert b'name="input_fidelity"\r\n\r\nlow' in net.calls[0]["body"]
+
+
+def test_openai_fidelity_schema(registry, settings):
+    settings.data["providers"]["openai"]["image_model"] = "gpt-image-1"
+    fields = registry.get("openai").option_schema()["relight"]
+    rule = next(f for f in fields if f["key"] == "input_fidelity")
+    assert rule["configured_model"] == "gpt-image-1"
+    assert rule["supported_models"] == ["gpt-image-1", "gpt-image-1.5"]
+
+
+@pytest.mark.parametrize("status,retry", [(400, False), (429, True), (503, True)])
+def test_openai_edit_error(run, net, status, retry):
+    error = {"message": "Unsupported parameter", "param": "input_fidelity",
+             "code": "unknown_parameter", "other": "private"}
+    net.on("POST", r"/v1/images/edits$", (status, {"error": error}))
+    with pytest.raises(ProviderError) as exc:
+        run("openai", "image", "relight", prompt="Rain", source_id=STILL)
+    assert str(exc.value) == (f"OpenAI returned HTTP {status}: Unsupported parameter"
+                              " (param=input_fidelity) (code=unknown_parameter)")
+    assert exc.value.status == status and exc.value.retriable is retry
+
+
+@pytest.mark.parametrize("body", [
+    b"", b"<html>bad gateway</html>", b"not JSON", b'{"error":', b'{"error": []}',
+    {"error": {"message": "bad sk-synthetic-test"}},
+    {"error": {"message": "bad " + SECRETS["OPENAI_API_KEY"]}},
+    {"error": {"message": "Invalid", "code": "sk-synthetic-test"}},
+    {"error": {"message": "token=private"}},
+    {"error": {"message": "Bad /home/example/picture.png"}},
+    {"error": {"message": r"Bad C:\Users\example"}},
+    {"error": {"message": "Bad\ninjection"}},
+])
+def test_openai_unsafe_diagnostic_falls_back(run, net, body):
+    net.on("POST", r"/v1/images/edits$", (400, body))
+    with pytest.raises(ProviderError) as exc:
+        run("openai", "image", "relight", prompt="Rain", source_id=STILL)
+    assert str(exc.value) == "OpenAI returned HTTP 400"
+
+
+def test_openai_error_display_limit(net):
+    net.on("GET", "/models$", (400, {"error": {"message": "Invalid option " * 100}}))
+    with pytest.raises(ProviderError) as exc:
+        base.http_call("https://api.openai.com/v1/models", label="OpenAI")
+    assert len(str(exc.value)) == 240 and str(exc.value).endswith("…")
+
+
+def test_openai_error_read_limit(monkeypatch):
+    reads = []
+
+    class Response(io.BytesIO):
+        status = 400
+        headers = {}
+
+        def read(self, size=-1):
+            reads.append(size)
+            return super().read(size)
+
+    response = Response(b'{"error":{"message":"private"}}' + b" " * 20000)
+    monkeypatch.setattr(net_guard, "_open", lambda *args: response)
+    with pytest.raises(ProviderError) as exc:
+        base.http_call("https://api.openai.com/v1/models", label="OpenAI")
+    assert str(exc.value) == "OpenAI returned HTTP 400"
+    assert reads == [16384] and response.closed
+
+
+def test_openai_downloads_url_when_no_b64(run, net):
+    net.on("POST", r"/v1/images/generations$", {"data": [{"url": "https://cdn.openai.example/out.png"}]})
+    net.on("DOWNLOAD", r"cdn\.openai\.example/out\.png", png())
+    [(role, path)] = run("openai", "image", "generate", prompt="Foggy dock", aspect="1:1")
+    assert net.sent()["size"] == "1024x1024"
+    assert role == "image" and path.suffix == ".png"
 
 
 @pytest.mark.parametrize("mode,extra", [("edit_turn", {}), ("animate", {"first_frame_id": STILL})])

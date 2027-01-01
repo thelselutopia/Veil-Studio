@@ -172,9 +172,15 @@ def safe_http_request(url: str, *, method: str = "GET", headers: dict[str, str] 
                       unredirected_headers: dict[str, str] | None = None, body: bytes | None = None,
                       timeout: float = 30.0, max_bytes: int = 25 * 1024 * 1024,
                       allow_private_network: bool = False,
-                      allowed_hosts: Sequence[str] | None = None) -> tuple[int, dict[str, str], bytes]:
+                      allowed_hosts: Sequence[str] | None = None,
+                      error_limit: int | None = None) -> tuple[int, dict[str, str], bytes]:
     with _open(url, method, headers, unredirected_headers, body, timeout,
                allow_private_network, allowed_hosts) as response:
+        if error_limit is not None and not 200 <= response.status < 300:
+            limit = min(max_bytes, error_limit)
+            data = response.read(limit)
+            # A full buffer may be truncated. Never show a partial diagnostic.
+            return response.status, dict(response.headers), data if len(data) < limit else b""
         return response.status, dict(response.headers), b"".join(_chunks(response, max_bytes))
 
 

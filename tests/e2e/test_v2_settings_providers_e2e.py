@@ -52,6 +52,8 @@ class Backend:
                 "google_gemini": {"enabled": True, "video_model": "gemini-omni-1.2-flash",
                                   "image_model": "gemini-nano-banana-3", "imagen_model": "imagen-3.0-generate-002",
                                   "default_resolution": "1080p", "default_aspect": "16:9", "relax_safety": False},
+                "openai": {"enabled": True, "image_model": "gpt-image-2.6-sunburst", "default_quality": "high",
+                           "default_aspect": "16:9"},
                 "colab_cli": {"enabled": True, "r2_bucket": ""},
                 "runpod": {"enabled": True, "payload_preset": "wan_i2v_v1",
                            "endpoints": {"image": "", "video": "", "voice_lipsync": "", "audio": ""}},
@@ -75,6 +77,10 @@ class Backend:
                      {**pick("image", "voice_lipsync"), "video": ["animate", "edit_turn"]}, secret_keys=["GEMINI_API_KEY"],
                      option_schema={"animate": [{"key": "resolution", "type": "select", "default": "1080p",
                                                  "options": ["360p", "720p", "1080p", "4k"]}]}),
+            provider("openai", "OpenAI", "byo_api", {"image": ["generate", "relight"]},
+                     secret_keys=["OPENAI_API_KEY"],
+                     option_schema={"relight": [{"key": "quality", "type": "select", "default": "high",
+                                                 "options": ["auto", "low", "medium", "high"]}]}),
             provider("colab_cli", "Colab CLI", "byo_gpu", {**pick("image", "video", "voice_lipsync"),
                                                              "audio": ["video_foley"]}),
             provider("runpod", "RunPod Serverless", "byo_gpu", pick(*JOBS), secret_keys=["RUNPOD_API_KEY"],
@@ -269,7 +275,7 @@ def test_keys_are_write_only(studio, shot):
         dialog = open_settings(page, "AI Providers")
         cards = dialog.locator("#settings-providers [data-provider-card]")
         assert cards.evaluate_all("nodes => nodes.map(node => node.dataset.providerCard)") == [
-            "local_free", "google_gemini", "colab_cli", "runpod", "comfyui", "elevenlabs"]
+            "local_free", "google_gemini", "openai", "colab_cli", "runpod", "comfyui", "elevenlabs"]
         for tier in ("Free Local", "BYO GPU", "BYO API"):
             expect(cards.get_by_text(tier, exact=True).first).to_be_visible()
 

@@ -13,11 +13,12 @@ from .elevenlabs import ElevenLabsProvider
 from .google_gemini import GoogleGeminiProvider
 from .http_webhook import HttpWebhookProvider
 from .local_free import LocalFreeProvider
+from .openai_images import OpenAIProvider
 from .runpod import RunPodProvider
 
 __all__ = ["ProviderRegistry", "WEBHOOK_TEMPLATES", "JOB_TYPES", "BaseProvider", "ProviderInfo"]
 
-BUILTINS = (LocalFreeProvider, GoogleGeminiProvider, ColabCliProvider, RunPodProvider, ComfyUIProvider,
+BUILTINS = (LocalFreeProvider, GoogleGeminiProvider, OpenAIProvider, ColabCliProvider, RunPodProvider, ComfyUIProvider,
             ElevenLabsProvider)
 # Local tools win where they do the same work for free. Elsewhere they are the last resort.
 FREE_FIRST_JOBS = ("audio", "titles")

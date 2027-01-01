@@ -265,9 +265,20 @@ export function initPipeline({
     const fields = isLegacy(card) ? [] : optionFields(provider, job, mode)
       .filter(field => !own.includes(field.key) || (field.key === 'duration' && field.type === 'select'))
     // Redraw only when the fields change, so a refresh never wipes what someone typed.
-    const key = JSON.stringify([provider?.id, mode, fields])
+    const rule = provider?.id === 'openai' && mode === 'relight'
+      ? provider.option_schema?.relight?.find(field => field.key === 'input_fidelity') : null
+    const key = JSON.stringify([provider?.id, mode, fields, rule])
     if (options[card]?.key === key) return
     const built = fields.map(field => ({ ...buildField(field, { id: `${card}-opt-${field.key}`, files: optionFiles }), type: field.type }))
+    if (rule) {
+      const model = built.find(field => field.key === 'model')
+      const fidelity = built.find(field => field.key === 'input_fidelity')
+      if (model && fidelity) {
+        const sync = () => setShown(fidelity.node, rule.supported_models?.includes(model.read() || rule.configured_model) === true)
+        model.control.addEventListener('input', sync)
+        sync()
+      }
+    }
     options[card] = { key, fields: built }
     holder.replaceChildren(...built.map(field => field.node))
     holder.hidden = !built.length
@@ -279,6 +290,7 @@ export function initPipeline({
   function readOptions(card) {
     const values = {}
     for (const field of options[card]?.fields ?? []) {
+      if (field.control.disabled) continue
       const value = field.read()
       if (value !== undefined) values[field.key] = value
     }
@@ -456,6 +468,7 @@ export function initPipeline({
       name.includes('photoreal') ||
       name.includes('35mm') ||
       name.includes('ideogram') ||
+      name.startsWith('openai_') ||
       place.startsWith('workspace/outputs/')
     ) return 'photoreal'
     return 'renders'

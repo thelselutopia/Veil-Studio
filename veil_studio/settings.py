@@ -18,7 +18,7 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 
 from .net_guard import check_url
 
-KNOWN_SECRET_KEYS = ("GEMINI_API_KEY", "ELEVENLABS_API_KEY", "RUNPOD_API_KEY", "COMFYUI_API_KEY")
+KNOWN_SECRET_KEYS = ("GEMINI_API_KEY", "OPENAI_API_KEY", "ELEVENLABS_API_KEY", "RUNPOD_API_KEY", "COMFYUI_API_KEY")
 _SLUG = r"[a-z0-9][a-z0-9_-]{0,63}"
 _CUSTOM = re.compile(rf"(custom|plugin):{_SLUG}(:{_SLUG})?")
 _LOCK = threading.RLock()
@@ -51,6 +51,10 @@ _DEFAULTS = {'schema_version': 1,
                                  'default_resolution': '1080p',
                                  'default_aspect': '16:9',
                                  'relax_safety': False},
+               'openai': {'enabled': True,
+                          'image_model': 'gpt-image-2.6-sunburst',
+                          'default_quality': 'high',
+                          'default_aspect': '16:9'},
                'colab_cli': {'enabled': True, 'r2_bucket': ''},
                'runpod': {'enabled': True,
                           'endpoints': {'image': '', 'video': '', 'voice_lipsync': '', 'audio': ''},

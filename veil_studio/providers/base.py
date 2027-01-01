@@ -391,6 +391,38 @@ def reason(exc: BaseException) -> str:
     return re.sub(r"https?://\S+", "[URL]", text)
 
 
+OPENAI_ERROR_LIMIT = 16 * 1024
+
+
+def _openai_error_hint(raw: bytes, secret_headers: dict) -> str:
+    """Fail closed on malformed, sensitive or non-text diagnostics."""
+    if len(raw) >= OPENAI_ERROR_LIMIT:
+        return ""
+    try:
+        data = json.loads(raw.decode("utf-8"))
+    except (ValueError, RecursionError):
+        return ""
+    error = data.get("error") if isinstance(data, dict) else None
+    if not isinstance(error, dict) or not isinstance(error.get("message"), str):
+        return ""
+    message = error["message"].strip()
+    if not message:
+        return ""
+    for name in ("param", "code"):
+        value = error.get(name)
+        if isinstance(value, str) and re.fullmatch(r"[a-zA-Z0-9_.\[\]-]{1,64}", value):
+            message += f" ({name}={value})"
+    # Reject the whole detail before truncating, including echoed credentials,
+    # paths, URLs, markup, opaque tokens and invisible formatting characters.
+    if any(part in message for value in secret_headers.values() for part in value.split()):
+        return ""
+    if (not message.isprintable() or re.search(
+            r"(?i)[<>/\\]|sk-|bearer|authorization|password|secret|token|api[ _-]?key|"
+            r"credential|cookie|[a-z0-9_-]{32,}", message)):
+        return ""
+    return ": " + message
+
+
 def http_call(url: str, *, label: str, method: str = "GET", payload: Any = None, body: bytes | None = None,
               secret_headers: dict | None = None, headers: dict | None = None, timeout: float = 30.0,
               max_bytes: int = 25 * MIB, allow_private_network: bool = False, allowed_hosts=None):
@@ -399,11 +431,12 @@ def http_call(url: str, *, label: str, method: str = "GET", payload: Any = None,
     if payload is not None:
         body = json.dumps(payload).encode("utf-8")
         headers["Content-Type"] = "application/json"
+    openai = label == "OpenAI" and url.startswith("https://api.openai.com/")
     try:
         status, fields, raw = net_guard.safe_http_request(
             url, method=method, headers=headers, unredirected_headers=secret_headers or {}, body=body,
             timeout=timeout, max_bytes=max_bytes, allow_private_network=allow_private_network,
-            allowed_hosts=allowed_hosts)
+            allowed_hosts=allowed_hosts, **({"error_limit": OPENAI_ERROR_LIMIT} if openai else {}))
     except net_guard.NetworkPolicyError as exc:
         raise ProviderError(f"{label} request blocked: {reason(exc)}") from None
     except (OSError, ValueError, EOFError):
@@ -411,11 +444,14 @@ def http_call(url: str, *, label: str, method: str = "GET", payload: Any = None,
     except Exception as exc:  # http.client protocol errors
         raise ProviderError(f"Could not reach {label} ({type(exc).__name__})", retriable=True) from None
     if not 200 <= status < 300:
-        # Never expose a remote error body. Preserve only the known retry signal.
+        # Never expose a raw remote error body.
         background = (label == "Gemini" and status == 400
                       and b"background is not supported" in raw.lower())
         hint = ": background is not supported" if background else ""
-        raise ProviderError(f"{label} returned HTTP {status}{hint}", status,
+        if openai:
+            hint = _openai_error_hint(raw, secret_headers or {})
+        message = f"{label} returned HTTP {status}{hint}"
+        raise ProviderError(message if len(message) <= 240 else message[:239] + "…", status,
                             status in (408, 425, 429) or status >= 500)
     return {k.lower(): v for k, v in fields.items()}, raw
 
